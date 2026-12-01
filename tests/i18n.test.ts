@@ -17,6 +17,16 @@ describe('dictionaries', () => {
     expect(keys(en).sort()).toEqual(keys(fr).sort());
   });
 
+  it('labels file buttons Import then Export, without JSON', () => {
+    expect(fr.importJson).toBe('Importer');
+    expect(fr.exportJson).toBe('Exporter');
+    expect(en.importJson).toBe('Import');
+    expect(en.exportJson).toBe('Export');
+    expect(
+      `${fr.importJson} ${fr.exportJson} ${en.importJson} ${en.exportJson}`,
+    ).not.toMatch(/json/i);
+  });
+
   it('drops the sample-flight button', () => {
     expect(fr).not.toHaveProperty('loadExample');
     expect(en).not.toHaveProperty('loadExample');

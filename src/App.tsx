@@ -173,15 +173,15 @@ export default function App() {
               <button type="button" tabIndex={-1} onClick={onNew}>
                 {m.newFlight}
               </button>
-              <button type="button" tabIndex={-1} onClick={onExport}>
-                {m.exportJson}
-              </button>
               <button
                 type="button"
                 tabIndex={-1}
                 onClick={() => fileRef.current?.click()}
               >
                 {m.importJson}
+              </button>
+              <button type="button" tabIndex={-1} onClick={onExport}>
+                {m.exportJson}
               </button>
               <LanguageSwitch lang={lang} onChange={setLang} />
               <input
