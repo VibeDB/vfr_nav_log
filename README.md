@@ -1,75 +1,87 @@
 # vfr_nav_log
 
 A web version of a French VFR navigation log ("log de nav"), meant to be **printed on paper for the
-kneeboard**. It replaces an Excel sheet (`docs/Log.xlsx`): you type your legs, the app does the wind
-triangle, times and fuel, and prints the same page layout as the spreadsheet.
+kneeboard**. It follows the Excel sheet in `docs/Log.xlsx`: you type the legs, the app does the wind
+triangle, times and fuel, and prints that page layout.
 
-> **Planning aid only.** Always cross-check the figures with your E6B / dead-reckoning and with your
-> instructor. Nothing here replaces proper flight preparation.
+Release **v1.0.0.0** (package version `1.0.0`). See [CHANGELOG.md](CHANGELOG.md).
 
-It is a client-only app (Vite + React + TypeScript). No backend, no account: your flight is kept in
-your browser's `localStorage`.
+> **Planning aid only. Not a certified navigation tool.** Cross-check every figure with an E6B /
+> dead reckoning and with your instructor.
+
+It is a client-only app (Vite + React + TypeScript). No backend and no account. The flight is kept
+in this browser's `localStorage` and restored on the next visit.
 
 ## Run it
 
 ```bash
-npm i
+make install      # npm ci, or npm install when there is no lockfile
+make test         # Vitest
+make lint         # ESLint (flat config), Prettier check, and tsc --noEmit
 npm run dev       # http://localhost:5173/vfr_nav_log/
-npm test          # unit tests (Vitest)
-npm run build     # type-check + production build into dist/
-npm run preview   # serve the production build (http://localhost:4173/vfr_nav_log/)
+npm run build     # tsc --noEmit, then the production build in dist/
+npm run preview   # serve that build (http://localhost:4173/vfr_nav_log/)
 ```
 
-The same checks are available through Make (`make` lists them):
+`npm run format` rewrites sources with Prettier. `make` lists the Make targets.
 
-```bash
-make install    # npm ci, or npm install when there is no lockfile
-make test       # unit tests
-make lint       # ESLint, Prettier check, and tsc --noEmit
-```
+`tsc` and ESLint use the `typescript` package, which is `@typescript/typescript6` (the TypeScript
+API typescript-eslint can load). Vite's `base` is `/vfr_nav_log/`, so local URLs include that path.
+The working branch is `develop`.
 
-`npm run format` rewrites sources with Prettier. `npm run typecheck` is `tsc --noEmit`
-(TypeScript 7). ESLint still imports the TypeScript 6 API via the `typescript` package
-alias `@typescript/typescript6`, which is what typescript-eslint can load today.
-
-The Vite `base` is `/vfr_nav_log/` (GitHub Pages), so local URLs include that path.
+Icons: `public/favicon.ico`, `public/favicon-32.png`, `public/apple-touch-icon.png`,
+`public/icons/`, and `public/site.webmanifest` (linked from `index.html`).
 
 ## What it does
 
-- **Editable sheet**: the on-screen log _is_ the editor, laid out like the printed page (French
-  labels as on the sheet). Click a cell to type in it: Z vol, Z sécu, Dist (Nm), RM (magnetic track),
-  Report (first line = waypoint name, bold; tick **AD** in the gutter if it is an airfield — that name stays bold red. Every other Report line, and every Observations line, is green when it contains a frequency such as 120.755 or 118.8, and black otherwise. A non-airfield name is bold black unless that line itself contains a frequency), Observations, the wind (Vw
-  direction + speed), and the fuel minutes Alt / Reserv / Extra / Next. Calculated cells (heading,
-  Nm rest., TSV, TE, totals, Xmax, Trip, Cont., Sum) are read-only and update live. Number cells only
-  accept digits and one decimal separator; RM / wind direction above 360 are flagged red.
-  **Tab / Shift+Tab** and **Enter** move to the next / previous cell (in multi-line cells Enter adds a
-  line; use Ctrl/Cmd+Enter or Tab to leave), **Esc** leaves the cell.
-  The sheet shows **only the actual legs** (it grows and shrinks, on screen and in print).
-  The **+ / ×** buttons left of each band insert a leg after it / remove it, and
-  "+ Ajouter une branche" sits under the sheet (screen only; 1 to 20 legs). Every band keeps
-  the Excel height, and the last waypoint block keeps its full height. On screen the sheet
-  simply grows. In print, whole bands flow onto further **A4 landscape** pages. Each
-  page repeats the column header and the footer (totals and Fuel / Commentaires, the
-  same flight totals, not a second sum). The last band of a page is drawn again as
-  the first row of the next page, with the same hatched departure layout; that copy
-  is display-only and is not calculated.
-  TAS (default 144 kt) and fuel flow (53 L/h) are in the strip above the sheet. TAS can be entered in
-  **kt** or **km/h** (1 kt = 1.852 km/h); a screen-only dropdown sets the TAS unit and converts the
-  value already entered (it is not reinterpreted). Wind speed (Vw) is always in knots, on screen and
-  on the printed sheet. A saved flight that stored Vw in km/h is converted back to knots on load.
-  Calculations always run in knots. Defaults: Alt 20', Réserve 30', Extra 15'. Contingency
-  defaults to 10% of trip time; a screen-only field in the top strip (0–100, comma decimals
-  allowed) changes it. The Cont. line on the sheet still prints only the resulting minutes.
-- **Calculations** (ported from the Excel, see below), shown live next to each leg and on the sheet.
-- **Print view**: A4 landscape, 5 mm margins, one page. Click **Imprimer** (or Ctrl/Cmd+P) – the
-  editing controls, buttons and highlights are hidden and only the sheet is printed. Enable "background graphics" if your browser does
-  not do it by itself (the sheet asks for it). Tick **2 exemplaires côte à côte** to place
-  pages side by side to cut in half: a one-page log has a blank form on the right, and a
-  longer log pairs page 1 with page 2, page 3 with page 4, and so on (a blank form fills an
-  odd last half). Otherwise each page is printed once, about 119 × 200 mm.
-- **Persistence**: the current flight is saved automatically. **Exporter JSON / Importer JSON**
-  move flights between browsers/computers. **Charger l'exemple** loads the LFPN → LFPT flight from
-  the Excel. **Nouveau vol** clears the legs but keeps the aircraft and fuel settings.
+The on-screen log is the editor, in the same layout as the printed page. French is the default.
+A flag switch in the toolbar selects English. The choice is stored in `localStorage` and sets
+`<html lang>`. Entered text is never translated. In English the column titles are Alt, MSA, Dist.,
+Nm left, MT, TAS time, ETE, ETA, and ATA.
+
+**Toolbar** (screen only, centered on the sheet): **Imprimer**, **Nouveau vol**, **Importer**,
+**Exporter**, and the FR/EN flags. **Nouveau vol** clears the legs and keeps the aircraft and fuel
+settings. **Importer** and **Exporter** read and write the flight as JSON. Above the sheet: TAS
+(default 144 kt), TAS unit, fuel flow (default 53 L/h), and contingency % (default 10, range 0–100).
+
+**Editing.** Click a cell to type. **Tab / Shift+Tab** and **Enter** move through: TAS, TAS unit,
+fuel flow, contingency, then each leg's Z vol, Z sécu, Dist., and RM, then every TSV, every Report,
+every Observations, then Bloc off, Bloc on, wind direction, wind speed, fuel Alt, Reserv, Extra,
+Next, and Commentaires. Toolbar buttons, the language flags, the AD checkboxes, and the row
+**×** / **+** / add-leg controls are mouse-only. In a multi-line cell, Enter adds a line and
+Ctrl/Cmd+Enter or Tab leaves it. Esc leaves the cell.
+
+The **×** above **+** on each band removes that leg or inserts one below it. **+ Ajouter une branche**
+(English: **+ Add a leg**) sits under the sheet. A flight has 1 to 20 legs. Each band keeps the Excel
+height. The sheet grows on screen. The AD checkbox beside Report marks an airfield. The first Report
+line is then bold red. Any other Report line, and any Observations line, is green when it contains a
+frequency. In Observations, only those frequency lines are bold. Other Observations lines use the
+same face and size at normal weight.
+
+Calculated cells (heading, Nm Rest., TSV, TE, the Total row, Xmax, and the fuel minutes) are
+read-only. Number cells accept digits and one decimal separator. RM or wind direction above 360 is
+flagged red.
+
+**Total row.** Under the last leg: Total, the total distance, a blank track cell, the total
+still-air time, and the total estimated time. Bloc, Vw, and Xmax stay in the bar below that row.
+The last Report and Observations block keeps its full height beside the Total row.
+
+**Fuel.** Trip, Cont., Alt, Reserv, Extra, Next, and Sum, each in minutes and in litres.
+Defaults: Alt 20', Reserv 30', Extra 15'. Contingency is a percentage of trip time. The lower
+boxes are Point tournant, Fuel, and Commentaires.
+
+**TAS and wind.** TAS is entered in kt or km/h (1 kt = 1.852 km/h). The unit dropdown converts the
+value already entered. Wind speed is always in knots. A saved flight that stored Vw in km/h is
+converted to knots on load. Calculations run in knots.
+
+**Print.** A4 landscape, 5 mm margins. **Imprimer** (or Ctrl/Cmd+P) hides the editing controls.
+Enable background graphics if the browser does not print the colours. Pages always sit side by
+side: page 1 beside page 2, page 3 beside page 4. A one-page log, or an odd last page, has a blank
+form on the right. Each page repeats the column header and the footer. The last band of a page is
+drawn again as the hatched first row of the next page. That copy is display-only. The first row of
+every page, including that repeated row, is hatched, and so is its HE cell.
+
+A planning-aid note under the sheet, on screen only, is the same width as the sheet.
 
 ### Calculations
 
@@ -87,36 +99,32 @@ Nm rest. = total distance − distance of the legs before this one   (remaining 
 Fuel = (ΣTE · (1 + Cont% / 100) + Alt + Réserve + Extra + Next) · L/h / 60
 ```
 
-Times print as whole minutes (like the Excel), fuel as whole litres (rounded to nearest, like the
-Excel), but sums use the unrounded values. Wind direction must use the same reference as RM
-(magnetic); the app does not apply magnetic variation.
+Times print as whole minutes. Fuel litres are rounded to the nearest litre. Sums use the unrounded
+values. Wind direction uses the same reference as RM. The app does not apply magnetic variation.
 
-Differences from the Excel: _Nm restants_ is computed consistently (the Excel's formulas mixed two
-conventions), and totals only use the real legs (the Excel also summed a hidden second copy).
-Empty or unused slots are no longer printed: only real legs appear.
+Nm restants follows one rule: remaining distance at the start of the leg. Totals use only the real
+legs.
 
 Abbreviations: **Z vol** altitude de vol, **Z sécu** altitude de sécurité, **RM** route magnétique,
 **TSV** temps sans vent, **TE** temps estimé, **HE / HR** heure estimée / réelle, **Vw** vent,
 **Xmax** dérive maximale, **Bloc** heure bloc.
 
-## Deploy (GitHub Pages)
-
-`.github/workflows/deploy.yml` runs tests, builds and deploys `dist/` on every push to `develop`.
-One-time, in the repository settings: **Settings → Pages → Build and deployment → Source: GitHub
-Actions**. The site is then at `https://<user>.github.io/vfr_nav_log/`.
-
 ## Layout of the code
 
 ```
-src/lib/calc.ts      calculations (pure, unit-tested)
-src/lib/format.ts    display formats (Excel-like)
-src/lib/flight.ts    defaults, import validation, leg add/insert/remove
-src/lib/layout.ts     dynamic band geometry (compress above 8 legs)
-src/lib/units.ts      kt ↔ km/h conversion
-src/lib/input.ts     numeric cell sanitizing
-src/lib/storage.ts   localStorage + JSON export/import
-src/components/      Sheet (print layout in a 609×1023 design grid, editable on screen) and EditCell
-tests/calc.test.ts   Excel sample + hand-checked wind cases
-tests/edit.test.ts   cell editing, add/remove legs, layout, speed units
-docs/                original Excel and layout screenshot
+src/lib/calc.ts       calculations (pure, unit-tested)
+src/lib/format.ts     display formats
+src/lib/flight.ts     defaults, import validation, leg add/insert/remove
+src/lib/layout.ts     fixed band height and page splits (bands are not compressed)
+src/lib/i18n.ts       French and English dictionaries (same keys)
+src/lib/tabOrder.ts   Tab / Enter order
+src/lib/units.ts      kt ↔ km/h
+src/lib/input.ts      numeric cell sanitizing
+src/lib/storage.ts    localStorage and JSON export/import
+src/lib/example.ts    sample flight used by tests, not by a toolbar button
+src/components/       Sheet, EditCell, language switch
+src/App.tsx           toolbar and two-up print pages
+tests/                calc, edit, lines, tab order, i18n
+public/               favicon, icons, web manifest
+docs/                 original Excel and a layout screenshot
 ```

@@ -1,91 +1,51 @@
 # AGENTS.md
 
-Project rules for AI coding agents. Read this before making any changes.
+Contributor and agent notes for **v1.0.0.0** (package version `1.0.0`). Read this before editing. Product history is in [CHANGELOG.md](CHANGELOG.md).
 
-## Project overview
-
-A full-stack web app built with Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, and Supabase. Deployed on Vercel.
+A client-only French VFR navigation log (Vite + React + TypeScript). No backend and no accounts. The flight is stored in `localStorage`. It is a planning aid, not a certified navigation tool.
 
 ## Stack
 
-- Next.js (App Router) + TypeScript (strict)
-- Tailwind CSS + shadcn/ui
-- Supabase (Auth, Postgres, Storage, Realtime)
-- Vercel (hosting + previews)
-- Optional: Stripe / Lemon Squeezy (payments), Resend (email), Zod (validation)
+- Vite, React 19, TypeScript (`strict` in `tsconfig.json`)
+- Vitest (`tests/**/*.test.ts`)
+- ESLint flat config (`eslint.config.js`) and Prettier
+- `npm run build` and `make lint` run `tsc` from the `typescript` package, which is `@typescript/typescript6` (the API typescript-eslint loads)
 
 ## Commands
 
-- Install: `npm install`
-- Dev: `npm run dev` (http://localhost:3000)
-- Lint: `npm run lint`
-- Typecheck: `npx tsc --noEmit`
-- Build: `npm run build`
-- Format: `npm run format` (if configured)
+- `make install` — `npm ci`, or `npm install` if there is no lockfile
+- `make test` — Vitest
+- `make lint` — ESLint, Prettier check, and `tsc --noEmit`
+- `npm run dev` — http://localhost:5173/vfr_nav_log/ (Vite `base` is `/vfr_nav_log/`)
+- `npm run build` — `tsc --noEmit`, then the production build
+- `npm run format` — Prettier write
 
-## Repository structure
+## Layout
 
-- src/app/ # routes, layouts, pages, route handlers
-- src/components/ui/ # shadcn/ui primitives (do not edit lightly)
-- src/components/ # app-specific components
-- src/lib/supabase/ # server.ts and client.ts clients
-- src/lib/ # utilities, validations, server-only helpers
-- supabase/ # migrations, config
+- `src/components/Sheet.tsx` — the printable sheet and the on-sheet editor
+- `src/components/EditCell.tsx` — in-place cell editing
+- `src/components/I18n.tsx`, `src/lib/i18n.ts`, `src/lib/i18n-context.ts` — French and English
+- `src/lib/calc.ts`, `flight.ts`, `layout.ts`, `tabOrder.ts`, `storage.ts`, `units.ts` — logic
+- `src/App.tsx` — toolbar and print pages
+- `public/` — favicon, PNG icons, Apple touch icon, `site.webmanifest`
+- `docs/Log.xlsx` — the original Excel form
+- `tests/` — calc, edit, lines, tab order, i18n
 
-## Core rules
+## Conventions
 
-### Server vs Client
+- Keep code short. Put calculations and flight edits in `src/lib`, not in the sheet markup.
+- Add UI copy to the typed dictionaries in `src/lib/i18n.ts`. French and English must have the same keys. Do not translate text the pilot typed. French is the default.
+- Do not change the printed layout, band geometry, or print CSS unless the task asks for it. Bands stay at the Excel height and are never compressed. A flight has 1 to 20 legs.
+- Print is always two-up (page 1 beside page 2, then 3 beside 4; a blank form fills an empty right half). Do not add a checkbox for it.
+- Do not bring back a Déroutement column, a sample-flight toolbar button, or the long edit-view help paragraph.
+- The working branch is `develop`. Small commits. Do not commit `node_modules` or secrets.
 
-- Default to **Server Components**.
-- Add `'use client'` only when you need hooks, event handlers, or browser APIs.
-- Never import server-only code (database clients, service role keys, etc.) into Client Components.
+## Verification
 
-### Supabase & Security (mandatory)
+Before a task is done:
 
-- Enable **Row Level Security (RLS)** on every public table in the same migration that creates it.
-- Scope all policies to `auth.uid() = user_id` (or equivalent tenant membership). Never use `USING (true)` or `WITH CHECK (true)` as a general policy.
-- Use the **anon key** only in the browser. Keep the **service_role key** strictly server-side.
-- Prefer `getUser()` over `getSession()` for authentication checks.
-- Storage buckets private by default; use signed URLs for private files.
-- Validate all external input with Zod at the boundary (Server Actions, route handlers).
-
-### Coding conventions
-
-- Be succinct ! Short clear code is the absolute goal.
-- Use Server Actions for mutations whenever possible.
-- Keep business logic out of page.tsx files — extract to lib/ or dedicated modules.
-- Prefer composition over large monolithic components.
-- Use the `@/` path alias for imports.
-- Add loading.tsx and error.tsx for major routes when appropriate.
-
-### Git & workflow
-
-- Commit before every large AI-driven change.
-- Prefer small, focused commits with clear messages.
-- One feature per branch. Do not work directly on main for non-trivial changes.
-- Never commit `.env*`, secrets, or node_modules.
-- Review diffs before accepting AI changes.
-
-### Verification
-
-Before considering a task done:
-
-- The change works in the browser (`npm run dev`).
-- Typecheck and lint pass.
-- Security rules above are still satisfied (especially RLS and secrets).
-- For UI changes, verify on mobile width.
-
-## What not to do
-
-- Do not disable RLS to “make it work.”
-- Do not put secrets or the service_role key in client code or `NEXT_PUBLIC_` variables.
-- Do not invent data or mock credentials in production paths.
-- Do not make large unrelated refactors while implementing a feature.
-- Do not skip reading existing patterns in the codebase before writing new ones.
-
-## Notes for agents
-
-- Prefer incremental changes over rewriting large sections.
-- Wait for the developper to commit between each steps
-- When unsure about architecture, ask rather than assume.
-- If you add a new table, always include the RLS policy in the same migration.
+- `make test`
+- `make lint`
+- `npm run build`
+- For a visual change, check a zoomed screenshot of the affected area, including print when the sheet changed, and confirm text is not clipped.
+- Read the surrounding code before editing. Do not invent behaviour.
