@@ -218,11 +218,10 @@ export function Sheet({
   const windSpeed = parseNum(flight.windSpeed);
 
   const blockTop = (k: number) => (k === 0 ? HDR_RIGHT : Y(k) - L.half);
-  // The flight-total strip sits under the last line, so the last chevron stops there.
+  const blockBot = (k: number) => Math.min(Y(k) + L.half, L.footY);
+  // The Total row is only the left columns, so the last arrow stops on that line.
   const chevBottom = (k: number) =>
-    showLegTotals && k === bandCount ? Y(k) : Math.min(Y(k) + L.half, L.footY);
-  const blockBot = (k: number) =>
-    k === 0 ? Math.min(Y(k) + L.half, L.footY) : chevBottom(k);
+    showLegTotals && k === bandCount ? Y(k) : blockBot(k);
   const headerRightH = HDR_RIGHT;
 
   return (
@@ -362,6 +361,9 @@ export function Sheet({
               <line key={x} x1={x} y1={0} x2={x} y2={headerRightH} />
             ))}
             <line x1={W - 0.5} y1="0" x2={W - 0.5} y2={L.footY} />
+            {showLegTotals && (
+              <line x1={X.te} y1={Y(bandCount)} x2={X.te} y2={L.footY} />
+            )}
 
             {/* bands: thin strip line + thick boundary + chevron edges */}
             {bands.map((k) => (
@@ -378,15 +380,30 @@ export function Sheet({
                 <line
                   x1="0"
                   y1={Y(k)}
-                  x2={k === 0 ? X.te - 14 : TIP}
+                  x2={
+                    k === 0
+                      ? X.te - 14
+                      : showLegTotals && k === bandCount
+                        ? X.te
+                        : TIP
+                  }
                   y2={Y(k)}
                 />
-                {k > 0 && (
-                  <polyline
-                    strokeWidth="1"
-                    points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${chevBottom(k)}`}
-                  />
-                )}
+                {k > 0 &&
+                  (showLegTotals && k === bandCount ? (
+                    <line
+                      strokeWidth="1"
+                      x1={X.te}
+                      y1={Y(k) - L.half}
+                      x2={TIP}
+                      y2={Y(k)}
+                    />
+                  ) : (
+                    <polyline
+                      strokeWidth="1"
+                      points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${chevBottom(k)}`}
+                    />
+                  ))}
               </g>
             ))}
 
