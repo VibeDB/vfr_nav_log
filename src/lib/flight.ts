@@ -75,3 +75,36 @@ export function normalizeFlight(input: unknown): Flight {
     nextMin: str(raw.nextMin, DEFAULT_PROFILE.nextMin),
   }
 }
+
+/* ───────── pure edit operations (used by the editable sheet) ───────── */
+
+export const patchStart = (f: Flight, p: Partial<Waypoint>): Flight => ({
+  ...f,
+  start: { ...f.start, ...p },
+})
+
+export const patchLeg = (f: Flight, i: number, p: Partial<Leg>): Flight =>
+  i < 0 || i >= f.legs.length
+    ? f
+    : { ...f, legs: f.legs.map((l, j) => (j === i ? { ...l, ...p } : l)) }
+
+/** Add a blank leg at the end (no-op at MAX_LEGS). */
+export const appendLeg = (f: Flight): Flight =>
+  f.legs.length >= MAX_LEGS ? f : { ...f, legs: [...f.legs, emptyLeg()] }
+
+/**
+ * Insert a blank leg after leg `i` (no-op at MAX_LEGS). The new leg's
+ * arrival waypoint is blank; the old following legs shift down one band.
+ */
+export const insertLegAfter = (f: Flight, i: number): Flight => {
+  if (f.legs.length >= MAX_LEGS || i < 0 || i >= f.legs.length) return f
+  const legs = [...f.legs]
+  legs.splice(i + 1, 0, emptyLeg())
+  return { ...f, legs }
+}
+
+/** Remove leg `i` with its arrival waypoint text (no-op when only one leg is left). */
+export const removeLegAt = (f: Flight, i: number): Flight =>
+  f.legs.length <= 1 || i < 0 || i >= f.legs.length
+    ? f
+    : { ...f, legs: f.legs.filter((_, j) => j !== i) }
