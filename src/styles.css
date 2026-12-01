@@ -306,10 +306,11 @@ button.primary {
   color: #ff0000;
 }
 
-.report {
+.sheet .c.report {
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: calc(var(--unit) * 1);
+  padding-top: calc(var(--unit) * 4);
 }
 .wp-name {
   font-weight: bold;
@@ -504,7 +505,7 @@ input.c.edit {
   text-align: center;
   font-weight: bold;
   font-size: calc(var(--unit) * 14.3 * var(--band-scale));
-  padding: calc(var(--unit) * 6) calc(var(--unit) * 2) 0;
+  padding: calc(var(--unit) * 4) calc(var(--unit) * 2) 0;
   line-height: 1.1;
 }
 .sheet .edit-stack.obs .edit-mirror,
