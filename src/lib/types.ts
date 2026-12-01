@@ -25,14 +25,19 @@ export interface Leg extends Waypoint {
 export interface Flight {
   /** Departure waypoint (top block of the Report/Observations columns). */
   start: Waypoint
-  /** 1..MAX_LEGS legs. */
+  /** 1..MAX_LEGS legs (the sheet grows and shrinks with this list). */
   legs: Leg[]
   /** Wind direction (FROM), same reference as RM (magnetic). Empty = calm. */
   windDir: string
-  /** Wind speed, kt. Empty = calm. */
+  /** Wind speed, in `speedUnit`. Empty = calm. */
   windSpeed: string
-  /** True airspeed, kt. */
+  /** True airspeed, in `speedUnit`. */
   tas: string
+  /**
+   * Unit for TAS and wind speed. Calculations always convert to knots first
+   * (1 kt = 1.852 km/h). Default `kt`; missing values in old files migrate to `kt`.
+   */
+  speedUnit: SpeedUnit
   /** Fuel flow, L/h. */
   fuelFlow: string
   /** Fuel plan minutes (Excel: Alt 20, Reserv 30, Extra 15, Next optional). */
@@ -42,4 +47,7 @@ export interface Flight {
   nextMin: string
 }
 
-export const MAX_LEGS = 8
+export type SpeedUnit = 'kt' | 'kmh'
+
+/** Soft cap: enough for a long VFR route, still printable on one page. */
+export const MAX_LEGS = 20

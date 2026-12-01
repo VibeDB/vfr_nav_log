@@ -1,3 +1,4 @@
+import { parseSpeedUnit } from './units'
 import { MAX_LEGS, type Flight, type Leg, type Waypoint } from './types'
 
 export const emptyWaypoint = (): Waypoint => ({ report: '', obs: '', isAirfield: false })
@@ -14,6 +15,7 @@ export const emptyLeg = (): Leg => ({
 export const DEFAULT_PROFILE = {
   tas: '144',
   fuelFlow: '53',
+  speedUnit: 'kt' as const,
   altMin: '20',
   reserveMin: '30',
   extraMin: '15',
@@ -68,6 +70,7 @@ export function normalizeFlight(input: unknown): Flight {
     windSpeed: str(raw.windSpeed),
     tas: str(raw.tas, DEFAULT_PROFILE.tas),
     fuelFlow: str(raw.fuelFlow, DEFAULT_PROFILE.fuelFlow),
+    speedUnit: parseSpeedUnit(raw.speedUnit),
     altMin: str(raw.altMin, DEFAULT_PROFILE.altMin),
     reserveMin: str(raw.reserveMin, DEFAULT_PROFILE.reserveMin),
     extraMin: str(raw.extraMin, DEFAULT_PROFILE.extraMin),

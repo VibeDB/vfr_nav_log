@@ -1,4 +1,4 @@
-import type { Flight } from './types'
+import type { Flight, Leg } from './types'
 
 /** The LFPN → LFPT sample flight from docs/Log.xlsx (wind left empty, as in the file). */
 export const exampleFlight = (): Flight => ({
@@ -49,8 +49,33 @@ export const exampleFlight = (): Flight => ({
   windSpeed: '',
   tas: '144',
   fuelFlow: '53',
+  speedUnit: 'kt',
   altMin: '20',
   reserveMin: '30',
   extraMin: '15',
   nextMin: '',
 })
+
+
+/** Extra legs used to exercise a long compressed sheet (print / tests). */
+export function demoLegs(count: number, from = 0): Leg[] {
+  return Array.from({ length: count }, (_, i) => {
+    const n = from + i + 1
+    return {
+      zVol: '1500',
+      zSecu: '1000',
+      rm: String((90 + n * 15) % 360),
+      dist: String(8 + (n % 5)),
+      report: `Pt ${n}`,
+      obs: '',
+      isAirfield: false,
+    }
+  })
+}
+
+/** The sample plus extra legs, for a total of `n` (capped by the caller). */
+export function exampleFlightWithLegs(n: number): Flight {
+  const f = exampleFlight()
+  if (n <= f.legs.length) return { ...f, legs: f.legs.slice(0, Math.max(1, n)) }
+  return { ...f, legs: [...f.legs, ...demoLegs(n - f.legs.length, f.legs.length)] }
+}

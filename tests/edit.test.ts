@@ -12,7 +12,17 @@ import {
 } from '../src/lib/flight'
 import { overMax, sanitizeNumber } from '../src/lib/input'
 import { parseFileContent, toFileContent } from '../src/lib/storage'
+import { exampleFlightWithLegs } from '../src/lib/example'
+import { PAGE_H, sheetLayout } from '../src/lib/layout'
 import { MAX_LEGS } from '../src/lib/types'
+import {
+  convertSpeed,
+  formatSpeed,
+  KMH_PER_KT,
+  parseSpeedUnit,
+  setSpeedUnit,
+  toKnots,
+} from '../src/lib/units'
 
 describe('sanitizeNumber', () => {
   it('keeps digits and one separator', () => {
@@ -48,7 +58,7 @@ describe('edit operations', () => {
     expect(r.legs.map((l) => l.nmRemaining)).toEqual([51, 40, 20, 11])
   })
 
-  it('append / insert / remove respect 1..8 legs', () => {
+  it('append / insert / remove respect 1..MAX_LEGS legs (cap 20)', () => {
     let f = newFlight() // 3 legs
     f = appendLeg(f)
     expect(f.legs).toHaveLength(4)
@@ -148,5 +158,92 @@ describe('isAirfield model and migration', () => {
     const h = patchLeg(g, 0, { isAirfield: true })
     expect(h.legs[0].isAirfield).toBe(true)
     expect(h.legs[0].report).toBe('Etangs HOL')
+  })
+})
+
+
+describe('sheet layout (dynamic rows)', () => {
+  it('keeps the Excel band height for 1..8 legs and shortens the sheet', () => {
+    const four = sheetLayout(4)
+    expect(four.scale).toBe(1)
+    expect(four.band).toBe(94)
+    expect(four.footY).toBe(62 + 4 * 94 + 1) // footer sits under the last band
+    expect(four.sheetH).toBe(four.footY + 208)
+    expect(four.sheetH).toBeLessThan(PAGE_H)
+
+    const eight = sheetLayout(8)
+    expect(eight.scale).toBe(1)
+    expect(eight.sheetH).toBe(PAGE_H)
+  })
+
+  it('compresses bands above 8 legs so the sheet still fills exactly one page', () => {
+    const twelve = sheetLayout(12)
+    expect(twelve.scale).toBeLessThan(1)
+    expect(twelve.sheetH).toBeCloseTo(PAGE_H, 8)
+    expect(twelve.band).toBeLessThan(94)
+    expect(twelve.footY + 208).toBeCloseTo(PAGE_H, 8)
+
+    const twenty = sheetLayout(20)
+    expect(twenty.sheetH).toBeCloseTo(PAGE_H, 8)
+    expect(twenty.fontScale).toBeGreaterThanOrEqual(0.55)
+  })
+})
+
+describe('speed units', () => {
+  it('converts kt ↔ km/h with 1 kt = 1.852 km/h and sensible rounding', () => {
+    expect(KMH_PER_KT).toBe(1.852)
+    expect(toKnots(266.688, 'kmh')).toBeCloseTo(144, 10)
+    expect(toKnots(144, 'kt')).toBe(144)
+    expect(convertSpeed('144', 'kt', 'kmh')).toBe('266.7')
+    expect(convertSpeed('20', 'kt', 'kmh')).toBe('37') // 37.04 → 37.0 → 37
+    expect(convertSpeed('266.7', 'kmh', 'kt')).toBe('144') // 143.95… rounds to 144.0
+    expect(convertSpeed('', 'kt', 'kmh')).toBe('')
+    expect(convertSpeed('abc', 'kt', 'kmh')).toBe('abc')
+    expect(formatSpeed(266.688)).toBe('266.7')
+  })
+
+  it('setSpeedUnit converts TAS and Vw rather than reinterpreting them', () => {
+    const f = exampleFlight()
+    f.windSpeed = '20'
+    const kmh = setSpeedUnit(f, 'kmh')
+    expect(kmh.speedUnit).toBe('kmh')
+    expect(kmh.tas).toBe('266.7')
+    expect(kmh.windSpeed).toBe('37')
+    const back = setSpeedUnit(kmh, 'kt')
+    expect(back.tas).toBe('144')
+    expect(back.windSpeed).toBe('20')
+    expect(setSpeedUnit(kmh, 'kmh')).toBe(kmh) // no-op, same object
+  })
+
+  it('old JSON without speedUnit migrates to kt and is not converted', () => {
+    expect(parseSpeedUnit(undefined)).toBe('kt')
+    expect(parseSpeedUnit('kmh')).toBe('kmh')
+    expect(parseSpeedUnit('mph')).toBe('kt')
+    const f = normalizeFlight({
+      start: { report: 'LFPN' },
+      legs: [{ dist: '11', rm: '250' }],
+      tas: '144',
+      windSpeed: '20',
+    })
+    expect(f.speedUnit).toBe('kt')
+    expect(f.tas).toBe('144')
+    expect(f.windSpeed).toBe('20')
+  })
+
+  it('calculations in km/h match the knot figures when the conversion is exact', () => {
+    const kt = computeFlight(exampleFlight())
+    const f = { ...exampleFlight(), speedUnit: 'kmh' as const, tas: String(144 * KMH_PER_KT) }
+    const kmh = computeFlight(f)
+    expect(kmh.legs.map((l) => l.tsv)).toEqual(kt.legs.map((l) => l.tsv))
+    expect(kmh.legs.map((l) => l.te)).toEqual(kt.legs.map((l) => l.te))
+    expect(kmh.totalTe).toBeCloseTo(kt.totalTe, 9)
+    expect(kmh.xmax).toBeCloseTo(kt.xmax ?? 0, 9)
+  })
+
+  it('exampleFlightWithLegs builds a 12-leg flight for the long-sheet demo', () => {
+    const f = exampleFlightWithLegs(12)
+    expect(f.legs).toHaveLength(12)
+    expect(computeFlight(f).totalDist).toBeGreaterThan(47)
+    expect(exampleFlightWithLegs(2).legs).toHaveLength(2)
   })
 })

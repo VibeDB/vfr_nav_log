@@ -9,6 +9,7 @@
  * Excel-style (half away from zero). Fuel is NOT rounded here.
  */
 import type { Flight } from './types'
+import { parseSpeedUnit, toKnots } from './units'
 
 /** Contingency on trip time (Excel: J49 = 0.1 * J48). */
 export const CONTINGENCY = 0.1
@@ -90,14 +91,16 @@ const emptyLegResult = (): LegResult => ({
 export function computeFlight(f: Flight): FlightResult {
   const warnings: string[] = []
 
-  const tas = parseNum(f.tas)
+  const unit = parseSpeedUnit(f.speedUnit)
+  const tasRaw = parseNum(f.tas)
+  const tas = tasRaw !== null && tasRaw > 0 ? toKnots(tasRaw, unit) : null
   const tasOk = tas !== null && tas > 0
   if (!tasOk) warnings.push('TAS manquante ou invalide.')
 
   const vwIn = parseNum(f.windSpeed)
   const wdirIn = parseNum(f.windDir)
   if (vwIn !== null && vwIn < 0) warnings.push('Vitesse du vent négative.')
-  const vw = vwIn !== null && vwIn > 0 ? vwIn : 0
+  const vw = vwIn !== null && vwIn > 0 ? toKnots(vwIn, unit) : 0
   if (vw > 0 && wdirIn === null) warnings.push('Direction du vent manquante (vent ignoré).')
   // No direction → treat as calm rather than guess.
   const windSpeed = vw > 0 && wdirIn !== null ? vw : 0

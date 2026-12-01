@@ -11,6 +11,8 @@ import {
   removeLegAt,
 } from './lib/flight'
 import { sanitizeNumber } from './lib/input'
+import type { SpeedUnit } from './lib/types'
+import { setSpeedUnit, speedUnitLabel } from './lib/units'
 import { loadFlight, parseFileContent, saveFlight, toFileContent } from './lib/storage'
 import type { Flight } from './lib/types'
 
@@ -119,7 +121,18 @@ export default function App() {
               value={flight.tas}
               onChange={(e) => setFlight({ ...flight, tas: sanitizeNumber(e.target.value) })}
             />
-            kt
+            {speedUnitLabel(flight.speedUnit)}
+          </label>
+          <label>
+            Unité
+            <select
+              aria-label="Unité des vitesses (TAS et vent)"
+              value={flight.speedUnit}
+              onChange={(e) => setFlight(setSpeedUnit(flight, e.target.value as SpeedUnit))}
+            >
+              <option value="kt">kt</option>
+              <option value="kmh">km/h</option>
+            </select>
           </label>
           <label>
             Conso
@@ -141,7 +154,7 @@ export default function App() {
           Cliquer dans une case de la feuille pour la modifier. Tab / Entrée : case suivante · Échap :
           quitter. Cases calculées (cap, Nm rest., TSV, TE, totaux, Xmax, Trip, Cont., Sum) en lecture
           seule. Vent : direction d'où il vient, même référence que la RM (magnétique) ; vide = pas de
-          vent. Cont. = +10 % du temps de trajet.
+          vent. Unité des vitesses (TAS et vent) : kt ou km/h (1 kt = 1.852 km/h) ; changer l'unité convertit les valeurs déjà saisies. Cont. = +10 % du temps de trajet.
         </p>
         <p className="status" role="status">{status}</p>
         {result.warnings.length > 0 && (

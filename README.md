@@ -32,10 +32,15 @@ The Vite `base` is `/vfr_nav_log/` (GitHub Pages), so local URLs include that pa
   accept digits and one decimal separator; RM / wind direction above 360 are flagged red.
   **Tab / Shift+Tab** and **Enter** move to the next / previous cell (in multi-line cells Enter adds a
   line; use Ctrl/Cmd+Enter or Tab to leave), **Esc** leaves the cell.
-  The **+ / ×** buttons left of each band insert a leg after it / remove it, and a
-  "+ Ajouter une branche" button appears on the first unused band (1 to 8 legs). TAS (default 144 kt)
-  and fuel flow (53 L/h) are in the strip above the sheet. Defaults: Alt 20', Réserve 30', Extra 15',
-  +10 % contingency on trip time.
+  The sheet shows **only the actual legs** (it grows and shrinks, on screen and in print).
+  The **+ / ×** buttons left of each band insert a leg after it / remove it, and
+  "+ Ajouter une branche" sits under the sheet (screen only; 1 to 20 legs). For 1–8 legs
+  the band height matches the Excel; above 8 the bands are compressed so the log,
+  totals and checklists still fit on **one A4 landscape page**. TAS (default 144 kt)
+  and fuel flow (53 L/h) are in the strip above the sheet. Speeds (TAS and wind) can be entered in
+  **kt** or **km/h** (1 kt = 1.852 km/h); a screen-only dropdown sets the unit, existing values are
+  converted (not reinterpreted), and the printed Vw box shows the unit in use. Calculations always
+  run in knots. Defaults: Alt 20', Réserve 30', Extra 15', +10 % contingency on trip time.
 - **Calculations** (ported from the Excel, see below), shown live next to each leg and on the sheet.
 - **Print view**: A4 landscape, 5 mm margins, one page. Click **Imprimer** (or Ctrl/Cmd+P) – the
   editing controls, buttons and highlights are hidden and only the sheet is printed. Enable "background graphics" if your browser does
@@ -68,7 +73,7 @@ Excel), but sums use the unrounded values. Wind direction must use the same refe
 
 Differences from the Excel: *Nm restants* is computed consistently (the Excel's formulas mixed two
 conventions), and totals only use the real legs (the Excel also summed a hidden second copy).
-Unused legs print blank (no red `0°`).
+Empty or unused slots are no longer printed: only real legs appear.
 
 Abbreviations: **Z vol** altitude de vol, **Z sécu** altitude de sécurité, **RM** route magnétique,
 **TSV** temps sans vent, **TE** temps estimé, **HE / HR** heure estimée / réelle, **Vw** vent,
@@ -86,10 +91,12 @@ Actions**. The site is then at `https://<user>.github.io/vfr_nav_log/`.
 src/lib/calc.ts      calculations (pure, unit-tested)
 src/lib/format.ts    display formats (Excel-like)
 src/lib/flight.ts    defaults, import validation, leg add/insert/remove
+src/lib/layout.ts     dynamic band geometry (compress above 8 legs)
+src/lib/units.ts      kt ↔ km/h conversion
 src/lib/input.ts     numeric cell sanitizing
 src/lib/storage.ts   localStorage + JSON export/import
 src/components/      Sheet (print layout in a 609×1023 design grid, editable on screen) and EditCell
 tests/calc.test.ts   Excel sample + hand-checked wind cases
-tests/edit.test.ts   cell editing / add-remove legs / input sanitizing
+tests/edit.test.ts   cell editing, add/remove legs, layout, speed units
 docs/                original Excel and layout screenshot
 ```

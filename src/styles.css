@@ -27,6 +27,9 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
   width: 4.5em; font: inherit; padding: 4px 6px; border: 1px solid var(--line);
   border-radius: 5px; text-align: right;
 }
+.settings select {
+  font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 5px; background: #fff;
+}
 .check { gap: 6px; }
 .hint, .status { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); }
 .status { min-height: 1.2em; }
@@ -41,6 +44,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 }
 .copy2 { display: none; }
 .sheet-frame { position: relative; padding-left: var(--gutter); padding-right: var(--gutter); flex: none; }
+.add-band-wrap { margin: 10px 0 0 var(--gutter); }
+.add-band-wrap .add-band { position: static; width: auto; padding: 6px 14px; }
 
 /* band controls (+ / ×), screen only */
 .band-controls { position: absolute; left: 0; top: 0; width: var(--gutter); height: 100%; }
@@ -63,7 +68,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .sheet {
   position: relative;
   width: calc(var(--unit) * 609);
-  height: calc(var(--unit) * 1023);
+  height: calc(var(--unit) * 1023); /* overwritten inline to the dynamic layout height */
+  --band-scale: 1;
   background: #fff;
   font-family: 'Times New Roman', 'Liberation Serif', Times, serif;
   color: #000;
@@ -83,22 +89,22 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .hdr.big { font-size: calc(var(--unit) * 14.3); }
 .hdr.small { font-size: calc(var(--unit) * 11); font-weight: normal; }
 .hdr.tiny { font-size: calc(var(--unit) * 12); }
-.zvol { font-weight: bold; font-size: calc(var(--unit) * 14.3); padding: 0 calc(var(--unit) * 2); }
-.zsecu { font-size: calc(var(--unit) * 12.7); }
-.rm { font-weight: bold; font-size: calc(var(--unit) * 18); }
-.cap { font-weight: bold; font-size: calc(var(--unit) * 16); color: #ff0000; }
-.dist { font-size: calc(var(--unit) * 15.9); }
-.nmrest { font-size: calc(var(--unit) * 12.7); }
-.time { font-weight: bold; font-size: calc(var(--unit) * 20); }
+.zvol { font-weight: bold; font-size: calc(var(--unit) * 14.3 * var(--band-scale)); padding: 0 calc(var(--unit) * 2); }
+.zsecu { font-size: calc(var(--unit) * 12.7 * var(--band-scale)); }
+.rm { font-weight: bold; font-size: calc(var(--unit) * 18 * var(--band-scale)); }
+.cap { font-weight: bold; font-size: calc(var(--unit) * 16 * var(--band-scale)); color: #ff0000; }
+.dist { font-size: calc(var(--unit) * 15.9 * var(--band-scale)); }
+.nmrest { font-size: calc(var(--unit) * 12.7 * var(--band-scale)); }
+.time { font-weight: bold; font-size: calc(var(--unit) * 20 * var(--band-scale)); }
 .time.te { color: #ff0000; }
 
 .report { flex-direction: column; justify-content: center; gap: calc(var(--unit) * 1); }
-.wp-name { font-weight: bold; font-size: calc(var(--unit) * 19.9); line-height: 1; color: #000; }
+.wp-name { font-weight: bold; font-size: calc(var(--unit) * 19.9 * var(--band-scale)); line-height: 1; color: #000; }
 .wp-name.airfield { color: #ff0000; }
-.wp-freq { font-weight: bold; font-size: calc(var(--unit) * 14.3); color: #00b050; line-height: 1.05; }
+.wp-freq { font-weight: bold; font-size: calc(var(--unit) * 14.3 * var(--band-scale)); color: #00b050; line-height: 1.05; }
 .obs {
   justify-content: flex-start; align-items: center; text-align: left;
-  white-space: pre-wrap; font-size: calc(var(--unit) * 15.9); line-height: 1.05;
+  white-space: pre-wrap; font-size: calc(var(--unit) * 15.9 * var(--band-scale)); line-height: 1.05;
 }
 .obs { display: block; padding-top: calc(var(--unit) * 4); }
 
@@ -106,6 +112,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .sheet .foot-dist { font-family: Calibri, Carlito, 'Liberation Sans', Arial, sans-serif; font-weight: bold; font-size: calc(var(--unit) * 15.9); }
 .sheet .foot-te { font-family: Calibri, Carlito, 'Liberation Sans', Arial, sans-serif; font-weight: bold; font-size: calc(var(--unit) * 19.9); }
 .sheet .foot-lbl { font-family: Calibri, Carlito, 'Liberation Sans', Arial, sans-serif; font-style: italic; font-weight: bold; font-size: calc(var(--unit) * 19.9); }
+.sheet .vw-speed { gap: calc(var(--unit) * 2); }
+.sheet .speed-unit-inline { font-style: normal; font-weight: bold; font-size: calc(var(--unit) * 9); color: #333; flex: none; }
 .sheet .foot-val { font-family: Calibri, Carlito, 'Liberation Sans', Arial, sans-serif; font-size: calc(var(--unit) * 16); }
 
 .sheet .box-title, .sheet .box-row {

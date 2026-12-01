@@ -4,7 +4,7 @@ import { exampleFlight } from '../src/lib/example'
 import { newFlight, normalizeFlight } from '../src/lib/flight'
 import { fmtAlt, fmtLitres, fmtMin } from '../src/lib/format'
 import { parseFileContent, toFileContent } from '../src/lib/storage'
-import type { Flight } from '../src/lib/types'
+import { MAX_LEGS, type Flight } from '../src/lib/types'
 
 /** One-leg flight helper. */
 function oneLeg(rm: string, dist: string, windDir = '', windSpeed = ''): Flight {
@@ -194,10 +194,10 @@ describe('persistence format', () => {
     const f = exampleFlight()
     expect(parseFileContent(toFileContent(f))).toEqual(f)
   })
-  it('import fills defaults, clamps to 8 legs, rejects non-objects', () => {
-    const many = { legs: Array.from({ length: 12 }, () => ({ dist: '5' })) }
+  it('import fills defaults, clamps to MAX_LEGS, rejects non-objects', () => {
+    const many = { legs: Array.from({ length: MAX_LEGS + 5 }, () => ({ dist: '5' })) }
     const f = normalizeFlight(many)
-    expect(f.legs).toHaveLength(8)
+    expect(f.legs).toHaveLength(MAX_LEGS)
     expect(f.tas).toBe('144')
     expect(normalizeFlight({}).legs).toHaveLength(1)
     expect(() => normalizeFlight('nope')).toThrow()
