@@ -362,7 +362,12 @@ export function Sheet({
             ))}
             <line x1={W - 0.5} y1="0" x2={W - 0.5} y2={L.footY} />
             {showLegTotals && (
-              <line x1={X.te} y1={Y(bandCount)} x2={X.te} y2={L.footY} />
+              <line
+                x1={X.te}
+                y1={Y(bandCount) - L.half}
+                x2={X.te}
+                y2={L.footY}
+              />
             )}
 
             {/* bands: thin strip line + thick boundary + chevron edges */}
@@ -389,21 +394,21 @@ export function Sheet({
                   }
                   y2={Y(k)}
                 />
-                {k > 0 &&
-                  (showLegTotals && k === bandCount ? (
-                    <line
-                      strokeWidth="1"
-                      x1={X.te}
-                      y1={Y(k) - L.half}
-                      x2={TIP}
-                      y2={Y(k)}
-                    />
-                  ) : (
-                    <polyline
-                      strokeWidth="1"
-                      points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${chevBottom(k)}`}
-                    />
-                  ))}
+                {k > 0 && !(showLegTotals && k === bandCount) && (
+                  <polyline
+                    strokeWidth="1"
+                    points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${chevBottom(k)}`}
+                  />
+                )}
+                {showLegTotals && k === bandCount && (
+                  <line
+                    strokeWidth="1"
+                    x1={X.te}
+                    y1={Y(k) - L.half}
+                    x2={TIP}
+                    y2={Y(k)}
+                  />
+                )}
               </g>
             ))}
 
