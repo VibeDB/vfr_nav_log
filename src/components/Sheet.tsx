@@ -17,7 +17,7 @@
 import { Fragment, useId, type CSSProperties, type ReactNode } from 'react'
 import type { FlightResult } from '../lib/calc'
 import { fuelLineLitres, parseNum } from '../lib/calc'
-import { fmtAlt, fmtDeg, fmtFuelLitres, fmtLitres, fmtMin, fmtNm, fmtNum } from '../lib/format'
+import { fmtAlt, fmtDeg, fmtFuelLitres, fmtMin, fmtNm, fmtNum } from '../lib/format'
 import { overMax } from '../lib/input'
 import { classifyLine, type LineKind } from '../lib/lines'
 import { COL_RIGHT, sheetLayout, yk, SHEET_W } from '../lib/layout'
@@ -462,7 +462,7 @@ export function Sheet({
           { label: 'Reserv:', minutes: f.reserveMin, val: min(f.reserveMin), key: 'reserveMin' },
           { label: 'Extra:', minutes: f.extraMin, val: min(f.extraMin), key: 'extraMin' },
           { label: 'Next:', minutes: f.nextMin, val: min(f.nextMin), key: 'nextMin' },
-          { label: 'Sum=', minutes: hasTrip ? f.totalMin : 0, val: hasTrip ? fmtLitres(f.litres) : '', sum: true },
+          { label: 'Sum=', minutes: f.totalMin, val: min(f.totalMin), sum: true },
         ] as { label: string; minutes: number; val: string; key?: 'altMin' | 'reserveMin' | 'extraMin' | 'nextMin'; sum?: boolean }[]
       ).map(({ label, minutes, val, key, sum }, i) => (
         <Fragment key={label}>

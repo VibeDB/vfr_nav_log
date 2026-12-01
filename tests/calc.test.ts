@@ -54,12 +54,12 @@ describe('Excel sample LFPN → LFPT, no wind (docs/Log.xlsx)', () => {
     expect(r.xmax).toBe(0)
   })
 
-  it('fuel: 19.7 + 10% + 20 + 30 + 15 = 86.67 min → 76.56 L → prints 77 L', () => {
+  it('fuel: 19.7 + 10% + 20 + 30 + 15 = 86.67 min, printed as 87\' like the other minute cells', () => {
     expect(r.fuel.tripMin).toBeCloseTo(19.7, 9)
     expect(r.fuel.contMin).toBeCloseTo(1.97, 9)
     expect(r.fuel.totalMin).toBeCloseTo(86.67, 9)
     expect(r.fuel.litres).toBeCloseTo(76.5585, 4)
-    expect(fmtLitres(r.fuel.litres)).toBe('77 L')
+    expect(fmtMin(r.fuel.totalMin)).toBe("87'")
     expect(fmtMin(r.fuel.tripMin)).toBe("20'")
   })
 
