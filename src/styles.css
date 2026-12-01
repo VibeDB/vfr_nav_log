@@ -349,9 +349,9 @@ button.primary {
   align-items: stretch;
   text-align: left;
   white-space: pre-wrap;
-  /* Same face, size and weight as a Report frequency line (.wp-sub). */
+  /* Same face and size as a Report frequency line. Only frequencies are bold. */
   font-family: 'Times New Roman', 'Liberation Serif', Times, serif;
-  font-weight: bold;
+  font-weight: normal;
   font-size: calc(var(--unit) * 14.3 * var(--band-scale));
   line-height: 1.05;
   padding-top: calc(var(--unit) * 4);
@@ -361,6 +361,7 @@ button.primary {
 }
 .obs-line.freq {
   color: #00b050;
+  font-weight: bold;
 }
 
 .sheet .foot-lbl {
@@ -513,10 +514,13 @@ input.c.edit {
 .sheet .edit-stack.obs .edit-field {
   text-align: left;
   font-family: 'Times New Roman', 'Liberation Serif', Times, serif;
-  font-weight: bold;
+  font-weight: normal;
   font-size: calc(var(--unit) * 14.3 * var(--band-scale));
   padding: calc(var(--unit) * 4) calc(var(--unit) * 2) 0;
   line-height: 1.05;
+}
+.sheet .edit-stack.obs .mk-freq {
+  font-weight: bold;
 }
 
 /* Airfield flag (right gutter, screen only) */
