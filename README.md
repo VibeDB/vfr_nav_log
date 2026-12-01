@@ -62,9 +62,10 @@ The Vite `base` is `/vfr_nav_log/` (GitHub Pages), so local URLs include that pa
 - **Calculations** (ported from the Excel, see below), shown live next to each leg and on the sheet.
 - **Print view**: A4 landscape, 5 mm margins, one page. Click **Imprimer** (or Ctrl/Cmd+P) – the
   editing controls, buttons and highlights are hidden and only the sheet is printed. Enable "background graphics" if your browser does
-  not do it by itself (the sheet asks for it). Tick **2 exemplaires côte à côte** to print two
-  copies on one page to cut in half; otherwise one copy is printed with the Excel's proportions
-  (about 119 × 200 mm).
+  not do it by itself (the sheet asks for it). Tick **2 exemplaires côte à côte** to place
+  pages side by side to cut in half: a one-page log has a blank form on the right, and a
+  longer log pairs page 1 with page 2, page 3 with page 4, and so on (a blank form fills an
+  odd last half). Otherwise each page is printed once, about 119 × 200 mm.
 - **Persistence**: the current flight is saved automatically. **Exporter JSON / Importer JSON**
   move flights between browsers/computers. **Charger l'exemple** loads the LFPN → LFPT flight from
   the Excel. **Nouveau vol** clears the legs but keeps the aircraft and fuel settings.

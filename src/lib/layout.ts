@@ -123,6 +123,45 @@ export function pageBandCount(page: SheetPage): number {
   return page.count + (page.carry == null ? 0 : 1);
 }
 
+export type TwoUpSide =
+  { kind: 'log'; page: SheetPage } | { kind: 'blank'; bands: number };
+
+/** One physical sheet when printing two halves side by side. */
+export interface TwoUpSheet {
+  left: TwoUpSide;
+  right: TwoUpSide;
+}
+
+/**
+ * Pair log pages for the side-by-side print.
+ * One page: the log on the left, a blank form on the right.
+ * Several pages: page 1 beside page 2, page 3 beside page 4, and so on.
+ * An odd last page gets the blank form on the right.
+ */
+export function twoUpSheets(pages: SheetPage[]): TwoUpSheet[] {
+  if (pages.length === 0) return [];
+  if (pages.length === 1) {
+    return [
+      {
+        left: { kind: 'log', page: pages[0] },
+        right: { kind: 'blank', bands: pageBandCount(pages[0]) },
+      },
+    ];
+  }
+  const sheets: TwoUpSheet[] = [];
+  for (let i = 0; i < pages.length; i += 2) {
+    const left = pages[i];
+    const right = pages[i + 1];
+    sheets.push({
+      left: { kind: 'log', page: left },
+      right: right
+        ? { kind: 'log', page: right }
+        : { kind: 'blank', bands: pageBandCount(left) },
+    });
+  }
+  return sheets;
+}
+
 /** Split legs into pages. Every page has the header, the footer, and whole bands. */
 export function paginateLegs(nLegs: number): SheetPage[] {
   const n = Math.max(1, nLegs);

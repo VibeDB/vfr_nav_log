@@ -3,6 +3,7 @@ import { computeFlight } from '../src/lib/calc';
 import { exampleFlight } from '../src/lib/example';
 import {
   appendLeg,
+  blankForm,
   insertLegAfter,
   newFlight,
   normalizeFlight,
@@ -20,6 +21,7 @@ import {
   paginateLegs,
   paginatedLegIndexes,
   sheetLayout,
+  twoUpSheets,
 } from '../src/lib/layout';
 import { MAX_LEGS } from '../src/lib/types';
 import {
@@ -305,6 +307,55 @@ describe('print pagination', () => {
     expect(computeFlight({ ...f, legs: duplicated }).totalDist).not.toBe(
       before.totalDist,
     );
+  });
+
+  it('places side-by-side halves in order and leaves an odd right side blank', () => {
+    const five = twoUpSheets(paginateLegs(5));
+    expect(five).toEqual([
+      {
+        left: { kind: 'log', page: paginateLegs(5)[0] },
+        right: { kind: 'blank', bands: 5 },
+      },
+    ]);
+
+    const twenty = paginateLegs(20);
+    const sheets = twoUpSheets(twenty);
+    expect(sheets).toHaveLength(2);
+    expect(sheets[0]).toEqual({
+      left: { kind: 'log', page: twenty[0] },
+      right: { kind: 'log', page: twenty[1] },
+    });
+    expect(sheets[1]).toEqual({
+      left: { kind: 'log', page: twenty[2] },
+      right: { kind: 'log', page: twenty[3] },
+    });
+
+    const odd = paginateLegs(15);
+    const oddSheets = twoUpSheets(odd);
+    expect(oddSheets).toHaveLength(2);
+    expect(oddSheets[1].left).toEqual({ kind: 'log', page: odd[2] });
+    expect(oddSheets[1].right).toEqual({
+      kind: 'blank',
+      bands: pageBandCount(odd[2]),
+    });
+  });
+
+  it('a blank half and the pairing do not change the flight totals', () => {
+    const f = exampleFlightWithLegs(20);
+    const before = computeFlight(f);
+    twoUpSheets(paginateLegs(f.legs.length));
+    const after = computeFlight(f);
+    expect(after.totalDist).toBe(before.totalDist);
+    expect(after.totalTe).toBe(before.totalTe);
+    expect(after.fuel.totalMin).toBe(before.fuel.totalMin);
+    expect(after.fuel.litres).toBe(before.fuel.litres);
+    expect(after.legs.map((l) => l.nmRemaining)).toEqual(
+      before.legs.map((l) => l.nmRemaining),
+    );
+    const blank = computeFlight(blankForm(7));
+    expect(blank.totalDist).toBe(0);
+    expect(blank.fuel.litres).toBeNull();
+    expect(blank.legs.every((l) => !l.active)).toBe(true);
   });
 });
 

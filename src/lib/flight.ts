@@ -27,6 +27,25 @@ export const DEFAULT_PROFILE = {
   nextMin: '',
 } as const;
 
+/** Empty printable form: the frame and labels, with no leg data and no figures. */
+export function blankForm(bands: number): Flight {
+  const n = Math.max(1, bands);
+  return {
+    start: emptyWaypoint(),
+    legs: Array.from({ length: n }, emptyLeg),
+    windDir: '',
+    windSpeed: '',
+    tas: '',
+    fuelFlow: '',
+    contingencyPct: '',
+    speedUnit: 'kt',
+    altMin: '',
+    reserveMin: '',
+    extraMin: '',
+    nextMin: '',
+  };
+}
+
 export const newFlight = (): Flight => ({
   start: emptyWaypoint(),
   legs: [emptyLeg(), emptyLeg(), emptyLeg()],

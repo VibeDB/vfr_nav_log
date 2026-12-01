@@ -574,7 +574,4 @@ input.c.edit {
   .sheet .c.editable {
     outline: none !important;
   }
-  .two-up .copy2 {
-    display: block;
-  }
 }

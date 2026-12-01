@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sheet, type SheetActions } from './components/Sheet';
-import { paginateLegs } from './lib/layout';
+import { paginateLegs, twoUpSheets, type TwoUpSide } from './lib/layout';
 import { computeFlight } from './lib/calc';
 import { exampleFlight } from './lib/example';
 import {
   appendLeg,
+  blankForm,
   insertLegAfter,
   newFlight,
   patchLeg,
@@ -35,6 +36,28 @@ function exportName(f: Flight): string {
   const to = first(f.legs[f.legs.length - 1]?.report ?? '');
   const base = [from, to].filter(Boolean).join('-');
   return `navlog${base ? '-' + base : ''}.json`;
+}
+
+function PrintHalf({
+  side,
+  flight,
+  result,
+}: {
+  side: TwoUpSide;
+  flight: Flight;
+  result: ReturnType<typeof computeFlight>;
+}) {
+  if (side.kind === 'blank') {
+    const blank = blankForm(side.bands);
+    return (
+      <Sheet
+        flight={blank}
+        result={computeFlight(blank)}
+        slice={{ start: 0, count: side.bands, carry: null, footer: true }}
+      />
+    );
+  }
+  return <Sheet flight={flight} result={result} slice={side.page} />;
 }
 
 export default function App() {
@@ -243,15 +266,21 @@ export default function App() {
           <Sheet flight={flight} result={result} actions={actions} />
         </div>
         <div className="print-pages">
-          {paginateLegs(flight.legs.length).map((page, i, pages) => (
+          {(twoUp
+            ? twoUpSheets(paginateLegs(flight.legs.length))
+            : paginateLegs(flight.legs.length).map((page) => ({
+                left: { kind: 'log' as const, page },
+                right: null,
+              }))
+          ).map((sheet, i, sheets) => (
             <div
-              className={`print-page${i === pages.length - 1 ? ' last' : ''}`}
-              key={page.start}
+              className={`print-page${i === sheets.length - 1 ? ' last' : ''}`}
+              key={i}
             >
-              <Sheet flight={flight} result={result} slice={page} />
-              <div className="copy2">
-                <Sheet flight={flight} result={result} slice={page} />
-              </div>
+              <PrintHalf side={sheet.left} flight={flight} result={result} />
+              {sheet.right && (
+                <PrintHalf side={sheet.right} flight={flight} result={result} />
+              )}
             </div>
           ))}
         </div>
