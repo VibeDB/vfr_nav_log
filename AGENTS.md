@@ -44,6 +44,7 @@ A full-stack web app built with Next.js App Router, TypeScript, Tailwind CSS, sh
 - Validate all external input with Zod at the boundary (Server Actions, route handlers).
 
 ### Coding conventions
+- Be succinct ! Short clear code is the absolute goal.
 - Use Server Actions for mutations whenever possible.
 - Keep business logic out of page.tsx files — extract to lib/ or dedicated modules.
 - Prefer composition over large monolithic components.
