@@ -280,7 +280,6 @@ export default function App() {
             </label>
           </div>
 
-          <p className="hint">{m.hint}</p>
           <p className="status" role="status">
             {status}
           </p>
