@@ -9,6 +9,8 @@ Release **v1.0.0.0** (package version `1.0.0`). See [CHANGELOG.md](CHANGELOG.md)
 > **Planning aid only. Not a certified navigation tool.** Cross-check every figure with an E6B /
 > dead reckoning and with your instructor.
 
+![Filled VFR nav log for the LFPN to LFPT sample flight](docs/screenshot.png)
+
 It is a client-only app (Vite + React + TypeScript). No backend and no account. The flight is kept
 in this browser's `localStorage` and restored on the next visit.
 
