@@ -8,10 +8,9 @@
  * departure; the footer must leave the same room below the last arrival, or
  * the Report / Observations block is covered by the totals bar.
  *
- * Every band keeps that Excel height. A page holds the header, as many whole
- * bands as fit, and the half-block under the last band so its arrival
- * waypoint is not clipped. The Fuel box rides on the last page. Past that,
- * print continues on another A4 landscape page with the column header repeated.
+ * Every band keeps that Excel height. Each printed page repeats the column
+ * header and the footer (totals + Fuel). The last band of a page is drawn
+ * again as the first band of the next page; that copy is display-only.
  */
 
 /** Right edge of each column. Dist (52) is before RM (46); TSV still starts at 157. */
@@ -42,14 +41,17 @@ export const FOOTER_BLOCK = FOOT_H + FOOT_GAP + BOX_TITLE_H + BOX_H; // 208
 export const BANDS_WITH_FOOTER = Math.floor(
   (PAGE_H - Y0 - FOOTER_BLOCK - HALF0) / BAND0,
 );
-/** Bands on a continuation page (header + tail, no footer). */
-export const BANDS_PER_PAGE = Math.floor((PAGE_H - Y0 - HALF0) / BAND0);
-
 export interface SheetPage {
-  /** Index of the first leg on this page. */
+  /** Index of the first real (not repeated) leg on this page. */
   start: number;
+  /** Real legs on this page. The repeated band is not included. */
   count: number;
-  /** Totals bar and Fuel / Commentaires — last page only. */
+  /**
+   * Last leg of the previous page, drawn again as this page's first band.
+   * Null on the first page. Display-only: it is not a new leg.
+   */
+  carry: number | null;
+  /** Totals bar and Fuel / Commentaires, on every page. */
   footer: boolean;
 }
 
@@ -106,23 +108,37 @@ export function sheetLayout(
   };
 }
 
-/** Split legs into pages. Bands stay whole; the footer is only on the last page. */
+/**
+ * Real leg indexes in order. The carried band is not included, so summing
+ * these is the flight itself and not the print duplicates.
+ */
+export function paginatedLegIndexes(pages: SheetPage[]): number[] {
+  return pages.flatMap((p) =>
+    Array.from({ length: p.count }, (_, i) => p.start + i),
+  );
+}
+
+/** Bands drawn on a page, including the repeated first band when there is one. */
+export function pageBandCount(page: SheetPage): number {
+  return page.count + (page.carry == null ? 0 : 1);
+}
+
+/** Split legs into pages. Every page has the header, the footer, and whole bands. */
 export function paginateLegs(nLegs: number): SheetPage[] {
   const n = Math.max(1, nLegs);
-  const fits = (count: number, withFooter: boolean) =>
-    sheetLayout(count, { footer: withFooter }).sheetH <= PAGE_H;
-  if (fits(n, true)) return [{ start: 0, count: n, footer: true }];
+  const slots = BANDS_WITH_FOOTER;
+  if (n <= slots) {
+    return [{ start: 0, count: n, carry: null, footer: true }];
+  }
 
   const pages: SheetPage[] = [];
   let start = 0;
+  let carry: number | null = null;
   while (start < n) {
-    const remaining = n - start;
-    if (fits(remaining, true)) {
-      pages.push({ start, count: remaining, footer: true });
-      break;
-    }
-    const count = Math.min(BANDS_PER_PAGE, remaining - 1);
-    pages.push({ start, count, footer: false });
+    const room = carry == null ? slots : slots - 1;
+    const count = Math.min(room, n - start);
+    pages.push({ start, count, carry, footer: true });
+    carry = start + count - 1;
     start += count;
   }
   return pages;

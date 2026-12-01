@@ -48,8 +48,10 @@ The Vite `base` is `/vfr_nav_log/` (GitHub Pages), so local URLs include that pa
   The **+ / ×** buttons left of each band insert a leg after it / remove it, and
   "+ Ajouter une branche" sits under the sheet (screen only; 1 to 20 legs). Every band keeps
   the Excel height, and the last waypoint block keeps its full height. On screen the sheet
-  simply grows. In print, whole bands flow onto further **A4 landscape** pages: the column
-  header repeats, and the totals bar plus Fuel / Commentaires stay together on the last page.
+  simply grows. In print, whole bands flow onto further **A4 landscape** pages. Each
+  page repeats the column header and the footer (totals and Fuel / Commentaires, the
+  same flight totals, not a second sum). The last band of a page is drawn again as
+  the first band of the next page; that copy is display-only and is not calculated.
   TAS (default 144 kt) and fuel flow (53 L/h) are in the strip above the sheet. TAS can be entered in
   **kt** or **km/h** (1 kt = 1.852 km/h); a screen-only dropdown sets the TAS unit and converts the
   value already entered (it is not reinterpreted). Wind speed (Vw) is always in knots, on screen and

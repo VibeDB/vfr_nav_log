@@ -178,17 +178,23 @@ export function Sheet({
   const nLegs = Math.max(1, flight.legs.length);
   const start = slice?.start ?? 0;
   const count = slice?.count ?? nLegs;
+  const carry = slice?.carry ?? null;
+  const lead = carry == null ? 0 : 1;
+  const bandCount = count + lead;
   const showFooter = slice?.footer ?? true;
-  const departure = start === 0;
-  const L = sheetLayout(count, { footer: showFooter });
+  const departure = carry == null && start === 0;
+  const L = sheetLayout(bandCount, { footer: showFooter });
   const Y = (k: number) => yk(L, k);
-  const bands = Array.from({ length: count }, (_, k) => k);
+  const bands = Array.from({ length: bandCount }, (_, k) => k);
   const wps = departure
-    ? Array.from({ length: count + 1 }, (_, k) => k)
-    : Array.from({ length: count }, (_, i) => i + 1);
+    ? Array.from({ length: bandCount + 1 }, (_, k) => k)
+    : Array.from({ length: bandCount }, (_, i) => i + 1);
+  /** Global leg index for a local band. The carried band repeats an existing leg. */
+  const legAt = (local: number) =>
+    carry != null && local === 0 ? carry : start + local - lead;
 
   const waypoint = (k: number): Waypoint | null =>
-    k === 0 ? flight.start : (flight.legs[start + k - 1] ?? null);
+    k === 0 ? flight.start : (flight.legs[legAt(k - 1)] ?? null);
 
   const f = result.fuel;
   const hasTrip = result.totalDist > 0;
@@ -254,7 +260,7 @@ export function Sheet({
                 y={Y(k)}
                 width={X.rm}
                 height={L.band}
-                fill={(start + k) % 2 === 0 ? COL_LIGHT : COL_GREY}
+                fill={legAt(k) % 2 === 0 ? COL_LIGHT : COL_GREY}
               />
               <rect
                 x={X.rm}
@@ -370,7 +376,7 @@ export function Sheet({
             {wps.map((k) => (
               <g key={`r${k}`}>
                 <line x1={X.te} y1={blockTop(k)} x2={W} y2={blockTop(k)} />
-                {(k < count || !showFooter) && (
+                {(k < bandCount || !showFooter) && (
                   <line x1={X.te} y1={blockBot(k)} x2={W} y2={blockBot(k)} />
                 )}
                 {[X.he, X.hr, X.rep].map((x) => (
@@ -558,7 +564,7 @@ export function Sheet({
 
         {/* ───────── cells, in reading order: departure, then (leg, arrival waypoint)… ───────── */}
         {wps.map((k) => {
-          const b = start + k - 1;
+          const b = k === 0 ? -1 : legAt(k - 1);
           const leg = b >= 0 ? flight.legs[b] : undefined;
           const r = b >= 0 ? result.legs[b] : undefined;
           const wp = waypoint(k);

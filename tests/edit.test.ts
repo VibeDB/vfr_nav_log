@@ -16,7 +16,9 @@ import { exampleFlightWithLegs } from '../src/lib/example';
 import {
   COL_RIGHT,
   PAGE_H,
+  pageBandCount,
   paginateLegs,
+  paginatedLegIndexes,
   sheetLayout,
 } from '../src/lib/layout';
 import { MAX_LEGS } from '../src/lib/types';
@@ -242,39 +244,67 @@ describe('sheet layout (dynamic rows)', () => {
 });
 
 describe('print pagination', () => {
-  it('fits 1..7 legs on one page and continues with whole bands after that', () => {
+  it('fits 1..7 legs on one page and repeats the last band on the next page', () => {
     for (const n of [1, 4, 7]) {
-      const pages = paginateLegs(n);
-      expect(pages).toEqual([{ start: 0, count: n, footer: true }]);
-      expect(sheetLayout(n).sheetH).toBeLessThanOrEqual(PAGE_H);
+      expect(paginateLegs(n)).toEqual([
+        { start: 0, count: n, carry: null, footer: true },
+      ]);
     }
 
-    const eight = paginateLegs(8);
-    expect(eight.map((p) => p.count)).toEqual([7, 1]);
-    expect(eight.map((p) => p.footer)).toEqual([false, true]);
+    expect(paginateLegs(8)).toEqual([
+      { start: 0, count: 7, carry: null, footer: true },
+      { start: 7, count: 1, carry: 6, footer: true },
+    ]);
 
-    const twenty = paginateLegs(20);
-    expect(twenty.reduce((s, p) => s + p.count, 0)).toBe(20);
-    expect(twenty.at(-1)?.footer).toBe(true);
-    expect(twenty.slice(0, -1).every((p) => !p.footer)).toBe(true);
-    expect(twenty.map((p) => p.count)).toEqual([9, 9, 2]);
+    expect(paginateLegs(20).map((p) => [p.start, p.count, p.carry])).toEqual([
+      [0, 7, null],
+      [7, 6, 6],
+      [13, 6, 12],
+      [19, 1, 18],
+    ]);
+  });
 
+  it('keeps every page within one sheet and does not count the repeated band', () => {
     for (const n of [8, 9, 15, 16, 17, 20]) {
       const pages = paginateLegs(n);
-      expect(pages.reduce((s, p) => s + p.count, 0)).toBe(n);
-      let cursor = 0;
-      for (const page of pages) {
-        expect(page.start).toBe(cursor);
-        expect(page.count).toBeGreaterThan(0);
-        const laid = sheetLayout(page.count, { footer: page.footer });
+      expect(paginatedLegIndexes(pages)).toEqual(
+        Array.from({ length: n }, (_, i) => i),
+      );
+      expect(pages.every((p) => p.footer)).toBe(true);
+      pages.forEach((page, i) => {
+        if (i === 0) expect(page.carry).toBeNull();
+        else expect(page.carry).toBe(page.start - 1);
+        const bands = pageBandCount(page);
+        const laid = sheetLayout(bands, { footer: true });
         expect(laid.band).toBe(94);
         expect(laid.sheetH).toBeLessThanOrEqual(PAGE_H);
-        const boundary = laid.y0 + page.count * laid.band;
-        expect(laid.footY).toBe(boundary + laid.half);
-        cursor += page.count;
-      }
-      expect(pages.at(-1)?.footer).toBe(true);
+        expect(laid.footY).toBe(laid.y0 + bands * laid.band + laid.half);
+      });
     }
+  });
+
+  it('does not change totals when a leg is only repeated for print', () => {
+    const f = exampleFlightWithLegs(20);
+    const before = computeFlight(f);
+    const pages = paginateLegs(f.legs.length);
+    // What a mistaken print path would feed the calculator if it appended copies.
+    const duplicated = pages.flatMap((p) => [
+      ...(p.carry == null ? [] : [f.legs[p.carry]]),
+      ...f.legs.slice(p.start, p.start + p.count),
+    ]);
+    expect(duplicated.length).toBeGreaterThan(f.legs.length);
+    expect(f.legs).toHaveLength(20);
+    const after = computeFlight(f);
+    expect(after.totalDist).toBe(before.totalDist);
+    expect(after.totalTe).toBe(before.totalTe);
+    expect(after.fuel.totalMin).toBe(before.fuel.totalMin);
+    expect(after.fuel.litres).toBe(before.fuel.litres);
+    expect(after.legs.map((l) => l.nmRemaining)).toEqual(
+      before.legs.map((l) => l.nmRemaining),
+    );
+    expect(computeFlight({ ...f, legs: duplicated }).totalDist).not.toBe(
+      before.totalDist,
+    );
   });
 });
 
