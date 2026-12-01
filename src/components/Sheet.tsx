@@ -35,6 +35,7 @@ import {
   SHEET_W,
   type SheetPage,
 } from '../lib/layout';
+import { legStop, rowStop, wpStop } from '../lib/tabOrder';
 import { MAX_LEGS, type Flight, type Leg, type Waypoint } from '../lib/types';
 import { EditCell } from './EditCell';
 import { pos, u } from './pos';
@@ -69,11 +70,19 @@ function Cell(p: {
   cls?: string;
   style?: CSSProperties;
   children?: ReactNode;
+  /** Focus stop for a calculated cell (TSV). Omitted on the printed copy. */
+  tabKey?: string;
+  ariaLabel?: string;
 }) {
   return (
     <div
-      className={`c ${p.cls ?? ''}`}
+      className={`c ${p.cls ?? ''} ${p.tabKey ? 'tabstop' : ''}`}
       style={{ ...pos(p.x, p.y, p.w, p.h), ...p.style }}
+      data-tab={p.tabKey}
+      tabIndex={p.tabKey ? 0 : undefined}
+      role={p.tabKey ? 'textbox' : undefined}
+      aria-readonly={p.tabKey ? true : undefined}
+      aria-label={p.ariaLabel}
     >
       {p.children}
     </div>
@@ -572,12 +581,14 @@ export function Sheet({
           // Top row of a continuation page is the repeated leg, not the departure.
           const wpLeg = k === 0 ? (carry ?? -1) : b;
           const wpName = wpLeg < 0 ? 'Départ' : `Branche ${wpLeg + 1}`;
+          const wpId = wpLeg < 0 ? 'start' : wpLeg;
           return (
             <Fragment key={k}>
               {leg && (
                 <>
                   <EditCell
                     readOnly={ro}
+                    tabKey={legStop(b, 'zVol')}
                     x={0}
                     y={y}
                     w={X.z}
@@ -590,6 +601,7 @@ export function Sheet({
                   />
                   <EditCell
                     readOnly={ro}
+                    tabKey={legStop(b, 'dist')}
                     x={X.z}
                     y={y}
                     w={X.dist - X.z}
@@ -607,6 +619,7 @@ export function Sheet({
                   />
                   <EditCell
                     readOnly={ro}
+                    tabKey={legStop(b, 'rm')}
                     x={X.dist}
                     y={y}
                     w={X.rm - X.dist}
@@ -625,6 +638,7 @@ export function Sheet({
                   />
                   <EditCell
                     readOnly={ro}
+                    tabKey={legStop(b, 'zSecu')}
                     x={0}
                     y={y + body}
                     w={X.z}
@@ -661,6 +675,8 @@ export function Sheet({
                         w={X.tsv - X.rm}
                         h={L.band}
                         cls="time"
+                        tabKey={ro ? undefined : legStop(b, 'tsv')}
+                        ariaLabel={`${wpName} : TSV`}
                       >
                         {fmtMin(r.tsv)}
                       </Cell>
@@ -681,6 +697,7 @@ export function Sheet({
                 <>
                   <EditCell
                     readOnly={ro}
+                    tabKey={wpStop(wpId, 'report')}
                     x={X.hr + 2}
                     y={top}
                     w={X.rep - X.hr - 4}
@@ -722,6 +739,7 @@ export function Sheet({
                     >
                       <input
                         type="checkbox"
+                        data-tab={wpStop(wpId, 'ad')}
                         checked={wp.isAirfield}
                         aria-label={`${wpName} : aérodrome`}
                         onChange={(e) =>
@@ -739,6 +757,7 @@ export function Sheet({
                   )}
                   <EditCell
                     readOnly={ro}
+                    tabKey={wpStop(wpId, 'obs')}
                     x={X.rep + 3}
                     y={top}
                     w={W - X.rep - 6}
@@ -798,6 +817,7 @@ export function Sheet({
             </Cell>
             <EditCell
               readOnly={ro}
+              tabKey="wind:dir"
               x={421}
               y={L.footY + L.peachY}
               w={42}
@@ -812,6 +832,7 @@ export function Sheet({
             />
             <EditCell
               readOnly={ro}
+              tabKey="wind:speed"
               x={463}
               y={L.footY + L.peachY}
               w={44}
@@ -954,6 +975,15 @@ export function Sheet({
                 {key ? (
                   <EditCell
                     readOnly={ro}
+                    tabKey={
+                      key === 'altMin'
+                        ? 'fuel:alt'
+                        : key === 'reserveMin'
+                          ? 'fuel:reserve'
+                          : key === 'extraMin'
+                            ? 'fuel:extra'
+                            : 'fuel:next'
+                    }
                     x={FUEL_MIN_X}
                     y={L.boxY + i * ROW_H}
                     w={FUEL_MIN_W}
@@ -1004,6 +1034,7 @@ export function Sheet({
             >
               <button
                 type="button"
+                data-tab={rowStop(start + k, 'insert')}
                 title={`Insérer une branche après la branche ${start + k + 1}`}
                 aria-label={`Insérer une branche après la branche ${start + k + 1}`}
                 disabled={nLegs >= MAX_LEGS}
@@ -1014,6 +1045,7 @@ export function Sheet({
               <button
                 type="button"
                 className="del"
+                data-tab={rowStop(start + k, 'remove')}
                 title={`Supprimer la branche ${start + k + 1}`}
                 aria-label={`Supprimer la branche ${start + k + 1}`}
                 disabled={nLegs <= 1}
@@ -1030,6 +1062,7 @@ export function Sheet({
           <button
             type="button"
             className="add-band"
+            data-tab="row:append"
             onClick={() => act.append()}
           >
             + Ajouter une branche ({nLegs}/{MAX_LEGS})

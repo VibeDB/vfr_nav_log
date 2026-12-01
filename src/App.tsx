@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { moveFocus } from './lib/tabOrder';
 import { Sheet, type SheetActions } from './components/Sheet';
 import { paginateLegs, twoUpSheets, type TwoUpSide } from './lib/layout';
 import { computeFlight } from './lib/calc';
@@ -70,6 +71,19 @@ export default function App() {
   const result = useMemo(() => computeFlight(flight), [flight]);
 
   useEffect(() => saveFlight(flight), [flight]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey) return;
+      const active = document.activeElement;
+      if (!(active instanceof HTMLElement)) return;
+      if (!active.closest('.app') || !active.closest('[data-tab]')) return;
+      if (!moveFocus(e.shiftKey ? -1 : 1)) return;
+      e.preventDefault();
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, []);
 
   const actions = useMemo<SheetActions>(
     () => ({
@@ -143,20 +157,25 @@ export default function App() {
             <button
               type="button"
               className="primary"
+              data-tab="chrome:print"
               onClick={() => window.print()}
             >
               Imprimer
             </button>
-            <button type="button" onClick={onExample}>
+            <button type="button" data-tab="chrome:example" onClick={onExample}>
               Charger l'exemple
             </button>
-            <button type="button" onClick={onNew}>
+            <button type="button" data-tab="chrome:new" onClick={onNew}>
               Nouveau vol
             </button>
-            <button type="button" onClick={onExport}>
+            <button type="button" data-tab="chrome:export" onClick={onExport}>
               Exporter JSON
             </button>
-            <button type="button" onClick={() => fileRef.current?.click()}>
+            <button
+              type="button"
+              data-tab="chrome:import"
+              onClick={() => fileRef.current?.click()}
+            >
               Importer JSON
             </button>
             <input
@@ -175,6 +194,7 @@ export default function App() {
             <input
               type="text"
               inputMode="decimal"
+              data-tab="chrome:tas"
               value={flight.tas}
               onChange={(e) =>
                 setFlight({ ...flight, tas: sanitizeNumber(e.target.value) })
@@ -186,6 +206,7 @@ export default function App() {
             Unité TAS
             <select
               aria-label="Unité de la TAS"
+              data-tab="chrome:unit"
               value={flight.speedUnit}
               onChange={(e) =>
                 setFlight(setSpeedUnit(flight, e.target.value as SpeedUnit))
@@ -200,6 +221,7 @@ export default function App() {
             <input
               type="text"
               inputMode="decimal"
+              data-tab="chrome:flow"
               value={flight.fuelFlow}
               onChange={(e) =>
                 setFlight({
@@ -216,6 +238,7 @@ export default function App() {
               type="text"
               inputMode="decimal"
               aria-label="Contingence (%)"
+              data-tab="fuel:contingency"
               value={flight.contingencyPct}
               className={
                 overMax(flight.contingencyPct, 100) ? 'invalid' : undefined
@@ -232,6 +255,7 @@ export default function App() {
           <label className="check">
             <input
               type="checkbox"
+              data-tab="chrome:twoup"
               checked={twoUp}
               onChange={(e) => setTwoUp(e.target.checked)}
             />
@@ -240,14 +264,16 @@ export default function App() {
         </div>
 
         <p className="hint">
-          Cliquer dans une case de la feuille pour la modifier. Tab / Entrée :
-          case suivante · Échap : quitter. Cases calculées (cap, Nm rest., TSV,
-          TE, totaux, Xmax, Trip, Cont., Sum) en lecture seule. Vent : direction
-          d'où il vient, même référence que la RM (magnétique) ; vitesse
-          toujours en kt ; vide = pas de vent. Unité de la TAS : kt ou km/h (1
-          kt = 1.852 km/h) ; changer l'unité convertit la TAS déjà saisie, pas
-          le vent. Cont. = le pourcentage saisi (0–100, défaut 10) du temps de
-          trajet.
+          Cliquer dans une case de la feuille pour la modifier. Tab / Entrée : Z
+          vol, Z sécu, Dist., RM de chaque branche, puis les TSV, les reports
+          (case AD juste après chacun), les observations, puis Cont., Alt,
+          Reserv, Extra et Next. Maj+Tab revient en arrière. Échap : quitter.
+          Cases calculées (cap, Nm rest., TSV, TE, totaux, Xmax, Trip, Cont.,
+          Sum) en lecture seule. Vent : direction d'où il vient, même référence
+          que la RM (magnétique) ; vitesse toujours en kt ; vide = pas de vent.
+          Unité de la TAS : kt ou km/h (1 kt = 1.852 km/h) ; changer l'unité
+          convertit la TAS déjà saisie, pas le vent. Cont. = le pourcentage
+          saisi (0–100, défaut 10) du temps de trajet.
         </p>
         <p className="status" role="status">
           {status}

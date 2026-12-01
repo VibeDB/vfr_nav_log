@@ -389,6 +389,14 @@ button.primary {
 .sheet .c.editable:focus {
   outline: none;
 }
+.sheet .c.tabstop {
+  cursor: default;
+}
+.sheet .c.tabstop:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  z-index: 2;
+}
 .sheet .c.edit {
   display: block;
   margin: 0;

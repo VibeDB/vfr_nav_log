@@ -7,23 +7,18 @@
  * the print output only ever contains the static div, printing is unaffected
  * by the editing UI.
  *
- *  - Tab / Shift+Tab: next / previous cell (natural DOM order = reading order)
- *  - Enter: next cell (multi-line cells: Ctrl/Cmd+Enter; plain Enter = new line)
+ *  - Tab / Shift+Tab and Enter follow the edit order in `tabOrder.ts`
+ *    (multi-line cells: Ctrl/Cmd+Enter; plain Enter = new line)
  *  - Escape: leave the cell
  */
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { sanitizeNumber } from '../lib/input';
 import type { LineKind } from '../lib/lines';
+import { moveFocus } from '../lib/tabOrder';
 import { pos } from './pos';
 
-function focusSibling(el: HTMLElement, dir: 1 | -1) {
-  const root = el.closest('.sheet');
-  if (!root) return;
-  const all = Array.from(root.querySelectorAll<HTMLElement>('[data-cell]'));
-  const i = all.indexOf(el);
-  const next = all[i + dir];
-  if (next) next.focus();
-  else el.blur();
+function stepFocus(dir: 1 | -1, el: HTMLElement) {
+  if (!moveFocus(dir)) el.blur();
 }
 
 export interface EditCellProps {
@@ -47,6 +42,8 @@ export interface EditCellProps {
   /** Colour of each line while a multi-line cell is being edited. */
   lineKind?: (line: string, index: number) => LineKind;
   invalid?: boolean;
+  /** Place in the edit tab order. Omitted on the printed copy. */
+  tabKey?: string;
   /** Render the static cell only (second printed copy). */
   readOnly?: boolean;
 }
@@ -70,6 +67,7 @@ export function EditCell(p: EditCellProps) {
         className={`c editable ${p.cls ?? ''} ${p.invalid ? 'invalid' : ''}`}
         style={style}
         data-cell=""
+        data-tab={p.tabKey}
         data-hint={p.hint}
         tabIndex={0}
         role="textbox"
@@ -103,6 +101,7 @@ export function EditCell(p: EditCellProps) {
         <textarea
           className="edit-field"
           data-cell=""
+          data-tab={p.tabKey}
           aria-label={p.label}
           value={p.value}
           autoFocus
@@ -116,7 +115,7 @@ export function EditCell(p: EditCellProps) {
             if (e.key === 'Escape') e.currentTarget.blur();
             else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
               e.preventDefault();
-              focusSibling(e.currentTarget, 1);
+              stepFocus(e.shiftKey ? -1 : 1, e.currentTarget);
             }
           }}
         />
@@ -129,6 +128,7 @@ export function EditCell(p: EditCellProps) {
       className={className}
       style={style}
       data-cell=""
+      data-tab={p.tabKey}
       aria-label={p.label}
       type="text"
       inputMode={kind === 'num' ? 'decimal' : 'text'}
@@ -146,7 +146,7 @@ export function EditCell(p: EditCellProps) {
       onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          focusSibling(e.currentTarget, e.shiftKey ? -1 : 1);
+          stepFocus(e.shiftKey ? -1 : 1, e.currentTarget);
         } else if (e.key === 'Escape') e.currentTarget.blur();
       }}
     />
