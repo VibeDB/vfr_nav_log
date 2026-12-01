@@ -2,12 +2,11 @@
  * The printable nav-log page, replicating the Excel layout (docs/Log.xlsx and
  * the screenshot next to it).
  *
- * Positions use a 609-wide design grid. The height depends on the number of
- * legs (see `sheetLayout`): for 1..7 legs each band is 94 units and the sheet
- * is shorter than a page; from 8 the bands shrink so the footer still sits
- * on the same A4-landscape page. The footer starts half a waypoint block
- * below the last band, so the arrival Report / Observations stay fully
- * visible. CSS var `--unit` is one design unit (on print, 199mm / 1023).
+ * Positions use a 609-wide design grid. Every band is 94 units tall. The
+ * footer starts half a waypoint block below the last band, so the arrival
+ * Report / Observations stay fully visible. A printed page repeats the
+ * column header and holds only whole bands; the Fuel box is on the last page.
+ * CSS var `--unit` is one design unit (on print, 199mm / 1023).
  *
  * Left columns (Z vol/Z sécu, Dist/Nm rest., RM/cap, TSV, TE) belong to the
  * leg; the right columns (HE, HR, Report, Observations) belong to the
@@ -20,7 +19,7 @@ import { fuelLineLitres, parseNum } from '../lib/calc'
 import { fmtAlt, fmtDeg, fmtFuelLitres, fmtMin, fmtNm, fmtNum } from '../lib/format'
 import { overMax } from '../lib/input'
 import { classifyLine, type LineKind } from '../lib/lines'
-import { COL_RIGHT, sheetLayout, yk, SHEET_W } from '../lib/layout'
+import { COL_RIGHT, sheetLayout, yk, SHEET_W, type SheetPage } from '../lib/layout'
 import { MAX_LEGS, type Flight, type Leg, type Waypoint } from '../lib/types'
 import { EditCell, pos, u } from './EditCell'
 
@@ -132,23 +131,32 @@ export function Sheet({
   flight,
   result,
   actions,
+  slice,
 }: {
   flight: Flight
   result: FlightResult
   actions?: SheetActions
+  /** Print one page of legs. Omit to draw the whole flight (the screen sheet). */
+  slice?: SheetPage
 }) {
   const ro = !actions
   const act = actions as SheetActions // only dereferenced when !ro
   const hatchId = 'hatch' + useId().replace(/:/g, '')
 
   const nLegs = Math.max(1, flight.legs.length)
-  const L = sheetLayout(nLegs)
+  const start = slice?.start ?? 0
+  const count = slice?.count ?? nLegs
+  const showFooter = slice?.footer ?? true
+  const departure = start === 0
+  const L = sheetLayout(count, { footer: showFooter })
   const Y = (k: number) => yk(L, k)
-  const bands = Array.from({ length: nLegs }, (_, k) => k)
-  const wps = Array.from({ length: nLegs + 1 }, (_, k) => k)
+  const bands = Array.from({ length: count }, (_, k) => k)
+  const wps = departure
+    ? Array.from({ length: count + 1 }, (_, k) => k)
+    : Array.from({ length: count }, (_, i) => i + 1)
 
   const waypoint = (k: number): Waypoint | null =>
-    k === 0 ? flight.start : (flight.legs[k - 1] ?? null)
+    k === 0 ? flight.start : (flight.legs[start + k - 1] ?? null)
 
   const f = result.fuel
   const hasTrip = result.totalDist > 0
@@ -158,6 +166,7 @@ export function Sheet({
 
   const blockTop = (k: number) => (k === 0 ? HDR_RIGHT : Y(k) - L.half)
   const blockBot = (k: number) => Math.min(Y(k) + L.half, L.footY)
+  const headerRightH = departure ? HDR_RIGHT : L.y0
 
   return (
     <div className="sheet-frame">
@@ -185,7 +194,7 @@ export function Sheet({
 
         {/* header */}
         <rect x="0" y="0" width={W} height={L.y0} fill={COL_HDR} />
-        <rect x={X.te} y="0" width={W - X.te} height={HDR_RIGHT} fill={COL_HDR} />
+        <rect x={X.te} y="0" width={W - X.te} height={headerRightH} fill={COL_HDR} />
 
         {/* left bands */}
         {bands.map((k) => (
@@ -195,7 +204,7 @@ export function Sheet({
               y={Y(k)}
               width={X.rm}
               height={L.band}
-              fill={k % 2 === 0 ? COL_LIGHT : COL_GREY}
+              fill={(start + k) % 2 === 0 ? COL_LIGHT : COL_GREY}
             />
             <rect x={X.rm} y={Y(k)} width={X.tsv - X.rm} height={L.band} fill={COL_GREY} />
             <rect x={X.tsv} y={Y(k)} width={X.te - X.tsv} height={L.band} fill={COL_LIGHT} />
@@ -203,16 +212,19 @@ export function Sheet({
         ))}
 
         {/* right: waypoint blocks and mid-leg grey bars */}
-        {bands.map((k) => (
-          <rect
-            key={`bar${k}`}
-            x={X.te}
-            y={Y(k) + L.half}
-            width={W - X.te}
-            height={Math.max(0, L.band - 2 * L.half)}
-            fill={COL_GREY}
-          />
-        ))}
+        {bands.map((k) => {
+          const top = !departure && k === 0 ? Y(k) : Y(k) + L.half
+          return (
+            <rect
+              key={`bar${k}`}
+              x={X.te}
+              y={top}
+              width={W - X.te}
+              height={Math.max(0, Y(k) + L.band - L.half - top)}
+              fill={COL_GREY}
+            />
+          )
+        })}
         {wps.map((k) => (
           <rect
             key={`blk${k}`}
@@ -233,12 +245,14 @@ export function Sheet({
           />
         ))}
         {/* departure: hatched chevron */}
-        <polygon
-          points={`${X.he},${Y(0) - L.half} ${X.te - 14},${Y(0)} ${X.he},${Y(0) + L.half}`}
-          fill={`url(#${hatchId})`}
-          stroke="#000"
-          strokeWidth="1.5"
-        />
+        {departure && (
+          <polygon
+            points={`${X.he},${Y(0) - L.half} ${X.te - 14},${Y(0)} ${X.he},${Y(0) + L.half}`}
+            fill={`url(#${hatchId})`}
+            stroke="#000"
+            strokeWidth="1.5"
+          />
+        )}
 
         <g stroke="#000" fill="none" strokeWidth="1">
           {/* column rules, left */}
@@ -249,12 +263,12 @@ export function Sheet({
           <line x1="0" y1="42" x2={X.z} y2="42" />
           <line x1={X.z} y1="42" x2={X.dist} y2="42" />
           <line x1="0" y1="0" x2="0" y2={L.footY} />
-          {/* Ends where the hatched chevron starts, so it does not cut through the hatch. */}
-          <line x1={X.te} y1="0" x2={X.te} y2={Y(0) - L.half} />
+          {/* On the departure page, stop where the hatched chevron starts. */}
+          <line x1={X.te} y1="0" x2={X.te} y2={departure ? Y(0) - L.half : L.y0} />
           <line x1={X.te} y1="0" x2={W - 0.5} y2="0" />
           {/* header right dividers */}
           {[X.he, X.hr, X.rep].map((x) => (
-            <line key={x} x1={x} y1={0} x2={x} y2={HDR_RIGHT} />
+            <line key={x} x1={x} y1={0} x2={x} y2={headerRightH} />
           ))}
           <line x1={W - 0.5} y1="0" x2={W - 0.5} y2={L.footY} />
 
@@ -278,7 +292,7 @@ export function Sheet({
           {wps.map((k) => (
             <g key={`r${k}`}>
               <line x1={X.te} y1={blockTop(k)} x2={W} y2={blockTop(k)} />
-              {k < nLegs && <line x1={X.te} y1={blockBot(k)} x2={W} y2={blockBot(k)} />}
+              {(k < count || !showFooter) && <line x1={X.te} y1={blockBot(k)} x2={W} y2={blockBot(k)} />}
               {[X.he, X.hr, X.rep].map((x) => (
                 <line key={x} x1={x} y1={blockTop(k)} x2={x} y2={blockBot(k)} />
               ))}
@@ -286,8 +300,8 @@ export function Sheet({
           ))}
         </g>
 
-        {/* footer + checklists */}
-        <g>
+        {/* footer + checklists (last page only) */}
+        {showFooter && <g>
           <rect x="0" y={L.footY} width={W} height={L.footH} fill={COL_LIGHT} stroke="#000" strokeWidth="1" />
           <g fill={COL_PEACH} stroke="#000" strokeWidth="2">
             <rect x="287" y={L.footY + L.peachY} width="44" height={L.peachH} />
@@ -328,7 +342,7 @@ export function Sheet({
             <line x1={FUEL_MIN_X} y1={L.boxY} x2={FUEL_MIN_X} y2={L.sheetH} />
             <line x1={FUEL_L_X} y1={L.boxY} x2={FUEL_L_X} y2={L.sheetH} />
           </g>
-        </g>
+        </g>}
       </svg>
 
       {/* ───────── header labels ───────── */}
@@ -339,22 +353,22 @@ export function Sheet({
       <Cell x={X.dist} y={0} w={X.rm - X.dist} h={L.y0} cls="hdr">RM</Cell>
       <Cell x={X.rm} y={0} w={X.tsv - X.rm} h={L.y0} cls="hdr big">TSV</Cell>
       <Cell x={X.tsv} y={0} w={X.te - X.tsv} h={L.y0} cls="hdr big">TE</Cell>
-      <Cell x={X.te} y={0} w={X.he - X.te} h={HDR_RIGHT} cls="hdr tiny">HE</Cell>
-      <Cell x={X.he} y={0} w={X.hr - X.he} h={HDR_RIGHT} cls="hdr tiny">HR</Cell>
-      <Cell x={X.hr} y={0} w={X.rep - X.hr} h={HDR_RIGHT} cls="hdr tiny">Report</Cell>
-      <Cell x={X.rep} y={0} w={W - X.rep} h={HDR_RIGHT} cls="hdr tiny">Observations</Cell>
+      <Cell x={X.te} y={0} w={X.he - X.te} h={headerRightH} cls="hdr tiny">HE</Cell>
+      <Cell x={X.he} y={0} w={X.hr - X.he} h={headerRightH} cls="hdr tiny">HR</Cell>
+      <Cell x={X.hr} y={0} w={X.rep - X.hr} h={headerRightH} cls="hdr tiny">Report</Cell>
+      <Cell x={X.rep} y={0} w={W - X.rep} h={headerRightH} cls="hdr tiny">Observations</Cell>
 
       {/* ───────── cells, in reading order: departure, then (leg, arrival waypoint)… ───────── */}
       {wps.map((k) => {
-        const b = k - 1
+        const b = start + k - 1
         const leg = b >= 0 ? flight.legs[b] : undefined
         const r = b >= 0 ? result.legs[b] : undefined
         const wp = waypoint(k)
-        const y = Y(b)
+        const y = Y(k - 1)
         const body = L.band - L.strip
         const top = blockTop(k)
         const h = blockBot(k) - top
-        const wpName = k === 0 ? 'Départ' : `Branche ${k}`
+        const wpName = k === 0 ? 'Départ' : `Branche ${b + 1}`
         return (
           <Fragment key={k}>
             {leg && (
@@ -387,7 +401,7 @@ export function Sheet({
               <>
                 <EditCell readOnly={ro} x={X.hr + 2} y={top} w={X.rep - X.hr - 4} h={h}
                   cls="report" editCls="report-edit" kind="multi" hint="Nom, fréquences…"
-                  label={k === 0 ? 'Départ : report (nom, fréquences)' : `Branche ${k} : report d'arrivée (nom, fréquences)`}
+                  label={k === 0 ? 'Départ : report (nom, fréquences)' : `Branche ${b + 1} : report d'arrivée (nom, fréquences)`}
                   lineKind={(line, i) => classifyLine(line, { isAirfield: wp.isAirfield, isFirstReportLine: i === 0 })}
                   value={wp.report} display={<ReportText text={wp.report} isAirfield={wp.isAirfield} />}
                   onChange={(v) => (k === 0 ? act.patchStart({ report: v }) : act.patchLeg(b, { report: v }))} />
@@ -412,7 +426,7 @@ export function Sheet({
                 )}
                 <EditCell readOnly={ro} x={X.rep + 3} y={top} w={W - X.rep - 6} h={h}
                   cls="obs" kind="multi" hint="Observations…"
-                  label={k === 0 ? 'Départ : observations' : `Branche ${k} : observations`}
+                  label={k === 0 ? 'Départ : observations' : `Branche ${b + 1} : observations`}
                   lineKind={(line) => classifyLine(line)}
                   value={wp.obs} display={<ObsText text={wp.obs} />}
                   onChange={(v) => (k === 0 ? act.patchStart({ obs: v }) : act.patchLeg(b, { obs: v }))} />
@@ -422,7 +436,8 @@ export function Sheet({
         )
       })}
 
-      {/* ───────── footer bar ───────── */}
+      {/* ───────── footer bar (last page only) ───────── */}
+      {showFooter && <>
       <Cell x={0} y={L.footY} w={X.z} h={L.footH} cls="foot-total">Total</Cell>
       <Cell x={X.z} y={L.footY} w={X.rm - X.z} h={L.footH} cls="foot-dist">{hasTrip ? fmtNm(result.totalDist) : ''}</Cell>
       <Cell x={X.rm} y={L.footY} w={X.te - X.rm} h={L.footH} cls="foot-te">{fmtMin(result.totalTe)}</Cell>
@@ -479,6 +494,7 @@ export function Sheet({
           </Cell>
         </Fragment>
       ))}
+      </>}
     </div>
 
       {/* ───────── on-screen controls (never printed) ───────── */}
@@ -486,12 +502,12 @@ export function Sheet({
         <div className="band-controls screen-only" style={{ top: 0 }}>
           {bands.map((k) => (
             <div key={k} className="band-ctl" style={{ top: u(Y(k)), height: u(L.band) }}>
-              <button type="button" title={`Insérer une branche après la branche ${k + 1}`}
-                aria-label={`Insérer une branche après la branche ${k + 1}`}
-                disabled={nLegs >= MAX_LEGS} onClick={() => act.insertAfter(k)}>+</button>
-              <button type="button" className="del" title={`Supprimer la branche ${k + 1}`}
-                aria-label={`Supprimer la branche ${k + 1}`}
-                disabled={nLegs <= 1} onClick={() => act.remove(k)}>×</button>
+              <button type="button" title={`Insérer une branche après la branche ${start + k + 1}`}
+                aria-label={`Insérer une branche après la branche ${start + k + 1}`}
+                disabled={nLegs >= MAX_LEGS} onClick={() => act.insertAfter(start + k)}>+</button>
+              <button type="button" className="del" title={`Supprimer la branche ${start + k + 1}`}
+                aria-label={`Supprimer la branche ${start + k + 1}`}
+                disabled={nLegs <= 1} onClick={() => act.remove(start + k)}>×</button>
             </div>
           ))}
         </div>

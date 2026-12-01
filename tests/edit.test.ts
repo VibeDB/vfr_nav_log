@@ -13,7 +13,7 @@ import {
 import { overMax, sanitizeNumber } from '../src/lib/input'
 import { parseFileContent, toFileContent } from '../src/lib/storage'
 import { exampleFlightWithLegs } from '../src/lib/example'
-import { COL_RIGHT, PAGE_H, sheetLayout } from '../src/lib/layout'
+import { COL_RIGHT, PAGE_H, paginateLegs, sheetLayout } from '../src/lib/layout'
 import { MAX_LEGS } from '../src/lib/types'
 import {
   convertSpeed,
@@ -185,18 +185,54 @@ describe('sheet layout (dynamic rows)', () => {
     expect(sheetLayout(4).footY).toBe(62 + 4 * 94 + 40)
   })
 
-  it('compresses from 8 legs so one page still holds a full-height last waypoint', () => {
+  it('keeps the same band height past 8 legs, so the sheet grows past one page', () => {
     for (const n of [8, 12, 20]) {
-      const { L, boundary, bot, height } = lastBlock(n)
-      expect(L.scale).toBeLessThan(1)
-      expect(L.band).toBeLessThan(94)
-      expect(L.sheetH).toBeCloseTo(PAGE_H, 8)
-      expect(L.footY + 208).toBeCloseTo(PAGE_H, 8)
-      expect(boundary + L.half).toBeCloseTo(L.footY, 8)
-      expect(height).toBeCloseTo(2 * L.half, 8)
-      expect(bot).toBeLessThanOrEqual(L.footY + 1e-6)
+      const { L, boundary, height } = lastBlock(n)
+      expect(L.scale).toBe(1)
+      expect(L.band).toBe(94)
+      expect(L.fontScale).toBe(1)
+      expect(L.footY).toBe(boundary + L.half)
+      expect(height).toBe(2 * L.half)
+      expect(L.sheetH).toBe(L.footY + 208)
+      expect(L.sheetH).toBeGreaterThan(PAGE_H)
     }
-    expect(sheetLayout(20).fontScale).toBeGreaterThanOrEqual(0.55)
+  })
+})
+
+describe('print pagination', () => {
+  it('fits 1..7 legs on one page and continues with whole bands after that', () => {
+    for (const n of [1, 4, 7]) {
+      const pages = paginateLegs(n)
+      expect(pages).toEqual([{ start: 0, count: n, footer: true }])
+      expect(sheetLayout(n).sheetH).toBeLessThanOrEqual(PAGE_H)
+    }
+
+    const eight = paginateLegs(8)
+    expect(eight.map((p) => p.count)).toEqual([7, 1])
+    expect(eight.map((p) => p.footer)).toEqual([false, true])
+
+    const twenty = paginateLegs(20)
+    expect(twenty.reduce((s, p) => s + p.count, 0)).toBe(20)
+    expect(twenty.at(-1)?.footer).toBe(true)
+    expect(twenty.slice(0, -1).every((p) => !p.footer)).toBe(true)
+    expect(twenty.map((p) => p.count)).toEqual([9, 9, 2])
+
+    for (const n of [8, 9, 15, 16, 17, 20]) {
+      const pages = paginateLegs(n)
+      expect(pages.reduce((s, p) => s + p.count, 0)).toBe(n)
+      let cursor = 0
+      for (const page of pages) {
+        expect(page.start).toBe(cursor)
+        expect(page.count).toBeGreaterThan(0)
+        const laid = sheetLayout(page.count, { footer: page.footer })
+        expect(laid.band).toBe(94)
+        expect(laid.sheetH).toBeLessThanOrEqual(PAGE_H)
+        const boundary = laid.y0 + page.count * laid.band
+        expect(laid.footY).toBe(boundary + laid.half)
+        cursor += page.count
+      }
+      expect(pages.at(-1)?.footer).toBe(true)
+    }
   })
 })
 

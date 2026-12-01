@@ -34,10 +34,10 @@ The Vite `base` is `/vfr_nav_log/` (GitHub Pages), so local URLs include that pa
   line; use Ctrl/Cmd+Enter or Tab to leave), **Esc** leaves the cell.
   The sheet shows **only the actual legs** (it grows and shrinks, on screen and in print).
   The **+ / ×** buttons left of each band insert a leg after it / remove it, and
-  "+ Ajouter une branche" sits under the sheet (screen only; 1 to 20 legs). For 1–7 legs
-  the band height matches the Excel (the sheet is shorter than a page, and the last waypoint
-  block keeps its full height above the totals bar). From 8 legs the bands are compressed so the
-  log, that last block, the totals and the checklists still fit on **one A4 landscape page**.
+  "+ Ajouter une branche" sits under the sheet (screen only; 1 to 20 legs). Every band keeps
+  the Excel height, and the last waypoint block keeps its full height. On screen the sheet
+  simply grows. In print, whole bands flow onto further **A4 landscape** pages: the column
+  header repeats, and the totals bar plus Fuel / Commentaires stay together on the last page.
   TAS (default 144 kt) and fuel flow (53 L/h) are in the strip above the sheet. TAS can be entered in
   **kt** or **km/h** (1 kt = 1.852 km/h); a screen-only dropdown sets the TAS unit and converts the
   value already entered (it is not reinterpreted). Wind speed (Vw) is always in knots, on screen and

@@ -8,10 +8,10 @@
  * departure; the footer must leave the same room below the last arrival, or
  * the Report / Observations block is covered by the totals bar.
  *
- * For 1..7 legs the band stays at the Excel height and the sheet is shorter
- * than a page. From 8 legs the bands (and that trailing half-block) are
- * compressed so header + bands + last-block tail + footer still equal 1023
- * units: one printed page, no second sheet.
+ * Every band keeps that Excel height. A page holds the header, as many whole
+ * bands as fit, and the half-block under the last band so its arrival
+ * waypoint is not clipped. The Fuel box rides on the last page. Past that,
+ * print continues on another A4 landscape page with the column header repeated.
  */
 
 /** Right edge of each column. Dist (52) is before RM (46); TSV still starts at 157. */
@@ -38,14 +38,24 @@ export const BOX_TITLE_H = 20
 export const BOX_H = 121
 export const FOOTER_BLOCK = FOOT_H + FOOT_GAP + BOX_TITLE_H + BOX_H // 208
 
-/** How many bands still fit at the original Excel height. */
-export const FULL_BANDS = 8
+/** Bands on a page that also carries the footer. */
+export const BANDS_WITH_FOOTER = Math.floor((PAGE_H - Y0 - FOOTER_BLOCK - HALF0) / BAND0)
+/** Bands on a continuation page (header + tail, no footer). */
+export const BANDS_PER_PAGE = Math.floor((PAGE_H - Y0 - HALF0) / BAND0)
+
+export interface SheetPage {
+  /** Index of the first leg on this page. */
+  start: number
+  count: number
+  /** Totals bar and Fuel / Commentaires — last page only. */
+  footer: boolean
+}
 
 export interface SheetLayout {
   n: number
-  /** 1 for n ≤ 7, otherwise < 1 so everything fits on one page. */
+  /** Always 1: bands are never compressed to fit a page. */
   scale: number
-  /** Font scale: follows `scale` but never below 0.55, so 20 legs stay readable. */
+  /** Always 1, matching the fixed band height. */
   fontScale: number
   band: number
   strip: number
@@ -62,26 +72,22 @@ export interface SheetLayout {
   sheetH: number
 }
 
-export function sheetLayout(nLegs: number): SheetLayout {
-  const n = Math.max(1, nLegs)
-  const available = PAGE_H - Y0 - FOOTER_BLOCK // 753
-  // Bands, plus the half-block that hangs below the last boundary.
-  const natural = n * BAND0 + HALF0
-  const scale = natural > available ? available / natural : 1
-  const band = BAND0 * scale
-  const strip = STRIP0 * scale
-  const half = HALF0 * scale
-  // Footer starts where the last waypoint block ends, so the block is full height.
-  const footY = Y0 + n * band + half
+export function sheetLayout(nLegs: number, opts?: { footer?: boolean }): SheetLayout {
+  const footer = opts?.footer !== false
+  const n = Math.max(0, nLegs)
+  const band = BAND0
+  const half = HALF0
+  // Footer (or the page bottom) starts where the last waypoint block ends.
+  const footY = Y0 + n * band + (n > 0 ? half : 0)
   const boxTitleY = footY + FOOT_H + FOOT_GAP
   const boxY = boxTitleY + BOX_TITLE_H
-  const sheetH = boxY + BOX_H
+  const sheetH = footer ? boxY + BOX_H : footY
   return {
     n,
-    scale,
-    fontScale: scale < 1 ? Math.max(scale, 0.55) : 1,
+    scale: 1,
+    fontScale: 1,
     band,
-    strip,
+    strip: STRIP0,
     half,
     y0: Y0,
     footY,
@@ -93,6 +99,27 @@ export function sheetLayout(nLegs: number): SheetLayout {
     boxH: BOX_H,
     sheetH,
   }
+}
+
+/** Split legs into pages. Bands stay whole; the footer is only on the last page. */
+export function paginateLegs(nLegs: number): SheetPage[] {
+  const n = Math.max(1, nLegs)
+  const fits = (count: number, withFooter: boolean) => sheetLayout(count, { footer: withFooter }).sheetH <= PAGE_H
+  if (fits(n, true)) return [{ start: 0, count: n, footer: true }]
+
+  const pages: SheetPage[] = []
+  let start = 0
+  while (start < n) {
+    const remaining = n - start
+    if (fits(remaining, true)) {
+      pages.push({ start, count: remaining, footer: true })
+      break
+    }
+    const count = Math.min(BANDS_PER_PAGE, remaining - 1)
+    pages.push({ start, count, footer: false })
+    start += count
+  }
+  return pages
 }
 
 export const yk = (L: SheetLayout, k: number) => L.y0 + L.band * k

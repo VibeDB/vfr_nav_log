@@ -43,6 +43,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
   display: flex; justify-content: center; align-items: flex-start;
   overflow-x: auto; padding-bottom: 8px;
 }
+.print-pages { display: none; }
 .copy2 { display: none; }
 .sheet-frame { position: relative; padding-left: var(--gutter); padding-right: var(--gutter); flex: none; }
 .add-band-wrap { margin: 10px 0 0 var(--gutter); }
@@ -206,10 +207,17 @@ input.c.edit { text-align: center; }
     --unit: calc(199mm / 1023);
     --gutter: 0px;
     position: static;
-    display: flex; justify-content: center; align-items: flex-start; gap: 10mm;
-    height: 199mm; overflow: hidden;
-    break-inside: avoid; page-break-after: avoid;
+    display: block;
+    height: auto; overflow: visible;
   }
+  .screen-sheet { display: none !important; }
+  .print-pages { display: block; }
+  .print-page {
+    display: block;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .two-up .print-page { display: flex; justify-content: center; align-items: flex-start; gap: 10mm; }
+  .print-page + .print-page { break-before: page; page-break-before: always; }
   .sheet { box-shadow: none; overflow: hidden; }
   .ad-flag { display: none !important; }
   .band-controls { display: none !important; }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Sheet, type SheetActions } from './components/Sheet'
+import { paginateLegs } from './lib/layout'
 import { computeFlight } from './lib/calc'
 import { exampleFlight } from './lib/example'
 import {
@@ -181,9 +182,18 @@ export default function App() {
       </header>
 
       <div className="print-root">
-        <Sheet flight={flight} result={result} actions={actions} />
-        <div className="copy2">
-          <Sheet flight={flight} result={result} />
+        <div className="screen-sheet">
+          <Sheet flight={flight} result={result} actions={actions} />
+        </div>
+        <div className="print-pages">
+          {paginateLegs(flight.legs.length).map((page, i, pages) => (
+            <div className={`print-page${i === pages.length - 1 ? ' last' : ''}`} key={page.start}>
+              <Sheet flight={flight} result={result} slice={page} />
+              <div className="copy2">
+                <Sheet flight={flight} result={result} slice={page} />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
