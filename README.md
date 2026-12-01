@@ -51,7 +51,8 @@ The Vite `base` is `/vfr_nav_log/` (GitHub Pages), so local URLs include that pa
   simply grows. In print, whole bands flow onto further **A4 landscape** pages. Each
   page repeats the column header and the footer (totals and Fuel / Commentaires, the
   same flight totals, not a second sum). The last band of a page is drawn again as
-  the first band of the next page; that copy is display-only and is not calculated.
+  the first row of the next page, with the same hatched departure layout; that copy
+  is display-only and is not calculated.
   TAS (default 144 kt) and fuel flow (53 L/h) are in the strip above the sheet. TAS can be entered in
   **kt** or **km/h** (1 kt = 1.852 km/h); a screen-only dropdown sets the TAS unit and converts the
   value already entered (it is not reinterpreted). Wind speed (Vw) is always in knots, on screen and

@@ -5,7 +5,9 @@
  * Positions use a 609-wide design grid. Every band is 94 units tall. The
  * footer starts half a waypoint block below the last band, so the arrival
  * Report / Observations stay fully visible. A printed page repeats the
- * column header and holds only whole bands; the Fuel box is on the last page.
+ * column header and the footer, and holds only whole bands. A continuation
+ * page draws the repeated leg as its first row, with the same hatched
+ * Report / Observations block as the departure.
  * CSS var `--unit` is one design unit (on print, 199mm / 1023).
  *
  * Left columns (Z vol/Z sécu, Dist/Nm rest., RM/cap, TSV, TE) belong to the
@@ -182,19 +184,24 @@ export function Sheet({
   const lead = carry == null ? 0 : 1;
   const bandCount = count + lead;
   const showFooter = slice?.footer ?? true;
-  const departure = carry == null && start === 0;
+  const continuation = carry != null;
   const L = sheetLayout(bandCount, { footer: showFooter });
   const Y = (k: number) => yk(L, k);
   const bands = Array.from({ length: bandCount }, (_, k) => k);
-  const wps = departure
-    ? Array.from({ length: bandCount + 1 }, (_, k) => k)
-    : Array.from({ length: bandCount }, (_, i) => i + 1);
+  // Every page opens with the hatched top row (departure, or the repeated leg).
+  const wps = Array.from({ length: bandCount + 1 }, (_, k) => k);
   /** Global leg index for a local band. The carried band repeats an existing leg. */
   const legAt = (local: number) =>
     carry != null && local === 0 ? carry : start + local - lead;
 
-  const waypoint = (k: number): Waypoint | null =>
-    k === 0 ? flight.start : (flight.legs[legAt(k - 1)] ?? null);
+  // The hatched top row is the departure, or — on a later page — the repeated
+  // fix. The row under it is the leg that leaves that fix, so the same name
+  // starts that next leg.
+  const waypoint = (k: number): Waypoint | null => {
+    if (k === 0)
+      return continuation ? (flight.legs[carry] ?? null) : flight.start;
+    return flight.legs[legAt(k - 1)] ?? null;
+  };
 
   const f = result.fuel;
   const hasTrip = result.totalDist > 0;
@@ -204,7 +211,7 @@ export function Sheet({
 
   const blockTop = (k: number) => (k === 0 ? HDR_RIGHT : Y(k) - L.half);
   const blockBot = (k: number) => Math.min(Y(k) + L.half, L.footY);
-  const headerRightH = departure ? HDR_RIGHT : L.y0;
+  const headerRightH = HDR_RIGHT;
 
   return (
     <div className="sheet-frame">
@@ -280,19 +287,16 @@ export function Sheet({
           ))}
 
           {/* right: waypoint blocks and mid-leg grey bars */}
-          {bands.map((k) => {
-            const top = !departure && k === 0 ? Y(k) : Y(k) + L.half;
-            return (
-              <rect
-                key={`bar${k}`}
-                x={X.te}
-                y={top}
-                width={W - X.te}
-                height={Math.max(0, Y(k) + L.band - L.half - top)}
-                fill={COL_GREY}
-              />
-            );
-          })}
+          {bands.map((k) => (
+            <rect
+              key={`bar${k}`}
+              x={X.te}
+              y={Y(k) + L.half}
+              width={W - X.te}
+              height={Math.max(0, L.band - 2 * L.half)}
+              fill={COL_GREY}
+            />
+          ))}
           {wps.map((k) => (
             <rect
               key={`blk${k}`}
@@ -312,15 +316,13 @@ export function Sheet({
               fill="#fff"
             />
           ))}
-          {/* departure: hatched chevron */}
-          {departure && (
-            <polygon
-              points={`${X.he},${Y(0) - L.half} ${X.te - 14},${Y(0)} ${X.he},${Y(0) + L.half}`}
-              fill={`url(#${hatchId})`}
-              stroke="#000"
-              strokeWidth="1.5"
-            />
-          )}
+          {/* top row: hatched chevron, as on the departure */}
+          <polygon
+            points={`${X.he},${Y(0) - L.half} ${X.te - 14},${Y(0)} ${X.he},${Y(0) + L.half}`}
+            fill={`url(#${hatchId})`}
+            stroke="#000"
+            strokeWidth="1.5"
+          />
 
           <g stroke="#000" fill="none" strokeWidth="1">
             {/* column rules, left */}
@@ -331,13 +333,8 @@ export function Sheet({
             <line x1="0" y1="42" x2={X.z} y2="42" />
             <line x1={X.z} y1="42" x2={X.dist} y2="42" />
             <line x1="0" y1="0" x2="0" y2={L.footY} />
-            {/* On the departure page, stop where the hatched chevron starts. */}
-            <line
-              x1={X.te}
-              y1="0"
-              x2={X.te}
-              y2={departure ? Y(0) - L.half : L.y0}
-            />
+            {/* Stop where the hatched chevron starts. */}
+            <line x1={X.te} y1="0" x2={X.te} y2={Y(0) - L.half} />
             <line x1={X.te} y1="0" x2={W - 0.5} y2="0" />
             {/* header right dividers */}
             {[X.he, X.hr, X.rep].map((x) => (
@@ -572,7 +569,9 @@ export function Sheet({
           const body = L.band - L.strip;
           const top = blockTop(k);
           const h = blockBot(k) - top;
-          const wpName = k === 0 ? 'Départ' : `Branche ${b + 1}`;
+          // Top row of a continuation page is the repeated leg, not the departure.
+          const wpLeg = k === 0 ? (carry ?? -1) : b;
+          const wpName = wpLeg < 0 ? 'Départ' : `Branche ${wpLeg + 1}`;
           return (
             <Fragment key={k}>
               {leg && (
@@ -691,9 +690,9 @@ export function Sheet({
                     kind="multi"
                     hint="Nom, fréquences…"
                     label={
-                      k === 0
+                      wpLeg < 0
                         ? 'Départ : report (nom, fréquences)'
-                        : `Branche ${b + 1} : report d'arrivée (nom, fréquences)`
+                        : `Branche ${wpLeg + 1} : report d'arrivée (nom, fréquences)`
                     }
                     lineKind={(line, i) =>
                       classifyLine(line, {
@@ -706,9 +705,9 @@ export function Sheet({
                       <ReportText text={wp.report} isAirfield={wp.isAirfield} />
                     }
                     onChange={(v) =>
-                      k === 0
+                      wpLeg < 0
                         ? act.patchStart({ report: v })
-                        : act.patchLeg(b, { report: v })
+                        : act.patchLeg(wpLeg, { report: v })
                     }
                   />
                   {!ro && (
@@ -726,9 +725,13 @@ export function Sheet({
                         checked={wp.isAirfield}
                         aria-label={`${wpName} : aérodrome`}
                         onChange={(e) =>
-                          k === 0
-                            ? act.patchStart({ isAirfield: e.target.checked })
-                            : act.patchLeg(b, { isAirfield: e.target.checked })
+                          wpLeg < 0
+                            ? act.patchStart({
+                                isAirfield: e.target.checked,
+                              })
+                            : act.patchLeg(wpLeg, {
+                                isAirfield: e.target.checked,
+                              })
                         }
                       />
                       <span>AD</span>
@@ -744,17 +747,17 @@ export function Sheet({
                     kind="multi"
                     hint="Observations…"
                     label={
-                      k === 0
+                      wpLeg < 0
                         ? 'Départ : observations'
-                        : `Branche ${b + 1} : observations`
+                        : `Branche ${wpLeg + 1} : observations`
                     }
                     lineKind={(line) => classifyLine(line)}
                     value={wp.obs}
                     display={<ObsText text={wp.obs} />}
                     onChange={(v) =>
-                      k === 0
+                      wpLeg < 0
                         ? act.patchStart({ obs: v })
-                        : act.patchLeg(b, { obs: v })
+                        : act.patchLeg(wpLeg, { obs: v })
                     }
                   />
                 </>

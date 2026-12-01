@@ -10,7 +10,8 @@
  *
  * Every band keeps that Excel height. Each printed page repeats the column
  * header and the footer (totals + Fuel). The last band of a page is drawn
- * again as the first band of the next page; that copy is display-only.
+ * again as the first row of the next page, in the same hatched layout as the
+ * departure row. That copy is display-only.
  */
 
 /** Right edge of each column. Dist (52) is before RM (46); TSV still starts at 157. */
@@ -47,8 +48,9 @@ export interface SheetPage {
   /** Real legs on this page. The repeated band is not included. */
   count: number;
   /**
-   * Last leg of the previous page, drawn again as this page's first band.
-   * Null on the first page. Display-only: it is not a new leg.
+   * Last leg of the previous page, drawn again as this page's first row
+   * (the hatched departure layout). Null on the first page. Display-only:
+   * it is not a new leg.
    */
   carry: number | null;
   /** Totals bar and Fuel / Commentaires, on every page. */
