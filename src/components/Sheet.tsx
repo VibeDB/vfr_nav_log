@@ -46,6 +46,8 @@ import { pos, u } from './pos';
 const W = SHEET_W;
 const X = COL_RIGHT;
 const TIP = 207; // x of the chevron tip
+/** First-row hatch: same shape as before, shifted so its right edge is the TE/HE line. */
+const HATCH_TIP = X.te - 14 - (X.he - X.te);
 const HDR_RIGHT = 22; // right-hand header height (first block starts here)
 const ROW_H = 17;
 /** Turning point keeps its width. Fuel sits beside it. Commentaires takes the rest. */
@@ -219,9 +221,13 @@ export function Sheet({
 
   const blockTop = (k: number) => (k === 0 ? HDR_RIGHT : Y(k) - L.half);
   const blockBot = (k: number) => Math.min(Y(k) + L.half, L.footY);
-  // The Total row is only the left columns, so the last arrow stops on that line.
+  // The Total row is only the left columns. The last TE value stays clear:
+  // the arrow above it does not hang into that cell, and the last arrow
+  // does not enter the Total row.
   const chevBottom = (k: number) =>
-    showLegTotals && k === bandCount ? Y(k) : blockBot(k);
+    showLegTotals && (k === bandCount || k === bandCount - 1)
+      ? Y(k)
+      : blockBot(k);
   const headerRightH = HDR_RIGHT;
 
   return (
@@ -341,9 +347,17 @@ export function Sheet({
                 />
               ),
             )}
-          {/* top row: hatched chevron, as on the departure */}
+          {/* First-row HE cell, same hatching as the arrow. */}
+          <rect
+            x={X.te}
+            y={Y(0) - L.half}
+            width={X.he - X.te}
+            height={L.half * 2}
+            fill={`url(#${hatchId})`}
+          />
+          {/* Hatched arrow, right edge on the TE/HE boundary. */}
           <polygon
-            points={`${X.he},${Y(0) - L.half} ${X.te - 14},${Y(0)} ${X.he},${Y(0) + L.half}`}
+            points={`${X.te},${Y(0) - L.half} ${HATCH_TIP},${Y(0)} ${X.te},${Y(0) + L.half}`}
             fill={`url(#${hatchId})`}
             stroke="#000"
             strokeWidth="1.5"
@@ -369,7 +383,7 @@ export function Sheet({
             {showLegTotals && (
               <line
                 x1={X.te}
-                y1={Y(bandCount) - L.half}
+                y1={Y(Math.max(0, bandCount - 1))}
                 x2={X.te}
                 y2={L.footY}
               />
@@ -392,7 +406,7 @@ export function Sheet({
                   y1={Y(k)}
                   x2={
                     k === 0
-                      ? X.te - 14
+                      ? HATCH_TIP
                       : showLegTotals && k === bandCount
                         ? X.te
                         : TIP
