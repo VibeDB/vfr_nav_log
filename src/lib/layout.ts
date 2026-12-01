@@ -101,7 +101,8 @@ export function sheetLayout(
     y0: Y0,
     footY,
     footH: FOOT_H,
-    peachY: 15,
+    // Value boxes sit in the vertical middle of the totals bar.
+    peachY: (FOOT_H - 38) / 2,
     peachH: 38,
     boxTitleY,
     boxY,

@@ -352,24 +352,6 @@ button.primary {
   color: #00b050;
 }
 
-.sheet .foot-total {
-  font-family: Cambria, Georgia, serif;
-  font-style: italic;
-  font-weight: bold;
-  font-size: calc(var(--unit) * 19.9);
-  justify-content: flex-end;
-  padding-right: calc(var(--unit) * 4);
-}
-.sheet .foot-dist {
-  font-family: Calibri, Carlito, 'Liberation Sans', Arial, sans-serif;
-  font-weight: bold;
-  font-size: calc(var(--unit) * 15.9);
-}
-.sheet .foot-te {
-  font-family: Calibri, Carlito, 'Liberation Sans', Arial, sans-serif;
-  font-weight: bold;
-  font-size: calc(var(--unit) * 19.9);
-}
 .sheet .foot-lbl {
   font-family: Calibri, Carlito, 'Liberation Sans', Arial, sans-serif;
   font-style: italic;

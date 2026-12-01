@@ -218,7 +218,11 @@ export function Sheet({
   const windSpeed = parseNum(flight.windSpeed);
 
   const blockTop = (k: number) => (k === 0 ? HDR_RIGHT : Y(k) - L.half);
-  const blockBot = (k: number) => Math.min(Y(k) + L.half, L.footY);
+  // The flight-total strip sits under the last line, so the last chevron stops there.
+  const chevBottom = (k: number) =>
+    showLegTotals && k === bandCount ? Y(k) : Math.min(Y(k) + L.half, L.footY);
+  const blockBot = (k: number) =>
+    k === 0 ? Math.min(Y(k) + L.half, L.footY) : chevBottom(k);
   const headerRightH = HDR_RIGHT;
 
   return (
@@ -329,7 +333,7 @@ export function Sheet({
           {wps.slice(1).map((k) => (
             <polygon
               key={`chev${k}`}
-              points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${Math.min(Y(k) + L.half, L.footY)}`}
+              points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${chevBottom(k)}`}
               fill="#fff"
             />
           ))}
@@ -380,7 +384,7 @@ export function Sheet({
                 {k > 0 && (
                   <polyline
                     strokeWidth="1"
-                    points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${Math.min(Y(k) + L.half, L.footY)}`}
+                    points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${chevBottom(k)}`}
                   />
                 )}
               </g>
@@ -390,7 +394,7 @@ export function Sheet({
             {wps.map((k) => (
               <g key={`r${k}`}>
                 <line x1={X.te} y1={blockTop(k)} x2={W} y2={blockTop(k)} />
-                {(k < bandCount || !showFooter) && (
+                {blockBot(k) < L.footY - 0.5 && (
                   <line x1={X.te} y1={blockBot(k)} x2={W} y2={blockBot(k)} />
                 )}
                 {[X.he, X.hr, X.rep].map((x) => (
@@ -826,30 +830,9 @@ export function Sheet({
           </>
         )}
 
-        {/* ───────── footer bar (last page only) ───────── */}
+        {/* ───────── footer bar: Bloc, wind, Xmax ───────── */}
         {showFooter && (
           <>
-            <Cell x={0} y={L.footY} w={X.z} h={L.footH} cls="foot-total">
-              {m.total}
-            </Cell>
-            <Cell
-              x={X.z}
-              y={L.footY}
-              w={X.rm - X.z}
-              h={L.footH}
-              cls="foot-dist"
-            >
-              {hasTrip ? fmtNm(result.totalDist) : ''}
-            </Cell>
-            <Cell
-              x={X.rm}
-              y={L.footY}
-              w={X.te - X.rm}
-              h={L.footH}
-              cls="foot-te"
-            >
-              {fmtMin(result.totalTe)}
-            </Cell>
             <Cell x={236} y={L.footY} w={51} h={L.footH} cls="foot-lbl right">
               {m.block}
             </Cell>
