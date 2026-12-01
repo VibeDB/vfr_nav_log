@@ -12,7 +12,6 @@ import {
   saveLang,
   type Lang,
 } from './lib/i18n';
-import { exampleFlight } from './lib/example';
 import {
   appendLeg,
   blankForm,
@@ -116,9 +115,6 @@ export default function App() {
   const confirmReplace = () =>
     isPristine(flight) || window.confirm(m.confirmReplace);
 
-  const onExample = () => {
-    if (confirmReplace()) setFlight(exampleFlight());
-  };
   const onNew = () => {
     if (!window.confirm(m.confirmNew)) return;
     setFlight({
@@ -176,9 +172,6 @@ export default function App() {
               </button>
               <button type="button" tabIndex={-1} onClick={onNew}>
                 {m.newFlight}
-              </button>
-              <button type="button" tabIndex={-1} onClick={onExample}>
-                {m.loadExample}
               </button>
               <button type="button" tabIndex={-1} onClick={onExport}>
                 {m.exportJson}

@@ -17,6 +17,11 @@ describe('dictionaries', () => {
     expect(keys(en).sort()).toEqual(keys(fr).sort());
   });
 
+  it('drops the sample-flight button', () => {
+    expect(fr).not.toHaveProperty('loadExample');
+    expect(en).not.toHaveProperty('loadExample');
+  });
+
   it('drops the retired side-by-side checkbox label', () => {
     expect(fr).not.toHaveProperty('twoUp');
     expect(en).not.toHaveProperty('twoUp');
