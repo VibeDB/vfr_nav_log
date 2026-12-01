@@ -15,6 +15,7 @@ export const emptyLeg = (): Leg => ({
 export const DEFAULT_PROFILE = {
   tas: '144',
   fuelFlow: '53',
+  contingencyPct: '10',
   speedUnit: 'kt' as const,
   altMin: '20',
   reserveMin: '30',
@@ -79,6 +80,7 @@ export function normalizeFlight(input: unknown): Flight {
     windSpeed,
     tas: str(raw.tas, DEFAULT_PROFILE.tas),
     fuelFlow: str(raw.fuelFlow, DEFAULT_PROFILE.fuelFlow),
+    contingencyPct: str(raw.contingencyPct, DEFAULT_PROFILE.contingencyPct),
     speedUnit,
     altMin: str(raw.altMin, DEFAULT_PROFILE.altMin),
     reserveMin: str(raw.reserveMin, DEFAULT_PROFILE.reserveMin),

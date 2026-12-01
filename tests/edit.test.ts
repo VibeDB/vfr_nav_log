@@ -211,6 +211,24 @@ describe('column order', () => {
   })
 })
 
+describe('contingency percentage', () => {
+  it('defaults to 10 and migrates old saves that omit it', () => {
+    expect(newFlight().contingencyPct).toBe('10')
+    expect(exampleFlight().contingencyPct).toBe('10')
+    const legacy = normalizeFlight({
+      start: { report: 'LFPN' },
+      legs: [{ dist: '11', rm: '250' }],
+      tas: '144',
+    })
+    expect(legacy.contingencyPct).toBe('10')
+    expect(normalizeFlight({ contingencyPct: '12,5', legs: [{ dist: '1' }] }).contingencyPct).toBe('12,5')
+    expect(normalizeFlight({ contingencyPct: 15, legs: [{ dist: '1' }] }).contingencyPct).toBe('15')
+
+    const back = parseFileContent(toFileContent({ ...exampleFlight(), contingencyPct: '12,5' }))
+    expect(back.contingencyPct).toBe('12,5')
+  })
+})
+
 describe('speed units', () => {
   it('converts kt ↔ km/h with 1 kt = 1.852 km/h and sensible rounding', () => {
     expect(KMH_PER_KT).toBe(1.852)

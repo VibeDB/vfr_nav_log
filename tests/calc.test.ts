@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeFlight, parseNum, roundHalfAway } from '../src/lib/calc'
+import { computeFlight, contingencyPercent, parseNum, roundHalfAway } from '../src/lib/calc'
 import { exampleFlight } from '../src/lib/example'
 import { newFlight, normalizeFlight } from '../src/lib/flight'
 import { fmtAlt, fmtLitres, fmtMin } from '../src/lib/format'
@@ -61,6 +61,25 @@ describe('Excel sample LFPN → LFPT, no wind (docs/Log.xlsx)', () => {
     expect(r.fuel.litres).toBeCloseTo(76.5585, 4)
     expect(fmtLitres(r.fuel.litres)).toBe('77 L')
     expect(fmtMin(r.fuel.tripMin)).toBe("20'")
+  })
+
+  it('Cont. minutes = trip time × pct/100, with comma decimals and a 0–100 range', () => {
+    expect(contingencyPercent('10')).toBe(10)
+    expect(contingencyPercent('12,5')).toBe(12.5)
+    expect(contingencyPercent('0')).toBe(0)
+    expect(contingencyPercent('100')).toBe(100)
+    expect(contingencyPercent('')).toBeNull()
+    expect(contingencyPercent('abc')).toBeNull()
+    expect(contingencyPercent('100,1')).toBeNull()
+    expect(contingencyPercent('-5')).toBeNull()
+
+    const at = (pct: string) => computeFlight({ ...exampleFlight(), contingencyPct: pct }).fuel
+    expect(at('0').contMin).toBe(0)
+    expect(at('0').totalMin).toBeCloseTo(84.7, 9)
+    expect(at('20').contMin).toBeCloseTo(3.94, 9)
+    expect(at('12,5').contMin).toBeCloseTo(19.7 * 0.125, 9)
+    expect(at('150').contMin).toBe(0)
+    expect(at('').contMin).toBe(0)
   })
 
   it('no warnings', () => {

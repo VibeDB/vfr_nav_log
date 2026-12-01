@@ -42,7 +42,9 @@ The Vite `base` is `/vfr_nav_log/` (GitHub Pages), so local URLs include that pa
   **kt** or **km/h** (1 kt = 1.852 km/h); a screen-only dropdown sets the TAS unit and converts the
   value already entered (it is not reinterpreted). Wind speed (Vw) is always in knots, on screen and
   on the printed sheet. A saved flight that stored Vw in km/h is converted back to knots on load.
-  Calculations always run in knots. Defaults: Alt 20', Réserve 30', Extra 15', +10 % contingency on trip time.
+  Calculations always run in knots. Defaults: Alt 20', Réserve 30', Extra 15'. Contingency
+  defaults to 10% of trip time; a screen-only field in the top strip (0–100, comma decimals
+  allowed) changes it. The Cont. line on the sheet still prints only the resulting minutes.
 - **Calculations** (ported from the Excel, see below), shown live next to each leg and on the sheet.
 - **Print view**: A4 landscape, 5 mm margins, one page. Click **Imprimer** (or Ctrl/Cmd+P) – the
   editing controls, buttons and highlights are hidden and only the sheet is printed. Enable "background graphics" if your browser does
@@ -66,7 +68,7 @@ TSV  = round( Dist · 60 / TAS , 0.1 )                  (still-air time, min)
 TE   = round( Dist / GS · 60 , 0.1 )                   (wind-corrected time, min)
 Xmax = 60 · Vw / TAS                                   (max drift, degrees)
 Nm rest. = total distance − distance of the legs before this one   (remaining at the START of the leg)
-Fuel = (ΣTE · 1.1 + Alt + Réserve + Extra + Next) · L/h / 60
+Fuel = (ΣTE · (1 + Cont% / 100) + Alt + Réserve + Extra + Next) · L/h / 60
 ```
 
 Times print as whole minutes (like the Excel), fuel as whole litres (rounded to nearest, like the

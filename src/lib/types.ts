@@ -40,6 +40,11 @@ export interface Flight {
   speedUnit: SpeedUnit
   /** Fuel flow, L/h. */
   fuelFlow: string
+  /**
+   * Contingency as a percentage of trip time (0–100). Stored as typed
+   * ("10", "12,5"). Missing values in old files migrate to "10".
+   */
+  contingencyPct: string
   /** Fuel plan minutes (Excel: Alt 20, Reserv 30, Extra 15, Next optional). */
   altMin: string
   reserveMin: string

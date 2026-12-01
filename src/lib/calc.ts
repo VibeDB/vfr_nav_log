@@ -11,13 +11,20 @@
 import type { Flight } from './types'
 import { parseSpeedUnit, toKnots } from './units'
 
-/** Contingency on trip time (Excel: J49 = 0.1 * J48). */
-export const CONTINGENCY = 0.1
-
 /** Excel ROUND(): half away from zero, tolerant of binary float noise (3.75 → 3.8). */
 export function roundHalfAway(x: number, digits = 0): number {
   const f = 10 ** digits
   return ((Math.sign(x) * Math.round(Math.abs(x) * f + 1e-9)) / f) || 0 // `|| 0` drops -0
+}
+
+/**
+ * Contingency percentage in [0, 100]. Empty, unparseable, or out of range → null
+ * (the fuel sum then uses 0). Comma decimals are accepted.
+ */
+export function contingencyPercent(raw: string | undefined | null): number | null {
+  const n = parseNum(raw)
+  if (n === null || n < 0 || n > 100) return null
+  return n
 }
 
 /** Parse a user-typed number ("118,8" ok). Empty / invalid → null. */
@@ -166,7 +173,7 @@ export function computeFlight(f: Flight): FlightResult {
     return n !== null && n > 0 ? n : 0
   }
   const tripMin = totalTe
-  const contMin = CONTINGENCY * tripMin
+  const contMin = (contingencyPercent(f.contingencyPct) ?? 0) / 100 * tripMin
   const altMin = min(f.altMin)
   const reserveMin = min(f.reserveMin)
   const extraMin = min(f.extraMin)

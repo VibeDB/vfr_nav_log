@@ -10,7 +10,7 @@ import {
   patchStart,
   removeLegAt,
 } from './lib/flight'
-import { sanitizeNumber } from './lib/input'
+import { overMax, sanitizeNumber } from './lib/input'
 import type { SpeedUnit } from './lib/types'
 import { setSpeedUnit, speedUnitLabel } from './lib/units'
 import { loadFlight, parseFileContent, saveFlight, toFileContent } from './lib/storage'
@@ -60,6 +60,7 @@ export default function App() {
       tas: flight.tas,
       speedUnit: flight.speedUnit,
       fuelFlow: flight.fuelFlow,
+      contingencyPct: flight.contingencyPct,
       altMin: flight.altMin,
       reserveMin: flight.reserveMin,
       extraMin: flight.extraMin,
@@ -145,6 +146,18 @@ export default function App() {
             />
             L/h
           </label>
+          <label>
+            Cont.
+            <input
+              type="text"
+              inputMode="decimal"
+              aria-label="Contingence (%)"
+              value={flight.contingencyPct}
+              className={overMax(flight.contingencyPct, 100) ? 'invalid' : undefined}
+              onChange={(e) => setFlight({ ...flight, contingencyPct: sanitizeNumber(e.target.value) })}
+            />
+            %
+          </label>
           <label className="check">
             <input type="checkbox" checked={twoUp} onChange={(e) => setTwoUp(e.target.checked)} />
             Imprimer 2 exemplaires côte à côte (à découper)
@@ -155,7 +168,7 @@ export default function App() {
           Cliquer dans une case de la feuille pour la modifier. Tab / Entrée : case suivante · Échap :
           quitter. Cases calculées (cap, Nm rest., TSV, TE, totaux, Xmax, Trip, Cont., Sum) en lecture
           seule. Vent : direction d'où il vient, même référence que la RM (magnétique) ; vitesse toujours
-          en kt ; vide = pas de vent. Unité de la TAS : kt ou km/h (1 kt = 1.852 km/h) ; changer l'unité convertit la TAS déjà saisie, pas le vent. Cont. = +10 % du temps de trajet.
+          en kt ; vide = pas de vent. Unité de la TAS : kt ou km/h (1 kt = 1.852 km/h) ; changer l'unité convertit la TAS déjà saisie, pas le vent. Cont. = le pourcentage saisi (0–100, défaut 10) du temps de trajet.
         </p>
         <p className="status" role="status">{status}</p>
         {result.warnings.length > 0 && (

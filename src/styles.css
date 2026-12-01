@@ -27,6 +27,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
   width: 4.5em; font: inherit; padding: 4px 6px; border: 1px solid var(--line);
   border-radius: 5px; text-align: right;
 }
+.settings input.invalid { border-color: #d92d20; outline: 2px solid #d92d20; }
 .settings select {
   font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 5px; background: #fff;
 }
