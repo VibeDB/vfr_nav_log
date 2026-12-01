@@ -328,14 +328,19 @@ export function Sheet({
             />
           ))}
 
-          {/* white chevrons "<" cutting into the TE column (k ≥ 1) */}
-          {wps.slice(1).map((k) => (
-            <polygon
-              key={`chev${k}`}
-              points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${chevBottom(k)}`}
-              fill="#fff"
-            />
-          ))}
+          {/* white chevrons "<" cutting into the TE column (k ≥ 1).
+              The last one stops above the Total row: no white wedge in that cell. */}
+          {wps
+            .slice(1)
+            .map((k) =>
+              showLegTotals && k === bandCount ? null : (
+                <polygon
+                  key={`chev${k}`}
+                  points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${chevBottom(k)}`}
+                  fill="#fff"
+                />
+              ),
+            )}
           {/* top row: hatched chevron, as on the departure */}
           <polygon
             points={`${X.he},${Y(0) - L.half} ${X.te - 14},${Y(0)} ${X.he},${Y(0) + L.half}`}
@@ -400,13 +405,14 @@ export function Sheet({
                     points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${chevBottom(k)}`}
                   />
                 )}
+                {/* Upper diagonal only, ending at the TE/HE boundary above the Total row. */}
                 {showLegTotals && k === bandCount && (
                   <line
                     strokeWidth="1"
-                    x1={X.te}
-                    y1={Y(k) - L.half}
-                    x2={TIP}
-                    y2={Y(k)}
+                    x1={TIP}
+                    y1={Y(k) - L.half - L.half / 2}
+                    x2={X.te}
+                    y2={Y(k) - L.half}
                   />
                 )}
               </g>
