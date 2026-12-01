@@ -1,4 +1,4 @@
-import { parseSpeedUnit } from './units'
+import { convertSpeed, parseSpeedUnit } from './units'
 import { MAX_LEGS, type Flight, type Leg, type Waypoint } from './types'
 
 export const emptyWaypoint = (): Waypoint => ({ report: '', obs: '', isAirfield: false })
@@ -43,8 +43,13 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
  */
 export function normalizeFlight(input: unknown): Flight {
   // Accept the export wrapper { app, version, flight } or a bare flight.
-  const raw = isObj(input) && isObj(input.flight) ? input.flight : input
+  // Version ≥ 2 stores Vw in knots. Older wrappers and bare localStorage
+  // stored Vw in `speedUnit`, so a km/h file is converted back to knots once.
+  const wrapped = isObj(input) && isObj(input.flight)
+  const raw = wrapped ? input.flight : input
   if (!isObj(raw)) throw new Error('Format de fichier invalide')
+  const fileVersion =
+    wrapped && typeof input.version === 'number' && Number.isFinite(input.version) ? input.version : 0
 
   const wp = (v: unknown): Waypoint =>
     isObj(v) ? { report: str(v.report), obs: str(v.obs), isAirfield: v.isAirfield === true } : emptyWaypoint()
@@ -63,14 +68,18 @@ export function normalizeFlight(input: unknown): Flight {
   )
   if (legs.length === 0) legs.push(emptyLeg())
 
+  const speedUnit = parseSpeedUnit(raw.speedUnit)
+  const windRaw = str(raw.windSpeed)
+  const windSpeed = fileVersion < 2 && speedUnit === 'kmh' ? convertSpeed(windRaw, 'kmh', 'kt') : windRaw
+
   return {
     start: wp(raw.start),
     legs,
     windDir: str(raw.windDir),
-    windSpeed: str(raw.windSpeed),
+    windSpeed,
     tas: str(raw.tas, DEFAULT_PROFILE.tas),
     fuelFlow: str(raw.fuelFlow, DEFAULT_PROFILE.fuelFlow),
-    speedUnit: parseSpeedUnit(raw.speedUnit),
+    speedUnit,
     altMin: str(raw.altMin, DEFAULT_PROFILE.altMin),
     reserveMin: str(raw.reserveMin, DEFAULT_PROFILE.reserveMin),
     extraMin: str(raw.extraMin, DEFAULT_PROFILE.extraMin),

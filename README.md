@@ -25,7 +25,7 @@ The Vite `base` is `/vfr_nav_log/` (GitHub Pages), so local URLs include that pa
 ## What it does
 
 - **Editable sheet**: the on-screen log *is* the editor, laid out like the printed page (French
-  labels as on the sheet). Click a cell to type in it: Z vol, Z sécu, RM (magnetic track), Dist (Nm),
+  labels as on the sheet). Click a cell to type in it: Z vol, Z sécu, Dist (Nm), RM (magnetic track),
   Report (first line = waypoint name, next lines = frequencies; tick **AD** in the gutter if it is an airfield — the name prints bold red and the following lines green; otherwise the name is bold black), Observations, the wind (Vw
   direction + speed), and the fuel minutes Alt / Reserv / Extra / Next. Calculated cells (heading,
   Nm rest., TSV, TE, totals, Xmax, Trip, Cont., Sum) are read-only and update live. Number cells only
@@ -34,13 +34,15 @@ The Vite `base` is `/vfr_nav_log/` (GitHub Pages), so local URLs include that pa
   line; use Ctrl/Cmd+Enter or Tab to leave), **Esc** leaves the cell.
   The sheet shows **only the actual legs** (it grows and shrinks, on screen and in print).
   The **+ / ×** buttons left of each band insert a leg after it / remove it, and
-  "+ Ajouter une branche" sits under the sheet (screen only; 1 to 20 legs). For 1–8 legs
-  the band height matches the Excel; above 8 the bands are compressed so the log,
-  totals and checklists still fit on **one A4 landscape page**. TAS (default 144 kt)
-  and fuel flow (53 L/h) are in the strip above the sheet. Speeds (TAS and wind) can be entered in
-  **kt** or **km/h** (1 kt = 1.852 km/h); a screen-only dropdown sets the unit, existing values are
-  converted (not reinterpreted), and the printed Vw box shows the unit in use. Calculations always
-  run in knots. Defaults: Alt 20', Réserve 30', Extra 15', +10 % contingency on trip time.
+  "+ Ajouter une branche" sits under the sheet (screen only; 1 to 20 legs). For 1–7 legs
+  the band height matches the Excel (the sheet is shorter than a page, and the last waypoint
+  block keeps its full height above the totals bar). From 8 legs the bands are compressed so the
+  log, that last block, the totals and the checklists still fit on **one A4 landscape page**.
+  TAS (default 144 kt) and fuel flow (53 L/h) are in the strip above the sheet. TAS can be entered in
+  **kt** or **km/h** (1 kt = 1.852 km/h); a screen-only dropdown sets the TAS unit and converts the
+  value already entered (it is not reinterpreted). Wind speed (Vw) is always in knots, on screen and
+  on the printed sheet. A saved flight that stored Vw in km/h is converted back to knots on load.
+  Calculations always run in knots. Defaults: Alt 20', Réserve 30', Extra 15', +10 % contingency on trip time.
 - **Calculations** (ported from the Excel, see below), shown live next to each leg and on the sheet.
 - **Print view**: A4 landscape, 5 mm margins, one page. Click **Imprimer** (or Ctrl/Cmd+P) – the
   editing controls, buttons and highlights are hidden and only the sheet is printed. Enable "background graphics" if your browser does

@@ -13,7 +13,7 @@ import {
 import { overMax, sanitizeNumber } from '../src/lib/input'
 import { parseFileContent, toFileContent } from '../src/lib/storage'
 import { exampleFlightWithLegs } from '../src/lib/example'
-import { PAGE_H, sheetLayout } from '../src/lib/layout'
+import { COL_RIGHT, PAGE_H, sheetLayout } from '../src/lib/layout'
 import { MAX_LEGS } from '../src/lib/types'
 import {
   convertSpeed,
@@ -163,29 +163,51 @@ describe('isAirfield model and migration', () => {
 
 
 describe('sheet layout (dynamic rows)', () => {
-  it('keeps the Excel band height for 1..8 legs and shortens the sheet', () => {
-    const four = sheetLayout(4)
-    expect(four.scale).toBe(1)
-    expect(four.band).toBe(94)
-    expect(four.footY).toBe(62 + 4 * 94 + 1) // footer sits under the last band
-    expect(four.sheetH).toBe(four.footY + 208)
-    expect(four.sheetH).toBeLessThan(PAGE_H)
+  const lastBlock = (n: number) => {
+    const L = sheetLayout(n)
+    const boundary = L.y0 + n * L.band
+    const top = boundary - L.half
+    const bot = Math.min(boundary + L.half, L.footY)
+    return { L, boundary, top, bot, height: bot - top }
+  }
 
-    const eight = sheetLayout(8)
-    expect(eight.scale).toBe(1)
-    expect(eight.sheetH).toBe(PAGE_H)
+  it('keeps the Excel band height for 1..7 legs and leaves the last waypoint full height', () => {
+    for (const n of [1, 4, 7]) {
+      const { L, boundary, height } = lastBlock(n)
+      expect(L.scale).toBe(1)
+      expect(L.band).toBe(94)
+      expect(L.half).toBe(40)
+      expect(L.footY).toBe(boundary + L.half)
+      expect(height).toBe(2 * L.half)
+      expect(L.sheetH).toBe(L.footY + 208)
+      expect(L.sheetH).toBeLessThanOrEqual(PAGE_H)
+    }
+    expect(sheetLayout(4).footY).toBe(62 + 4 * 94 + 40)
   })
 
-  it('compresses bands above 8 legs so the sheet still fills exactly one page', () => {
-    const twelve = sheetLayout(12)
-    expect(twelve.scale).toBeLessThan(1)
-    expect(twelve.sheetH).toBeCloseTo(PAGE_H, 8)
-    expect(twelve.band).toBeLessThan(94)
-    expect(twelve.footY + 208).toBeCloseTo(PAGE_H, 8)
+  it('compresses from 8 legs so one page still holds a full-height last waypoint', () => {
+    for (const n of [8, 12, 20]) {
+      const { L, boundary, bot, height } = lastBlock(n)
+      expect(L.scale).toBeLessThan(1)
+      expect(L.band).toBeLessThan(94)
+      expect(L.sheetH).toBeCloseTo(PAGE_H, 8)
+      expect(L.footY + 208).toBeCloseTo(PAGE_H, 8)
+      expect(boundary + L.half).toBeCloseTo(L.footY, 8)
+      expect(height).toBeCloseTo(2 * L.half, 8)
+      expect(bot).toBeLessThanOrEqual(L.footY + 1e-6)
+    }
+    expect(sheetLayout(20).fontScale).toBeGreaterThanOrEqual(0.55)
+  })
+})
 
-    const twenty = sheetLayout(20)
-    expect(twenty.sheetH).toBeCloseTo(PAGE_H, 8)
-    expect(twenty.fontScale).toBeGreaterThanOrEqual(0.55)
+describe('column order', () => {
+  it('places Dist before RM and keeps each column’s Excel width', () => {
+    expect(COL_RIGHT.dist - COL_RIGHT.z).toBe(52)
+    expect(COL_RIGHT.rm - COL_RIGHT.dist).toBe(46)
+    expect(COL_RIGHT.z).toBeLessThan(COL_RIGHT.dist)
+    expect(COL_RIGHT.dist).toBeLessThan(COL_RIGHT.rm)
+    expect(COL_RIGHT.rm).toBe(157)
+    expect(COL_RIGHT.tsv - COL_RIGHT.rm).toBe(39)
   })
 })
 
@@ -202,17 +224,49 @@ describe('speed units', () => {
     expect(formatSpeed(266.688)).toBe('266.7')
   })
 
-  it('setSpeedUnit converts TAS and Vw rather than reinterpreting them', () => {
+  it('setSpeedUnit converts TAS only; Vw stays in knots', () => {
     const f = exampleFlight()
     f.windSpeed = '20'
     const kmh = setSpeedUnit(f, 'kmh')
     expect(kmh.speedUnit).toBe('kmh')
     expect(kmh.tas).toBe('266.7')
-    expect(kmh.windSpeed).toBe('37')
+    expect(kmh.windSpeed).toBe('20')
     const back = setSpeedUnit(kmh, 'kt')
     expect(back.tas).toBe('144')
     expect(back.windSpeed).toBe('20')
     expect(setSpeedUnit(kmh, 'kmh')).toBe(kmh) // no-op, same object
+  })
+
+  it('loads a legacy km/h flight by converting Vw back to knots, once', () => {
+    const legacy = {
+      app: 'vfr_nav_log',
+      version: 1,
+      flight: {
+        start: { report: 'LFPN' },
+        legs: [{ dist: '11', rm: '250' }],
+        tas: '266.7',
+        windSpeed: '37',
+        speedUnit: 'kmh',
+      },
+    }
+    const f = normalizeFlight(legacy)
+    expect(f.speedUnit).toBe('kmh')
+    expect(f.tas).toBe('266.7')
+    expect(f.windSpeed).toBe('20') // 37 km/h → 20 kt
+
+    // Bare localStorage (no version) is the same legacy shape.
+    expect(normalizeFlight({ ...legacy.flight }).windSpeed).toBe('20')
+    // Empty or non-numeric wind is left alone.
+    expect(normalizeFlight({ ...legacy.flight, windSpeed: '' }).windSpeed).toBe('')
+    expect(normalizeFlight({ ...legacy.flight, windSpeed: 'abc' }).windSpeed).toBe('abc')
+    // Knots were never stored in km/h.
+    expect(normalizeFlight({ ...legacy.flight, speedUnit: 'kt', windSpeed: '20' }).windSpeed).toBe('20')
+
+    const again = parseFileContent(toFileContent(f))
+    expect(JSON.parse(toFileContent(f)).version).toBe(2)
+    expect(again.windSpeed).toBe('20')
+    expect(again.tas).toBe('266.7')
+    expect(again.speedUnit).toBe('kmh')
   })
 
   it('old JSON without speedUnit migrates to kt and is not converted', () => {
@@ -230,13 +284,16 @@ describe('speed units', () => {
     expect(f.windSpeed).toBe('20')
   })
 
-  it('calculations in km/h match the knot figures when the conversion is exact', () => {
-    const kt = computeFlight(exampleFlight())
-    const f = { ...exampleFlight(), speedUnit: 'kmh' as const, tas: String(144 * KMH_PER_KT) }
+  it('calculations in km/h match the knot figures; Vw stays in knots', () => {
+    const base = { ...exampleFlight(), windDir: '240', windSpeed: '20' }
+    const kt = computeFlight(base)
+    const f = { ...base, speedUnit: 'kmh' as const, tas: String(144 * KMH_PER_KT) }
     const kmh = computeFlight(f)
     expect(kmh.legs.map((l) => l.tsv)).toEqual(kt.legs.map((l) => l.tsv))
     expect(kmh.legs.map((l) => l.te)).toEqual(kt.legs.map((l) => l.te))
+    expect(kmh.legs.map((l) => l.heading)).toEqual(kt.legs.map((l) => l.heading))
     expect(kmh.totalTe).toBeCloseTo(kt.totalTe, 9)
+    expect(kt.xmax).not.toBeNull()
     expect(kmh.xmax).toBeCloseTo(kt.xmax ?? 0, 9)
   })
 

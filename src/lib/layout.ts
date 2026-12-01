@@ -3,11 +3,28 @@
  *
  * The Excel form used 8 bands of 94 design units plus a fixed header and
  * footer, totalling 1023 units (the height of one A4-landscape sheet at the
- * usual scale). We keep that band height for 1..8 legs — the sheet is simply
- * shorter, and the footer sits directly under the last band. Above 8 legs the
- * bands (and their type) are compressed so header + bands + footer still fit
- * in 1023 units: one printed page, no second sheet.
+ * usual scale). Waypoint blocks are centred on the band boundaries and hang
+ * `half` units below the line. The header already leaves that room above the
+ * departure; the footer must leave the same room below the last arrival, or
+ * the Report / Observations block is covered by the totals bar.
+ *
+ * For 1..7 legs the band stays at the Excel height and the sheet is shorter
+ * than a page. From 8 legs the bands (and that trailing half-block) are
+ * compressed so header + bands + last-block tail + footer still equal 1023
+ * units: one printed page, no second sheet.
  */
+
+/** Right edge of each column. Dist (52) is before RM (46); TSV still starts at 157. */
+export const COL_RIGHT = {
+  z: 59,
+  dist: 111,
+  rm: 157,
+  tsv: 196,
+  te: 236,
+  he: 254,
+  hr: 287,
+  rep: 463,
+} as const
 export const PAGE_H = 1023
 export const SHEET_W = 609
 export const Y0 = 62
@@ -26,7 +43,7 @@ export const FULL_BANDS = 8
 
 export interface SheetLayout {
   n: number
-  /** 1 for n ≤ 8, otherwise < 1 so everything fits on one page. */
+  /** 1 for n ≤ 7, otherwise < 1 so everything fits on one page. */
   scale: number
   /** Font scale: follows `scale` but never below 0.55, so 20 legs stay readable. */
   fontScale: number
@@ -48,13 +65,14 @@ export interface SheetLayout {
 export function sheetLayout(nLegs: number): SheetLayout {
   const n = Math.max(1, nLegs)
   const available = PAGE_H - Y0 - FOOTER_BLOCK // 753
-  const natural = n * BAND0
+  // Bands, plus the half-block that hangs below the last boundary.
+  const natural = n * BAND0 + HALF0
   const scale = natural > available ? available / natural : 1
   const band = BAND0 * scale
   const strip = STRIP0 * scale
   const half = HALF0 * scale
-  // The Excel had a 1-unit hairline between the 8th band (y=814) and the footer (y=815).
-  const footY = Y0 + n * band + (scale === 1 ? 1 : 0)
+  // Footer starts where the last waypoint block ends, so the block is full height.
+  const footY = Y0 + n * band + half
   const boxTitleY = footY + FOOT_H + FOOT_GAP
   const boxY = boxTitleY + BOX_TITLE_H
   const sheetH = boxY + BOX_H

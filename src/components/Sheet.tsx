@@ -3,12 +3,13 @@
  * the screenshot next to it).
  *
  * Positions use a 609-wide design grid. The height depends on the number of
- * legs (see `sheetLayout`): for 1..8 legs each band is 94 units and the sheet
- * is shorter than a page; above 8 the bands shrink so the footer still sits
- * on the same A4-landscape page. CSS var `--unit` is one design unit (on
- * print, 199mm / 1023, so 8+ legs fill the page just as the Excel did).
+ * legs (see `sheetLayout`): for 1..7 legs each band is 94 units and the sheet
+ * is shorter than a page; from 8 the bands shrink so the footer still sits
+ * on the same A4-landscape page. The footer starts half a waypoint block
+ * below the last band, so the arrival Report / Observations stay fully
+ * visible. CSS var `--unit` is one design unit (on print, 199mm / 1023).
  *
- * Left columns (Z vol/Z sécu, RM/cap, Dist/Nm rest., TSV, TE) belong to the
+ * Left columns (Z vol/Z sécu, Dist/Nm rest., RM/cap, TSV, TE) belong to the
  * leg; the right columns (HE, HR, Report, Observations) belong to the
  * waypoint: a white block centred on the waypoint line, a grey bar at mid-leg,
  * and a "<" chevron at the band boundary.
@@ -18,13 +19,12 @@ import type { FlightResult } from '../lib/calc'
 import { parseNum } from '../lib/calc'
 import { fmtAlt, fmtDeg, fmtLitres, fmtMin, fmtNm, fmtNum } from '../lib/format'
 import { overMax } from '../lib/input'
-import { sheetLayout, yk, SHEET_W } from '../lib/layout'
+import { COL_RIGHT, sheetLayout, yk, SHEET_W } from '../lib/layout'
 import { MAX_LEGS, type Flight, type Leg, type Waypoint } from '../lib/types'
-import { speedUnitLabel } from '../lib/units'
 import { EditCell, pos, u } from './EditCell'
 
 const W = SHEET_W
-const X = { z: 59, rm: 105, dist: 157, tsv: 196, te: 236, he: 254, hr: 287, rep: 463 }
+const X = COL_RIGHT
 const TIP = 207 // x of the chevron tip
 const HDR_RIGHT = 22 // right-hand header height (first block starts here)
 const ROW_H = 17
@@ -127,7 +127,6 @@ export function Sheet({
   const min = (v: number) => (v > 0 ? `${Math.round(v)}'` : '')
   const windDir = parseNum(flight.windDir)
   const windSpeed = parseNum(flight.windSpeed)
-  const unitLbl = speedUnitLabel(flight.speedUnit)
 
   const blockTop = (k: number) => (k === 0 ? HDR_RIGHT : Y(k) - L.half)
   const blockBot = (k: number) => Math.min(Y(k) + L.half, L.footY)
@@ -166,11 +165,11 @@ export function Sheet({
             <rect
               x="0"
               y={Y(k)}
-              width={X.dist}
+              width={X.rm}
               height={L.band}
               fill={k % 2 === 0 ? COL_LIGHT : COL_GREY}
             />
-            <rect x={X.dist} y={Y(k)} width={X.tsv - X.dist} height={L.band} fill={COL_GREY} />
+            <rect x={X.rm} y={Y(k)} width={X.tsv - X.rm} height={L.band} fill={COL_GREY} />
             <rect x={X.tsv} y={Y(k)} width={X.te - X.tsv} height={L.band} fill={COL_LIGHT} />
           </g>
         ))}
@@ -220,7 +219,7 @@ export function Sheet({
           ))}
           {/* header sub-row: Z sécu / Nm Rest. */}
           <line x1="0" y1="42" x2={X.z} y2="42" />
-          <line x1={X.rm} y1="42" x2={X.dist} y2="42" />
+          <line x1={X.z} y1="42" x2={X.dist} y2="42" />
           <line x1="0" y1="0" x2="0" y2={L.footY} />
           <line x1={X.te} y1="0" x2={X.te} y2={L.y0} />
           <line x1={X.te} y1="0" x2={W - 0.5} y2="0" />
@@ -232,7 +231,7 @@ export function Sheet({
 
           {/* bands: thin strip line + thick boundary + chevron edges */}
           {bands.map((k) => (
-            <line key={`s${k}`} x1="0" y1={Y(k) + L.band - L.strip} x2={X.dist} y2={Y(k) + L.band - L.strip} />
+            <line key={`s${k}`} x1="0" y1={Y(k) + L.band - L.strip} x2={X.rm} y2={Y(k) + L.band - L.strip} />
           ))}
           {wps.map((k) => (
             <g key={`b${k}`} strokeWidth="1.8">
@@ -298,10 +297,10 @@ export function Sheet({
       {/* ───────── header labels ───────── */}
       <Cell x={0} y={0} w={X.z} h={42} cls="hdr">Z vol</Cell>
       <Cell x={0} y={42} w={X.z} h={20} cls="hdr">Z sécu</Cell>
-      <Cell x={X.z} y={0} w={X.rm - X.z} h={L.y0} cls="hdr">RM</Cell>
-      <Cell x={X.rm} y={0} w={X.dist - X.rm} h={42} cls="hdr big">Dist.</Cell>
-      <Cell x={X.rm} y={42} w={X.dist - X.rm} h={20} cls="hdr small">Nm Rest.</Cell>
-      <Cell x={X.dist} y={0} w={X.tsv - X.dist} h={L.y0} cls="hdr big">TSV</Cell>
+      <Cell x={X.z} y={0} w={X.dist - X.z} h={42} cls="hdr big">Dist.</Cell>
+      <Cell x={X.z} y={42} w={X.dist - X.z} h={20} cls="hdr small">Nm Rest.</Cell>
+      <Cell x={X.dist} y={0} w={X.rm - X.dist} h={L.y0} cls="hdr">RM</Cell>
+      <Cell x={X.rm} y={0} w={X.tsv - X.rm} h={L.y0} cls="hdr big">TSV</Cell>
       <Cell x={X.tsv} y={0} w={X.te - X.tsv} h={L.y0} cls="hdr big">TE</Cell>
       <Cell x={X.te} y={0} w={X.he - X.te} h={HDR_RIGHT} cls="hdr tiny">HE</Cell>
       <Cell x={X.he} y={0} w={X.hr - X.he} h={HDR_RIGHT} cls="hdr tiny">HR</Cell>
@@ -326,22 +325,22 @@ export function Sheet({
                 <EditCell readOnly={ro} x={0} y={y} w={X.z} h={body} cls="zvol"
                   label={`${wpName} : Z vol (ft)`} value={leg.zVol} display={fmtAlt(leg.zVol)}
                   onChange={(v) => act.patchLeg(b, { zVol: v })} />
-                <EditCell readOnly={ro} x={X.z} y={y} w={X.rm - X.z} h={body} cls="rm" kind="num"
-                  label={`${wpName} : RM, route magnétique (°)`} value={leg.rm} invalid={overMax(leg.rm, 360)}
-                  display={parseNum(leg.rm) != null ? `${fmtNum(parseNum(leg.rm))} °` : ''}
-                  onChange={(v) => act.patchLeg(b, { rm: v })} />
-                <EditCell readOnly={ro} x={X.rm} y={y} w={X.dist - X.rm} h={body} cls="dist" kind="num"
+                <EditCell readOnly={ro} x={X.z} y={y} w={X.dist - X.z} h={body} cls="dist" kind="num"
                   label={`${wpName} : distance (Nm)`} value={leg.dist}
                   display={parseNum(leg.dist) != null ? fmtNm(parseNum(leg.dist)) : ''}
                   onChange={(v) => act.patchLeg(b, { dist: v })} />
+                <EditCell readOnly={ro} x={X.dist} y={y} w={X.rm - X.dist} h={body} cls="rm" kind="num"
+                  label={`${wpName} : RM, route magnétique (°)`} value={leg.rm} invalid={overMax(leg.rm, 360)}
+                  display={parseNum(leg.rm) != null ? `${fmtNum(parseNum(leg.rm))} °` : ''}
+                  onChange={(v) => act.patchLeg(b, { rm: v })} />
                 <EditCell readOnly={ro} x={0} y={y + body} w={X.z} h={L.strip} cls="zsecu"
                   label={`${wpName} : Z sécu (ft)`} value={leg.zSecu} display={fmtAlt(leg.zSecu)}
                   onChange={(v) => act.patchLeg(b, { zSecu: v })} />
                 {r?.active && (
                   <>
-                    <Cell x={X.z} y={y + body} w={X.rm - X.z} h={L.strip} cls="cap">{fmtDeg(r.heading)}</Cell>
-                    <Cell x={X.rm} y={y + body} w={X.dist - X.rm} h={L.strip} cls="nmrest">{fmtNm(r.nmRemaining)}</Cell>
-                    <Cell x={X.dist} y={y} w={X.tsv - X.dist} h={L.band} cls="time">{fmtMin(r.tsv)}</Cell>
+                    <Cell x={X.z} y={y + body} w={X.dist - X.z} h={L.strip} cls="nmrest">{fmtNm(r.nmRemaining)}</Cell>
+                    <Cell x={X.dist} y={y + body} w={X.rm - X.dist} h={L.strip} cls="cap">{fmtDeg(r.heading)}</Cell>
+                    <Cell x={X.rm} y={y} w={X.tsv - X.rm} h={L.band} cls="time">{fmtMin(r.tsv)}</Cell>
                     <Cell x={X.tsv} y={y} w={X.te - X.tsv} h={L.band} cls="time te">{fmtMin(r.te)}</Cell>
                   </>
                 )}
@@ -386,8 +385,8 @@ export function Sheet({
 
       {/* ───────── footer bar ───────── */}
       <Cell x={0} y={L.footY} w={X.z} h={L.footH} cls="foot-total">Total</Cell>
-      <Cell x={X.z} y={L.footY} w={X.dist - X.z} h={L.footH} cls="foot-dist">{hasTrip ? fmtNm(result.totalDist) : ''}</Cell>
-      <Cell x={X.dist} y={L.footY} w={X.te - X.dist} h={L.footH} cls="foot-te">{fmtMin(result.totalTe)}</Cell>
+      <Cell x={X.z} y={L.footY} w={X.rm - X.z} h={L.footH} cls="foot-dist">{hasTrip ? fmtNm(result.totalDist) : ''}</Cell>
+      <Cell x={X.rm} y={L.footY} w={X.te - X.rm} h={L.footH} cls="foot-te">{fmtMin(result.totalTe)}</Cell>
       <Cell x={236} y={L.footY} w={51} h={L.footH} cls="foot-lbl right">Bloc</Cell>
       <Cell x={382} y={L.footY} w={39} h={L.footH} cls="foot-lbl">Vw</Cell>
       <EditCell readOnly={ro} x={421} y={L.footY + L.peachY} w={42} h={L.peachH} cls="foot-val" kind="num"
@@ -395,10 +394,10 @@ export function Sheet({
         display={windDir != null ? `${fmtNum(windDir, 0)}°` : ''}
         onChange={(v) => act.patchFlight({ windDir: v })} />
       <EditCell readOnly={ro} x={463} y={L.footY + L.peachY} w={44} h={L.peachH} cls="foot-val vw-speed" kind="num"
-        label={`Vent : vitesse (${unitLbl})`} value={flight.windSpeed}
+        label="Vent : vitesse (kt)" value={flight.windSpeed}
         display={<>
           {windSpeed != null && windSpeed > 0 ? fmtNum(windSpeed) : ''}
-          <span className="speed-unit-inline">{unitLbl}</span>
+          <span className="speed-unit-inline">kt</span>
         </>}
         onChange={(v) => act.patchFlight({ windSpeed: v })} />
       <Cell x={510} y={L.footY} w={60} h={L.footH} cls="foot-lbl right">Xmax</Cell>

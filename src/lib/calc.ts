@@ -100,7 +100,8 @@ export function computeFlight(f: Flight): FlightResult {
   const vwIn = parseNum(f.windSpeed)
   const wdirIn = parseNum(f.windDir)
   if (vwIn !== null && vwIn < 0) warnings.push('Vitesse du vent négative.')
-  const vw = vwIn !== null && vwIn > 0 ? toKnots(vwIn, unit) : 0
+  // Vw is always knots, whatever unit TAS is displayed in.
+  const vw = vwIn !== null && vwIn > 0 ? vwIn : 0
   if (vw > 0 && wdirIn === null) warnings.push('Direction du vent manquante (vent ignoré).')
   // No direction → treat as calm rather than guess.
   const windSpeed = vw > 0 && wdirIn !== null ? vw : 0

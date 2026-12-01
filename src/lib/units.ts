@@ -39,13 +39,12 @@ export function convertSpeed(value: string, from: SpeedUnit, to: SpeedUnit): str
   return formatSpeed(fromKnots(toKnots(n, from), to))
 }
 
-/** Switch the flight's speed unit and convert TAS and wind speed in place. */
+/** Switch the TAS unit and convert the TAS value. Wind speed stays in knots. */
 export function setSpeedUnit(f: Flight, to: SpeedUnit): Flight {
   if (f.speedUnit === to) return f
   return {
     ...f,
     speedUnit: to,
     tas: convertSpeed(f.tas, f.speedUnit, to),
-    windSpeed: convertSpeed(f.windSpeed, f.speedUnit, to),
   }
 }

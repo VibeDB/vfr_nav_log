@@ -14,7 +14,9 @@ export function loadFlight(): Flight | null {
 
 export function saveFlight(f: Flight): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(f))
+    // Same wrapper as an export, so a reload can tell a migrated flight (v2, Vw in kt)
+    // from a legacy bare object that still has Vw in km/h.
+    localStorage.setItem(KEY, JSON.stringify({ app: 'vfr_nav_log', version: 2, flight: f } satisfies FlightFile))
   } catch {
     /* storage full / disabled: the app keeps working without persistence */
   }
@@ -22,11 +24,12 @@ export function saveFlight(f: Flight): void {
 
 export interface FlightFile {
   app: 'vfr_nav_log'
-  version: 1
+  /** 1 = legacy, Vw stored in `speedUnit`. 2 = Vw always in knots. */
+  version: 1 | 2
   flight: Flight
 }
 
 export const toFileContent = (flight: Flight): string =>
-  JSON.stringify({ app: 'vfr_nav_log', version: 1, flight } satisfies FlightFile, null, 2)
+  JSON.stringify({ app: 'vfr_nav_log', version: 2, flight } satisfies FlightFile, null, 2)
 
 export const parseFileContent = (text: string): Flight => normalizeFlight(JSON.parse(text))

@@ -29,13 +29,13 @@ export interface Flight {
   legs: Leg[]
   /** Wind direction (FROM), same reference as RM (magnetic). Empty = calm. */
   windDir: string
-  /** Wind speed, in `speedUnit`. Empty = calm. */
+  /** Wind speed, always in knots. Empty = calm. */
   windSpeed: string
   /** True airspeed, in `speedUnit`. */
   tas: string
   /**
-   * Unit for TAS and wind speed. Calculations always convert to knots first
-   * (1 kt = 1.852 km/h). Default `kt`; missing values in old files migrate to `kt`.
+   * Unit for TAS only. Wind speed is always knots. Calculations convert TAS
+   * to knots first (1 kt = 1.852 km/h). Default `kt`.
    */
   speedUnit: SpeedUnit
   /** Fuel flow, L/h. */
