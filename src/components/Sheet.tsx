@@ -47,11 +47,14 @@ const X = COL_RIGHT;
 const TIP = 207; // x of the chevron tip
 const HDR_RIGHT = 22; // right-hand header height (first block starts here)
 const ROW_H = 17;
-/** Fuel box: label | minutes | litres, then the Commentaires notes. */
-const FUEL_X = 331;
-const FUEL_MIN_X = 381;
+/** Turning point keeps its width. Fuel sits beside it. Commentaires takes the rest. */
+const POINT_W = 156;
+const FUEL_X = POINT_W;
+const FUEL_LABEL_X = FUEL_X + 3;
+const FUEL_LABEL_W = 46;
+const FUEL_MIN_X = FUEL_X + 50;
 const FUEL_MIN_W = 40;
-const FUEL_L_X = 421;
+const FUEL_L_X = FUEL_MIN_X + FUEL_MIN_W;
 const FUEL_L_W = 50;
 const FUEL_R = FUEL_L_X + FUEL_L_W;
 
@@ -176,7 +179,6 @@ export function Sheet({
     m.point5,
     m.point6,
   ];
-  const diversion = [m.div1, m.div2, m.div3, m.div4, m.div5, m.div6, m.div7];
   const act = actions as SheetActions; // only dereferenced when !ro
   const hatchId = 'hatch' + useId().replace(/:/g, '');
 
@@ -438,8 +440,7 @@ export function Sheet({
               </g>
 
               {[
-                [0, 156],
-                [156, 175],
+                [0, POINT_W],
                 [FUEL_X, FUEL_R - FUEL_X],
                 [FUEL_R, W - FUEL_R],
               ].map(([x, w], i) => (
@@ -469,17 +470,17 @@ export function Sheet({
                 {[0, 1, 6].map((i) => (
                   <rect
                     key={i}
-                    x={381}
+                    x={FUEL_MIN_X}
                     y={L.boxY + i * ROW_H}
-                    width={40}
+                    width={FUEL_MIN_W}
                     height={ROW_H}
                     fill={COL_GREEN}
                   />
                 ))}
                 <rect
-                  x={334}
+                  x={FUEL_LABEL_X}
                   y={L.boxY + 5 * ROW_H}
-                  width={47}
+                  width={FUEL_LABEL_W + 1}
                   height={ROW_H}
                   fill={COL_NEXT}
                 />
@@ -491,21 +492,13 @@ export function Sheet({
                       <line
                         x1="1"
                         y1={L.boxY + i * ROW_H}
-                        x2="155"
+                        x2={POINT_W - 1}
                         y2={L.boxY + i * ROW_H}
                       />
                     )}
                     {i > 0 && (
                       <line
-                        x1="157"
-                        y1={L.boxY + i * ROW_H}
-                        x2="330"
-                        y2={L.boxY + i * ROW_H}
-                      />
-                    )}
-                    {i > 0 && (
-                      <line
-                        x1="332"
+                        x1={FUEL_X + 1}
                         y1={L.boxY + i * ROW_H}
                         x2={FUEL_R}
                         y2={L.boxY + i * ROW_H}
@@ -858,11 +851,8 @@ export function Sheet({
             </Cell>
 
             {/* ───────── bottom boxes ───────── */}
-            <Cell x={0} y={L.boxTitleY} w={156} h={20} cls="box-title">
+            <Cell x={0} y={L.boxTitleY} w={POINT_W} h={20} cls="box-title">
               {m.turningPoint}
-            </Cell>
-            <Cell x={156} y={L.boxTitleY} w={175} h={20} cls="box-title">
-              {m.diversion}
             </Cell>
             <Cell
               x={FUEL_X}
@@ -889,18 +879,6 @@ export function Sheet({
                 x={4}
                 y={L.boxY + i * ROW_H}
                 w={150}
-                h={ROW_H}
-                cls="box-row left"
-              >
-                {t}
-              </Cell>
-            ))}
-            {diversion.map((t, i) => (
-              <Cell
-                key={t}
-                x={160}
-                y={L.boxY + i * ROW_H}
-                w={170}
                 h={ROW_H}
                 cls="box-row left"
               >
@@ -959,9 +937,9 @@ export function Sheet({
             ).map(({ label, minutes, val, key, sum }, i) => (
               <Fragment key={label}>
                 <Cell
-                  x={334}
+                  x={FUEL_LABEL_X}
                   y={L.boxY + i * ROW_H}
-                  w={46}
+                  w={FUEL_LABEL_W}
                   h={ROW_H}
                   cls="box-row left"
                 >
