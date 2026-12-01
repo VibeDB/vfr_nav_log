@@ -108,6 +108,11 @@ export type FlightWarning =
   | { code: 'crosswind'; leg: number }
   | { code: 'gs'; leg: number };
 
+/** Sum of the per-leg still-air times. Display only; fuel and TE are unchanged. */
+export function totalStillAirMin(legs: { tsv: number | null }[]): number {
+  return legs.reduce((s, l) => s + (l.tsv != null && l.tsv > 0 ? l.tsv : 0), 0);
+}
+
 const emptyLegResult = (): LegResult => ({
   active: false,
   dist: null,

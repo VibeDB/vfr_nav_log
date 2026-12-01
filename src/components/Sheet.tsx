@@ -17,7 +17,7 @@
  */
 import { Fragment, useId, type CSSProperties, type ReactNode } from 'react';
 import type { FlightResult } from '../lib/calc';
-import { fuelLineLitres, parseNum } from '../lib/calc';
+import { fuelLineLitres, parseNum, totalStillAirMin } from '../lib/calc';
 import { formatMsg } from '../lib/i18n';
 import { useMessages } from '../lib/i18n-context';
 import {
@@ -33,6 +33,7 @@ import { classifyLine, type LineKind } from '../lib/lines';
 import {
   COL_RIGHT,
   sheetLayout,
+  showsLegTotalRow,
   yk,
   SHEET_W,
   type SheetPage,
@@ -210,6 +211,8 @@ export function Sheet({
 
   const f = result.fuel;
   const hasTrip = result.totalDist > 0;
+  const showLegTotals = showsLegTotalRow(nLegs, slice);
+  const stillAirMin = totalStillAirMin(result.legs);
   const min = (v: number) => (v > 0 ? `${Math.round(v)}'` : '');
   const windDir = parseNum(flight.windDir);
   const windSpeed = parseNum(flight.windSpeed);
@@ -265,6 +268,15 @@ export function Sheet({
           />
 
           {/* left bands */}
+          {showLegTotals && (
+            <rect
+              x="0"
+              y={Y(bandCount)}
+              width={X.te}
+              height={L.half}
+              fill={COL_LIGHT}
+            />
+          )}
           {bands.map((k) => (
             <g key={k}>
               <rect
@@ -432,13 +444,13 @@ export function Sheet({
                   height={L.peachH}
                 />
               </g>
-              {/* Xmax is computed, same green as Trip / Cont. / Sum. */}
+              {/* Xmax uses the pale band blue, not the fuel green. */}
               <rect
                 x="570"
                 y={L.footY + L.peachY}
                 width="38"
                 height={L.peachH}
-                fill={COL_GREEN}
+                fill={COL_LIGHT}
                 stroke="#000"
                 strokeWidth="2"
               />
@@ -777,6 +789,42 @@ export function Sheet({
             </Fragment>
           );
         })}
+
+        {/* Flight totals in the blank strip under the last band. Last page only. */}
+        {showLegTotals && (
+          <>
+            <Cell x={0} y={Y(bandCount)} w={X.z} h={L.half} cls="zvol">
+              {m.total}
+            </Cell>
+            <Cell
+              x={X.z}
+              y={Y(bandCount)}
+              w={X.dist - X.z}
+              h={L.half}
+              cls="dist"
+            >
+              {hasTrip ? fmtNm(result.totalDist) : ''}
+            </Cell>
+            <Cell
+              x={X.rm}
+              y={Y(bandCount)}
+              w={X.tsv - X.rm}
+              h={L.half}
+              cls="time"
+            >
+              {fmtMin(stillAirMin)}
+            </Cell>
+            <Cell
+              x={X.tsv}
+              y={Y(bandCount)}
+              w={X.te - X.tsv}
+              h={L.half}
+              cls="time te"
+            >
+              {fmtMin(result.totalTe)}
+            </Cell>
+          </>
+        )}
 
         {/* ───────── footer bar (last page only) ───────── */}
         {showFooter && (

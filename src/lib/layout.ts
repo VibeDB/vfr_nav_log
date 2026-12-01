@@ -164,6 +164,18 @@ export function twoUpSheets(pages: SheetPage[]): TwoUpSheet[] {
   return sheets;
 }
 
+/**
+ * The flight-total strip under the last band belongs on the screen sheet and
+ * on the last printed page. Earlier pages keep that strip blank.
+ */
+export function showsLegTotalRow(
+  nLegs: number,
+  slice?: { start: number; count: number } | null,
+): boolean {
+  if (!slice) return true;
+  return slice.start + slice.count >= Math.max(1, nLegs);
+}
+
 /** Split legs into pages. Every page has the header, the footer, and whole bands. */
 export function paginateLegs(nLegs: number): SheetPage[] {
   const n = Math.max(1, nLegs);

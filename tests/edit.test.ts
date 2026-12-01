@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeFlight } from '../src/lib/calc';
+import { computeFlight, totalStillAirMin } from '../src/lib/calc';
 import { exampleFlight } from '../src/lib/example';
 import {
   appendLeg,
@@ -21,6 +21,7 @@ import {
   paginateLegs,
   paginatedLegIndexes,
   sheetLayout,
+  showsLegTotalRow,
   twoUpSheets,
 } from '../src/lib/layout';
 import { MAX_LEGS } from '../src/lib/types';
@@ -242,6 +243,31 @@ describe('sheet layout (dynamic rows)', () => {
       expect(L.sheetH).toBe(L.footY + 208);
       expect(L.sheetH).toBeGreaterThan(PAGE_H);
     }
+  });
+});
+
+describe('leg total row', () => {
+  it('shows the strip on the screen sheet and only the last printed page', () => {
+    expect(showsLegTotalRow(4)).toBe(true);
+    expect(showsLegTotalRow(4, null)).toBe(true);
+    expect(showsLegTotalRow(5, paginateLegs(5)[0])).toBe(true);
+    const pages = paginateLegs(20);
+    pages.forEach((page, i) => {
+      expect(showsLegTotalRow(20, page)).toBe(i === pages.length - 1);
+    });
+    expect(showsLegTotalRow(5, { start: 0, count: 5 })).toBe(true);
+  });
+
+  it('sums still-air minutes without changing distance, TE, or fuel', () => {
+    const before = computeFlight(exampleFlight());
+    const sum = totalStillAirMin(before.legs);
+    expect(sum).toBeGreaterThan(0);
+    expect(sum).toBe(before.legs.reduce((s, l) => s + (l.tsv ?? 0), 0));
+    const after = computeFlight(exampleFlight());
+    expect(after.totalDist).toBe(before.totalDist);
+    expect(after.totalTe).toBe(before.totalTe);
+    expect(after.fuel).toEqual(before.fuel);
+    expect(totalStillAirMin(computeFlight(blankForm(5)).legs)).toBe(0);
   });
 });
 
