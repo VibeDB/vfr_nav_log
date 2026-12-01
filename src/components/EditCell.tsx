@@ -13,6 +13,7 @@
  */
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { sanitizeNumber } from '../lib/input'
+import type { LineKind } from '../lib/lines'
 
 export const u = (n: number) => `calc(var(--unit) * ${n})`
 export const pos = (x: number, y: number, w: number, h: number): CSSProperties => ({
@@ -50,6 +51,8 @@ export interface EditCellProps {
   label: string
   /** Shown (screen only) on hover when the multi-line cell is empty. */
   hint?: string
+  /** Colour of each line while a multi-line cell is being edited. */
+  lineKind?: (line: string, index: number) => LineKind
   invalid?: boolean
   /** Render the static cell only (second printed copy). */
   readOnly?: boolean
@@ -90,26 +93,36 @@ export function EditCell(p: EditCellProps) {
   const done = () => setEditing(false)
 
   if (kind === 'multi') {
+    const lines = p.value.split('\n')
     return (
-      <textarea
-        className={className}
-        style={style}
-        data-cell=""
-        aria-label={p.label}
-        value={p.value}
-        autoFocus
-        spellCheck={false}
-        onFocus={(e) => e.currentTarget.setSelectionRange(p.value.length, p.value.length)}
-        onChange={(e) => p.onChange(e.target.value)}
-        onBlur={done}
-        onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement>) => {
-          if (e.key === 'Escape') e.currentTarget.blur()
-          else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-            e.preventDefault()
-            focusSibling(e.currentTarget, 1)
-          }
-        }}
-      />
+      <div className={`${className} edit-stack`} style={style}>
+        <div className="edit-mirror" aria-hidden>
+          {lines.map((line, i) => (
+            <span key={i} className={`mk mk-${p.lineKind?.(line, i) ?? 'text'}`}>
+              {line}
+              {i < lines.length - 1 ? '\n' : null}
+            </span>
+          ))}
+        </div>
+        <textarea
+          className="edit-field"
+          data-cell=""
+          aria-label={p.label}
+          value={p.value}
+          autoFocus
+          spellCheck={false}
+          onFocus={(e) => e.currentTarget.setSelectionRange(p.value.length, p.value.length)}
+          onChange={(e) => p.onChange(e.target.value)}
+          onBlur={done}
+          onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement>) => {
+            if (e.key === 'Escape') e.currentTarget.blur()
+            else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+              e.preventDefault()
+              focusSibling(e.currentTarget, 1)
+            }
+          }}
+        />
+      </div>
     )
   }
 

@@ -4,7 +4,7 @@ export interface Waypoint {
   report: string
   /** Multi-line free text. */
   obs: string
-  /** When true, the Report cell is styled as an airfield (line 1 bold red, following lines green). */
+  /** When true, the first Report line is the airfield name (bold red). */
   isAirfield: boolean
 }
 

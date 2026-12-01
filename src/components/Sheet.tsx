@@ -19,6 +19,7 @@ import type { FlightResult } from '../lib/calc'
 import { parseNum } from '../lib/calc'
 import { fmtAlt, fmtDeg, fmtLitres, fmtMin, fmtNm, fmtNum } from '../lib/format'
 import { overMax } from '../lib/input'
+import { classifyLine, type LineKind } from '../lib/lines'
 import { COL_RIGHT, sheetLayout, yk, SHEET_W } from '../lib/layout'
 import { MAX_LEGS, type Flight, type Leg, type Waypoint } from '../lib/types'
 import { EditCell, pos, u } from './EditCell'
@@ -50,6 +51,15 @@ function Cell(p: {
   )
 }
 
+function reportLineClass(kind: LineKind, first: boolean): string {
+  if (first) {
+    if (kind === 'airfield') return 'wp-name airfield'
+    if (kind === 'freq') return 'wp-name freq'
+    return 'wp-name'
+  }
+  return kind === 'freq' ? 'wp-sub freq' : 'wp-sub'
+}
+
 function ReportText({ text, isAirfield }: { text: string; isAirfield: boolean }) {
   const lines = text
     .split('\n')
@@ -57,17 +67,24 @@ function ReportText({ text, isAirfield }: { text: string; isAirfield: boolean })
     .filter(Boolean)
   return (
     <>
-      {lines.map((l, i) =>
-        i === 0 ? (
-          <div key={i} className={`wp-name ${isAirfield ? 'airfield' : ''}`}>
-            {l}
-          </div>
-        ) : (
-          <div key={i} className="wp-freq">
-            {l}
-          </div>
-        ),
-      )}
+      {lines.map((l, i) => (
+        <div key={i} className={reportLineClass(classifyLine(l, { isAirfield, isFirstReportLine: i === 0 }), i === 0)}>
+          {l}
+        </div>
+      ))}
+    </>
+  )
+}
+
+function ObsText({ text }: { text: string }) {
+  if (!text) return null
+  return (
+    <>
+      {text.split('\n').map((l, i) => (
+        <div key={i} className={classifyLine(l) === 'freq' ? 'obs-line freq' : 'obs-line'}>
+          {l || '\u00a0'}
+        </div>
+      ))}
     </>
   )
 }
@@ -349,8 +366,9 @@ export function Sheet({
             {wp && (
               <>
                 <EditCell readOnly={ro} x={X.hr + 2} y={top} w={X.rep - X.hr - 4} h={h}
-                  cls="report" editCls={`report-edit${wp.isAirfield ? ' airfield' : ''}`} kind="multi" hint="Nom, fréquences…"
+                  cls="report" editCls="report-edit" kind="multi" hint="Nom, fréquences…"
                   label={k === 0 ? 'Départ : report (nom, fréquences)' : `Branche ${k} : report d'arrivée (nom, fréquences)`}
+                  lineKind={(line, i) => classifyLine(line, { isAirfield: wp.isAirfield, isFirstReportLine: i === 0 })}
                   value={wp.report} display={<ReportText text={wp.report} isAirfield={wp.isAirfield} />}
                   onChange={(v) => (k === 0 ? act.patchStart({ report: v }) : act.patchLeg(b, { report: v }))} />
                 {!ro && (
@@ -375,7 +393,8 @@ export function Sheet({
                 <EditCell readOnly={ro} x={X.rep + 3} y={top} w={W - X.rep - 6} h={h}
                   cls="obs" kind="multi" hint="Observations…"
                   label={k === 0 ? 'Départ : observations' : `Branche ${k} : observations`}
-                  value={wp.obs} display={wp.obs}
+                  lineKind={(line) => classifyLine(line)}
+                  value={wp.obs} display={<ObsText text={wp.obs} />}
                   onChange={(v) => (k === 0 ? act.patchStart({ obs: v }) : act.patchLeg(b, { obs: v }))} />
               </>
             )}

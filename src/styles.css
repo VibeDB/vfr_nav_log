@@ -101,12 +101,16 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .report { flex-direction: column; justify-content: center; gap: calc(var(--unit) * 1); }
 .wp-name { font-weight: bold; font-size: calc(var(--unit) * 19.9 * var(--band-scale)); line-height: 1; color: #000; }
 .wp-name.airfield { color: #ff0000; }
-.wp-freq { font-weight: bold; font-size: calc(var(--unit) * 14.3 * var(--band-scale)); color: #00b050; line-height: 1.05; }
-.obs {
-  justify-content: flex-start; align-items: center; text-align: left;
+.wp-name.freq { color: #00b050; }
+.wp-sub { font-weight: bold; font-size: calc(var(--unit) * 14.3 * var(--band-scale)); color: #000; line-height: 1.05; }
+.wp-sub.freq { color: #00b050; }
+.sheet .c.obs {
+  flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left;
   white-space: pre-wrap; font-size: calc(var(--unit) * 15.9 * var(--band-scale)); line-height: 1.05;
+  padding-top: calc(var(--unit) * 4);
 }
-.obs { display: block; padding-top: calc(var(--unit) * 4); }
+.obs-line { min-height: 1.05em; }
+.obs-line.freq { color: #00b050; }
 
 .sheet .foot-total { font-family: Cambria, Georgia, serif; font-style: italic; font-weight: bold; font-size: calc(var(--unit) * 19.9); justify-content: flex-end; padding-right: calc(var(--unit) * 4); }
 .sheet .foot-dist { font-family: Calibri, Carlito, 'Liberation Sans', Arial, sans-serif; font-weight: bold; font-size: calc(var(--unit) * 15.9); }
@@ -139,18 +143,36 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 }
 input.c.edit { text-align: center; }
 .sheet .c.edit.invalid, .sheet .c.editable.invalid { outline: 2px solid #d92d20; }
-textarea.c.obs.edit { text-align: left; padding: calc(var(--unit) * 4) calc(var(--unit) * 2) 0; line-height: 1.05; }
-/* Live Report colours: ::first-line = name, rest = frequencies (same as print). */
-textarea.c.report-edit {
-  text-align: center; font-weight: bold; color: #00b050;
-  font-size: calc(var(--unit) * 14.3);
-  padding-top: calc(var(--unit) * 6); line-height: 1.1;
+/* Multi-line editor: a transparent textarea over a coloured mirror, so each
+   line can be green / red / black while the caret stays aligned. */
+.sheet .edit-stack { position: absolute; }
+.sheet .edit-stack .edit-mirror,
+.sheet .edit-stack .edit-field {
+  position: absolute; inset: 0; box-sizing: border-box;
+  margin: 0; border: 0; padding: 0; resize: none; overflow: hidden;
+  background: transparent; font: inherit; line-height: inherit;
+  text-align: inherit; white-space: pre-wrap; overflow-wrap: break-word;
 }
-textarea.c.report-edit::first-line {
-  color: #000;
-  font-size: calc(var(--unit) * 19.9);
+.sheet .edit-stack .edit-mirror { pointer-events: none; color: #000; z-index: 0; user-select: none; }
+.sheet .edit-stack .edit-field { color: transparent; caret-color: #000; z-index: 1; }
+.sheet .edit-stack .edit-field::selection { background: rgba(31, 95, 174, 0.28); color: transparent; }
+.sheet .edit-stack .mk-freq { color: #00b050; }
+.sheet .edit-stack .mk-airfield { color: #ff0000; }
+.sheet .edit-stack .mk-text { color: #000; }
+.sheet .edit-stack.report-edit .edit-mirror,
+.sheet .edit-stack.report-edit .edit-field {
+  text-align: center; font-weight: bold;
+  font-size: calc(var(--unit) * 14.3 * var(--band-scale));
+  padding: calc(var(--unit) * 6) calc(var(--unit) * 2) 0;
+  line-height: 1.1;
 }
-textarea.c.report-edit.airfield::first-line { color: #ff0000; }
+.sheet .edit-stack.obs .edit-mirror,
+.sheet .edit-stack.obs .edit-field {
+  text-align: left;
+  font-size: calc(var(--unit) * 15.9 * var(--band-scale));
+  padding: calc(var(--unit) * 4) calc(var(--unit) * 2) 0;
+  line-height: 1.05;
+}
 
 /* Airfield flag (right gutter, screen only) */
 .ad-flag {
