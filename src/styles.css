@@ -1,0 +1,624 @@
+:root {
+  --ink: #1b1f24;
+  --muted: #6a737d;
+  --line: #d0d7de;
+  --accent: #1f5fae;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--ink);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f3f5f8;
+}
+
+/* ───────── screen layout ───────── */
+.app {
+  --unit: min(1.3px, calc((100vw - 120px) / 609));
+  --gutter: 38px;
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.topbar {
+  box-sizing: border-box;
+  width: calc(var(--unit) * 609 + 2 * var(--gutter));
+  max-width: 100%;
+  margin: 0 auto 16px;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 20px;
+  margin-bottom: 8px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.lang-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 8px;
+  background: #fff;
+}
+.lang-switch button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+.lang-switch svg {
+  width: 18px;
+  height: 12px;
+  display: block;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+button {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.settings label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+.settings input[type='text'] {
+  width: 4.5em;
+  font: inherit;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  text-align: right;
+}
+.settings input.invalid {
+  border-color: #d92d20;
+  outline: 2px solid #d92d20;
+}
+.settings select {
+  font: inherit;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+}
+.status {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.status {
+  min-height: 1.2em;
+}
+.warnings {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #b42318;
+  font-size: 0.85rem;
+}
+.disclaimer {
+  box-sizing: border-box;
+  width: calc(var(--unit) * 609);
+  max-width: 100%;
+  margin: 16px auto 32px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.print-root {
+  --unit: min(1.3px, calc((100vw - 120px) / 609));
+  --gutter: 38px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.print-pages {
+  display: none;
+}
+.sheet-frame {
+  position: relative;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+  flex: none;
+}
+.add-band-wrap {
+  margin: 10px 0 0 var(--gutter);
+}
+.add-band-wrap .add-band {
+  position: static;
+  width: auto;
+  padding: 6px 14px;
+}
+
+/* band controls (× above +), screen only */
+.band-controls {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--gutter);
+  height: 100%;
+}
+.band-ctl {
+  position: absolute;
+  left: 0;
+  width: calc(var(--gutter) - 6px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+.band-ctl button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  line-height: 1;
+  font-size: 16px;
+  color: var(--accent);
+  border-radius: 50%;
+  opacity: 0.55;
+}
+.band-ctl:hover button {
+  opacity: 1;
+}
+.band-ctl button.del {
+  color: #b42318;
+}
+.add-band {
+  position: absolute;
+  height: 28px;
+  padding: 0 8px;
+  border-style: dashed;
+  color: var(--accent);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* ───────── the sheet (shared by screen preview and print) ───────── */
+.sheet {
+  position: relative;
+  width: calc(var(--unit) * 609);
+  height: calc(
+    var(--unit) * 1023
+  ); /* overwritten inline to the dynamic layout height */
+  --band-scale: 1;
+  background: #fff;
+  font-family: 'Times New Roman', 'Liberation Serif', Times, serif;
+  color: #000;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+  overflow: visible;
+}
+.sheet-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sheet .c {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  line-height: 1.05;
+  font-size: calc(var(--unit) * 12.7);
+}
+.sheet .c.left {
+  justify-content: flex-start;
+  text-align: left;
+}
+.sheet .c.right {
+  justify-content: flex-end;
+  text-align: right;
+  padding-right: calc(var(--unit) * 6);
+}
+
+.hdr {
+  font-weight: bold;
+  line-height: 1.05;
+  text-align: center;
+}
+.hdr.big {
+  font-size: calc(var(--unit) * 14.3);
+}
+.hdr.small {
+  font-size: calc(var(--unit) * 11);
+  font-weight: normal;
+}
+.hdr.tiny {
+  font-size: calc(var(--unit) * 12);
+}
+.hdr.micro {
+  font-size: calc(var(--unit) * 9);
+}
+.zvol {
+  font-weight: bold;
+  font-size: calc(var(--unit) * 14.3 * var(--band-scale));
+  padding: 0 calc(var(--unit) * 2);
+}
+.zsecu {
+  font-size: calc(var(--unit) * 12.7 * var(--band-scale));
+}
+.rm {
+  font-weight: bold;
+  font-size: calc(var(--unit) * 18 * var(--band-scale));
+}
+.cap {
+  font-weight: bold;
+  font-size: calc(var(--unit) * 16 * var(--band-scale));
+  color: #ff0000;
+}
+.dist {
+  font-size: calc(var(--unit) * 15.9 * var(--band-scale));
+}
+.nmrest {
+  font-size: calc(var(--unit) * 12.7 * var(--band-scale));
+}
+.time {
+  font-weight: bold;
+  font-size: calc(var(--unit) * 20 * var(--band-scale));
+}
+.time.te {
+  color: #ff0000;
+}
+
+.sheet .c.report {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: calc(var(--unit) * 1);
+  padding-top: calc(var(--unit) * 4);
+}
+.wp-name {
+  font-weight: bold;
+  font-size: calc(var(--unit) * 19.9 * var(--band-scale));
+  line-height: 1;
+  color: #000;
+}
+.wp-name.airfield {
+  color: #ff0000;
+}
+.wp-name.freq {
+  color: #00b050;
+}
+.wp-sub {
+  font-weight: bold;
+  font-size: calc(var(--unit) * 14.3 * var(--band-scale));
+  color: #000;
+  line-height: 1.05;
+}
+.wp-sub.freq {
+  color: #00b050;
+}
+.sheet .c.comments {
+  justify-content: flex-start;
+  align-items: flex-start;
+  text-align: left;
+  white-space: pre-wrap;
+  line-height: 1.15;
+  padding: calc(var(--unit) * 4);
+}
+.sheet .c.obs {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  text-align: left;
+  white-space: pre-wrap;
+  /* Same face and size as a Report frequency line. Only frequencies are bold. */
+  font-family: 'Times New Roman', 'Liberation Serif', Times, serif;
+  font-weight: normal;
+  font-size: calc(var(--unit) * 14.3 * var(--band-scale));
+  line-height: 1.05;
+  padding-top: calc(var(--unit) * 4);
+}
+.obs-line {
+  min-height: 1.05em;
+}
+.obs-line.freq {
+  color: #00b050;
+  font-weight: bold;
+}
+
+.sheet .foot-lbl {
+  font-family: Calibri, Carlito, 'Liberation Sans', Arial, sans-serif;
+  font-style: italic;
+  font-weight: bold;
+  font-size: calc(var(--unit) * 14);
+}
+.sheet .vw-speed {
+  gap: calc(var(--unit) * 2);
+}
+.sheet .speed-unit-inline {
+  font-style: normal;
+  font-weight: bold;
+  font-size: calc(var(--unit) * 9);
+  color: #333;
+  flex: none;
+}
+.sheet .foot-val {
+  font-family: Calibri, Carlito, 'Liberation Sans', Arial, sans-serif;
+  font-size: calc(var(--unit) * 16);
+}
+
+.sheet .box-title,
+.sheet .box-row {
+  font-family: Calibri, Carlito, 'Liberation Sans', Arial, sans-serif;
+}
+.sheet .box-title {
+  font-weight: bold;
+  font-size: calc(var(--unit) * 15.9);
+}
+.sheet .box-row {
+  font-size: calc(var(--unit) * 12.5);
+  white-space: nowrap;
+}
+.sheet .box-row.val {
+  font-size: calc(var(--unit) * 12.7);
+}
+.sheet .box-row.sum {
+  font-weight: bold;
+}
+
+/* ───────── in-place editing (screen only; print shows the static cells) ───────── */
+.sheet .c.editable {
+  cursor: text;
+}
+.sheet .c.editable:hover {
+  outline: 1px dashed rgba(31, 95, 174, 0.7);
+  outline-offset: -1px;
+}
+.sheet .c.editable:empty:hover::before {
+  content: attr(data-hint);
+  color: rgba(0, 0, 0, 0.35);
+  font-weight: normal;
+  font-size: calc(var(--unit) * 13);
+}
+.sheet .c.editable:focus {
+  outline: none;
+}
+.sheet .c.tabstop {
+  cursor: default;
+}
+.sheet .c.tabstop:hover {
+  outline: 1px dashed rgba(31, 95, 174, 0.7);
+  outline-offset: -1px;
+}
+.sheet .c.tabstop:focus {
+  background: rgba(255, 244, 179, 0.75);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  z-index: 2;
+}
+.sheet .c.edit {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  resize: none;
+  overflow: hidden;
+  font-family: inherit;
+  color: inherit;
+  background: rgba(255, 244, 179, 0.75);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  z-index: 2;
+}
+input.c.edit {
+  text-align: center;
+}
+.sheet .c.edit.invalid,
+.sheet .c.editable.invalid {
+  outline: 2px solid #d92d20;
+}
+/* Multi-line editor: a transparent textarea over a coloured mirror, so each
+   line can be green / red / black while the caret stays aligned. */
+.sheet .edit-stack {
+  position: absolute;
+}
+.sheet .edit-stack .edit-mirror,
+.sheet .edit-stack .edit-field {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  font: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.sheet .edit-stack .edit-mirror {
+  pointer-events: none;
+  color: #000;
+  z-index: 0;
+  user-select: none;
+}
+.sheet .edit-stack .edit-field {
+  color: transparent;
+  caret-color: #000;
+  z-index: 1;
+}
+.sheet .edit-stack .edit-field::selection {
+  background: rgba(31, 95, 174, 0.28);
+  color: transparent;
+}
+.sheet .edit-stack .mk-freq {
+  color: #00b050;
+}
+.sheet .edit-stack .mk-airfield {
+  color: #ff0000;
+}
+.sheet .edit-stack .mk-text {
+  color: #000;
+}
+.sheet .edit-stack.report-edit .edit-mirror,
+.sheet .edit-stack.report-edit .edit-field {
+  text-align: center;
+  font-weight: bold;
+  font-size: calc(var(--unit) * 14.3 * var(--band-scale));
+  padding: calc(var(--unit) * 4) calc(var(--unit) * 2) 0;
+  line-height: 1.1;
+}
+.sheet .edit-stack.obs .edit-mirror,
+.sheet .edit-stack.obs .edit-field {
+  text-align: left;
+  font-family: 'Times New Roman', 'Liberation Serif', Times, serif;
+  font-weight: normal;
+  font-size: calc(var(--unit) * 14.3 * var(--band-scale));
+  padding: calc(var(--unit) * 4) calc(var(--unit) * 2) 0;
+  line-height: 1.05;
+}
+.sheet .edit-stack.obs .mk-freq {
+  font-weight: bold;
+}
+
+/* Airfield flag (right gutter, screen only) */
+.ad-flag {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: calc(var(--gutter) - 6px);
+  margin: 0;
+  padding: 0 2px;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  z-index: 3;
+}
+.ad-flag input {
+  margin: 0;
+  accent-color: #d92d20;
+  cursor: pointer;
+}
+.ad-flag:has(input:checked) {
+  color: #d92d20;
+}
+
+/* ───────── print ───────── */
+@page {
+  size: A4 landscape;
+  margin: 5mm;
+}
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+  .screen-only {
+    display: none !important;
+  }
+  .app {
+    display: block;
+    padding: 0;
+    max-width: none;
+    margin: 0;
+  }
+  .print-root {
+    --unit: calc(199mm / 1023);
+    --gutter: 0px;
+    position: static;
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  .screen-sheet {
+    display: none !important;
+  }
+  .print-pages {
+    display: block;
+  }
+  .print-page {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 10mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .print-page + .print-page {
+    break-before: page;
+    page-break-before: always;
+  }
+  .sheet {
+    box-shadow: none;
+    overflow: hidden;
+  }
+  .ad-flag {
+    display: none !important;
+  }
+  .band-controls {
+    display: none !important;
+  }
+  .sheet .c.edit,
+  .sheet .c.tabstop:focus {
+    background: transparent !important;
+    outline: none !important;
+  }
+  .sheet .c.editable,
+  .sheet .c.tabstop:hover {
+    outline: none !important;
+  }
+}
