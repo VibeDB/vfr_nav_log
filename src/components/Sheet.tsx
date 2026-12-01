@@ -431,13 +431,17 @@ export function Sheet({
                   width="44"
                   height={L.peachH}
                 />
-                <rect
-                  x="570"
-                  y={L.footY + L.peachY}
-                  width="38"
-                  height={L.peachH}
-                />
               </g>
+              {/* Xmax is computed, same green as Trip / Cont. / Sum. */}
+              <rect
+                x="570"
+                y={L.footY + L.peachY}
+                width="38"
+                height={L.peachH}
+                fill={COL_GREEN}
+                stroke="#000"
+                strokeWidth="2"
+              />
 
               {[
                 [0, POINT_W],
