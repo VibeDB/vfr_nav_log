@@ -14,11 +14,13 @@
  *    waypoint: a white block centred on the waypoint line, separated by a grey
  *    bar at mid-leg, with a "<" chevron pointing at the band boundary.
  */
-import { useId, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useId, type CSSProperties, type ReactNode } from 'react'
 import type { FlightResult } from '../lib/calc'
 import { parseNum } from '../lib/calc'
 import { fmtAlt, fmtDeg, fmtLitres, fmtMin, fmtNm, fmtNum } from '../lib/format'
-import { MAX_LEGS, type Flight, type Waypoint } from '../lib/types'
+import { overMax } from '../lib/input'
+import { MAX_LEGS, type Flight, type Leg, type Waypoint } from '../lib/types'
+import { EditCell, pos, u } from './EditCell'
 
 const W = 609
 const H = 1023
@@ -41,14 +43,6 @@ const COL_GREY = '#d9d9d9'
 const COL_PEACH = '#fbd4b4'
 
 const yk = (k: number) => Y0 + BAND * k
-
-const u = (n: number) => `calc(var(--unit) * ${n})`
-const pos = (x: number, y: number, w: number, h: number): CSSProperties => ({
-  left: u(x),
-  top: u(y),
-  width: u(w),
-  height: u(h),
-})
 
 function Cell(p: {
   x: number
@@ -108,7 +102,27 @@ const DEROUTEMENT = [
   'VAC terrain, FPL',
 ]
 
-export function Sheet({ flight, result }: { flight: Flight; result: FlightResult }) {
+export interface SheetActions {
+  patchStart: (p: Partial<Waypoint>) => void
+  patchLeg: (i: number, p: Partial<Leg>) => void
+  patchFlight: (p: Partial<Flight>) => void
+  insertAfter: (i: number) => void
+  remove: (i: number) => void
+  append: () => void
+}
+
+/** With `actions` the sheet is editable in place; without, it is the static print copy. */
+export function Sheet({
+  flight,
+  result,
+  actions,
+}: {
+  flight: Flight
+  result: FlightResult
+  actions?: SheetActions
+}) {
+  const ro = !actions
+  const act = actions as SheetActions // only dereferenced when !ro
   const hatchId = 'hatch' + useId().replace(/:/g, '')
   const bands = Array.from({ length: MAX_LEGS }, (_, k) => k)
   const wps = Array.from({ length: MAX_LEGS + 1 }, (_, k) => k)
@@ -126,7 +140,10 @@ export function Sheet({ flight, result }: { flight: Flight; result: FlightResult
   const blockTop = (k: number) => (k === 0 ? HDR_RIGHT : yk(k) - HALF)
   const blockBot = (k: number) => Math.min(yk(k) + HALF, yk(MAX_LEGS))
 
+  const nLegs = flight.legs.length
+
   return (
+    <div className="sheet-frame">
     <div className="sheet">
       {/* ───────── graphics ───────── */}
       <svg className="sheet-bg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden>
@@ -297,52 +314,60 @@ export function Sheet({ flight, result }: { flight: Flight; result: FlightResult
       <Cell x={X.hr} y={0} w={X.rep - X.hr} h={HDR_RIGHT} cls="hdr tiny">Report</Cell>
       <Cell x={X.rep} y={0} w={W - X.rep} h={HDR_RIGHT} cls="hdr tiny">Observations</Cell>
 
-      {/* ───────── leg bands (left) ───────── */}
-      {bands.map((k) => {
-        const leg = flight.legs[k]
-        const r = result.legs[k]
-        const y = yk(k)
-        const body = BAND - STRIP
-        return (
-          <div key={k}>
-            {leg && (
-              <>
-                <Cell x={0} y={y} w={X.z} h={body} cls="zvol">{fmtAlt(leg.zVol)}</Cell>
-                <Cell x={0} y={y + body} w={X.z} h={STRIP} cls="zsecu">{fmtAlt(leg.zSecu)}</Cell>
-              </>
-            )}
-            {r?.active && (
-              <>
-                <Cell x={X.z} y={y} w={X.rm - X.z} h={body} cls="rm">{r.rm != null ? `${fmtNum(r.rm)} °` : ''}</Cell>
-                <Cell x={X.z} y={y + body} w={X.rm - X.z} h={STRIP} cls="cap">{fmtDeg(r.heading)}</Cell>
-                <Cell x={X.rm} y={y} w={X.dist - X.rm} h={body} cls="dist">{fmtNm(r.dist)}</Cell>
-                <Cell x={X.rm} y={y + body} w={X.dist - X.rm} h={STRIP} cls="nmrest">{fmtNm(r.nmRemaining)}</Cell>
-                <Cell x={X.dist} y={y} w={X.tsv - X.dist} h={BAND} cls="time">{fmtMin(r.tsv)}</Cell>
-                <Cell x={X.tsv} y={y} w={X.te - X.tsv} h={BAND} cls="time te">{fmtMin(r.te)}</Cell>
-              </>
-            )}
-          </div>
-        )
-      })}
-
-      {/* ───────── waypoint blocks (right) ───────── */}
+      {/* ───────── cells, in reading order: departure, then (leg, arrival waypoint)… ───────── */}
       {wps.map((k) => {
+        const b = k - 1 // leg index whose arrival is waypoint k
+        const leg = b >= 0 ? flight.legs[b] : undefined
+        const r = b >= 0 ? result.legs[b] : undefined
         const wp = waypoint(k)
+        const y = yk(b)
+        const body = BAND - STRIP
         const top = blockTop(k)
         const h = blockBot(k) - top
+        const wpName = k === 0 ? 'Départ' : `Branche ${k}`
         return (
-          <div key={k}>
-            {wp && (
+          <Fragment key={k}>
+            {leg && (
               <>
-                <Cell x={X.hr + 2} y={top} w={X.rep - X.hr - 4} h={h} cls="report">
-                  <ReportText text={wp.report} />
-                </Cell>
-                <Cell x={X.rep + 3} y={top} w={W - X.rep - 6} h={h} cls="obs">
-                  {wp.obs}
-                </Cell>
+                <EditCell readOnly={ro} x={0} y={y} w={X.z} h={body} cls="zvol"
+                  label={`${wpName} : Z vol (ft)`} value={leg.zVol} display={fmtAlt(leg.zVol)}
+                  onChange={(v) => act.patchLeg(b, { zVol: v })} />
+                <EditCell readOnly={ro} x={X.z} y={y} w={X.rm - X.z} h={body} cls="rm" kind="num"
+                  label={`${wpName} : RM, route magnétique (°)`} value={leg.rm} invalid={overMax(leg.rm, 360)}
+                  display={parseNum(leg.rm) != null ? `${fmtNum(parseNum(leg.rm))} °` : ''}
+                  onChange={(v) => act.patchLeg(b, { rm: v })} />
+                <EditCell readOnly={ro} x={X.rm} y={y} w={X.dist - X.rm} h={body} cls="dist" kind="num"
+                  label={`${wpName} : distance (Nm)`} value={leg.dist}
+                  display={parseNum(leg.dist) != null ? fmtNm(parseNum(leg.dist)) : ''}
+                  onChange={(v) => act.patchLeg(b, { dist: v })} />
+                <EditCell readOnly={ro} x={0} y={y + body} w={X.z} h={STRIP} cls="zsecu"
+                  label={`${wpName} : Z sécu (ft)`} value={leg.zSecu} display={fmtAlt(leg.zSecu)}
+                  onChange={(v) => act.patchLeg(b, { zSecu: v })} />
+                {r?.active && (
+                  <>
+                    <Cell x={X.z} y={y + body} w={X.rm - X.z} h={STRIP} cls="cap">{fmtDeg(r.heading)}</Cell>
+                    <Cell x={X.rm} y={y + body} w={X.dist - X.rm} h={STRIP} cls="nmrest">{fmtNm(r.nmRemaining)}</Cell>
+                    <Cell x={X.dist} y={y} w={X.tsv - X.dist} h={BAND} cls="time">{fmtMin(r.tsv)}</Cell>
+                    <Cell x={X.tsv} y={y} w={X.te - X.tsv} h={BAND} cls="time te">{fmtMin(r.te)}</Cell>
+                  </>
+                )}
               </>
             )}
-          </div>
+            {wp && (
+              <>
+                <EditCell readOnly={ro} x={X.hr + 2} y={top} w={X.rep - X.hr - 4} h={h}
+                  cls="report" editCls="report-edit" kind="multi" hint="Nom, fréquences…"
+                  label={k === 0 ? 'Départ : report (nom, fréquences)' : `Branche ${k} : report d'arrivée (nom, fréquences)`}
+                  value={wp.report} display={<ReportText text={wp.report} />}
+                  onChange={(v) => (k === 0 ? act.patchStart({ report: v }) : act.patchLeg(b, { report: v }))} />
+                <EditCell readOnly={ro} x={X.rep + 3} y={top} w={W - X.rep - 6} h={h}
+                  cls="obs" kind="multi" hint="Observations…"
+                  label={k === 0 ? 'Départ : observations' : `Branche ${k} : observations`}
+                  value={wp.obs} display={wp.obs}
+                  onChange={(v) => (k === 0 ? act.patchStart({ obs: v }) : act.patchLeg(b, { obs: v }))} />
+              </>
+            )}
+          </Fragment>
         )
       })}
 
@@ -352,8 +377,14 @@ export function Sheet({ flight, result }: { flight: Flight; result: FlightResult
       <Cell x={X.dist} y={FOOT_Y} w={X.te - X.dist} h={FOOT_H} cls="foot-te">{fmtMin(result.totalTe)}</Cell>
       <Cell x={236} y={FOOT_Y} w={51} h={FOOT_H} cls="foot-lbl right">Bloc</Cell>
       <Cell x={382} y={FOOT_Y} w={39} h={FOOT_H} cls="foot-lbl">Vw</Cell>
-      <Cell x={421} y={830} w={42} h={38} cls="foot-val">{windDir != null ? `${fmtNum(windDir, 0)}°` : ''}</Cell>
-      <Cell x={463} y={830} w={26} h={38} cls="foot-val">{windSpeed != null && windSpeed > 0 ? fmtNum(windSpeed) : ''}</Cell>
+      <EditCell readOnly={ro} x={421} y={830} w={42} h={38} cls="foot-val" kind="num"
+        label="Vent : direction (°)" value={flight.windDir} invalid={overMax(flight.windDir, 360)}
+        display={windDir != null ? `${fmtNum(windDir, 0)}°` : ''}
+        onChange={(v) => act.patchFlight({ windDir: v })} />
+      <EditCell readOnly={ro} x={463} y={830} w={26} h={38} cls="foot-val" kind="num"
+        label="Vent : vitesse (kt)" value={flight.windSpeed}
+        display={windSpeed != null && windSpeed > 0 ? fmtNum(windSpeed) : ''}
+        onChange={(v) => act.patchFlight({ windSpeed: v })} />
       <Cell x={489} y={FOOT_Y} w={81} h={FOOT_H} cls="foot-lbl right">Xmax</Cell>
       <Cell x={570} y={830} w={38} h={38} cls="foot-val">{result.xmax != null ? fmtDeg(result.xmax) : ''}</Cell>
 
@@ -370,20 +401,54 @@ export function Sheet({ flight, result }: { flight: Flight; result: FlightResult
       ))}
       {(
         [
-          ['Trip:', hasTrip ? min(f.tripMin) : ''],
-          ['Cont.:', hasTrip ? min(f.contMin) : ''],
-          ['Alt:', min(f.altMin)],
-          ['Reserv:', min(f.reserveMin)],
-          ['Extra:', min(f.extraMin)],
-          ['Next:', min(f.nextMin)],
-          ['Sum=', hasTrip ? fmtLitres(f.litres) : ''],
-        ] as const
-      ).map(([label, val], i) => (
-        <div key={label}>
+          { label: 'Trip:', val: hasTrip ? min(f.tripMin) : '' },
+          { label: 'Cont.:', val: hasTrip ? min(f.contMin) : '' },
+          { label: 'Alt:', val: min(f.altMin), key: 'altMin' },
+          { label: 'Reserv:', val: min(f.reserveMin), key: 'reserveMin' },
+          { label: 'Extra:', val: min(f.extraMin), key: 'extraMin' },
+          { label: 'Next:', val: min(f.nextMin), key: 'nextMin' },
+          { label: 'Sum=', val: hasTrip ? fmtLitres(f.litres) : '', sum: true },
+        ] as { label: string; val: string; key?: 'altMin' | 'reserveMin' | 'extraMin' | 'nextMin'; sum?: boolean }[]
+      ).map(({ label, val, key, sum }, i) => (
+        <Fragment key={label}>
           <Cell x={334} y={BOX_Y + i * ROW_H} w={46} h={ROW_H} cls="box-row left">{label}</Cell>
-          <Cell x={381} y={BOX_Y + i * ROW_H} w={40} h={ROW_H} cls={`box-row val ${i === 6 ? 'sum' : ''}`}>{val}</Cell>
-        </div>
+          {key ? (
+            <EditCell readOnly={ro} x={381} y={BOX_Y + i * ROW_H} w={40} h={ROW_H} cls="box-row val" kind="num"
+              label={`Carburant : ${label.replace(':', '')} (minutes)`} value={flight[key]} display={val}
+              onChange={(v) => act.patchFlight({ [key]: v })} />
+          ) : (
+            <Cell x={381} y={BOX_Y + i * ROW_H} w={40} h={ROW_H} cls={`box-row val ${sum ? 'sum' : ''}`}>{val}</Cell>
+          )}
+        </Fragment>
       ))}
+    </div>
+
+      {/* ───────── on-screen controls (never printed) ───────── */}
+      {!ro && (
+        <div className="band-controls screen-only" style={{ top: 0 }}>
+          {bands.map((k) => {
+            const top = u(yk(k))
+            if (k < nLegs)
+              return (
+                <div key={k} className="band-ctl" style={{ top, height: u(BAND) }}>
+                  <button type="button" title={`Insérer une branche après la branche ${k + 1}`}
+                    aria-label={`Insérer une branche après la branche ${k + 1}`}
+                    disabled={nLegs >= MAX_LEGS} onClick={() => act.insertAfter(k)}>+</button>
+                  <button type="button" className="del" title={`Supprimer la branche ${k + 1}`}
+                    aria-label={`Supprimer la branche ${k + 1}`}
+                    disabled={nLegs <= 1} onClick={() => act.remove(k)}>×</button>
+                </div>
+              )
+            return null
+          })}
+          {nLegs < MAX_LEGS && (
+            <button type="button" className="add-band" style={{ top: u(yk(nLegs) + BAND / 2 - 14), left: `calc(var(--gutter) + ${u(10)})`, width: u(X.te - 20) }}
+              onClick={() => act.append()}>
+              + Ajouter une branche ({nLegs}/{MAX_LEGS})
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

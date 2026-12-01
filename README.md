@@ -24,14 +24,21 @@ The Vite `base` is `/vfr_nav_log/` (GitHub Pages), so local URLs include that pa
 
 ## What it does
 
-- **Form** (French labels as on the sheet): up to 8 legs. Per leg: Z vol, Z sécu, RM (magnetic
-  track), Dist (Nm), Report (waypoint name on the first line, frequencies on the next lines) and
-  Observations. The first block is the departure. One wind for the whole flight (direction + speed,
-  empty = calm). Aircraft profile (TAS 144 kt, 53 L/h by default) and fuel minutes
-  (Alt 20', Réserve 30', Extra 15', Next optional, +10 % contingency on trip time).
+- **Editable sheet**: the on-screen log *is* the editor, laid out like the printed page (French
+  labels as on the sheet). Click a cell to type in it: Z vol, Z sécu, RM (magnetic track), Dist (Nm),
+  Report (first line = waypoint name, next lines = frequencies), Observations, the wind (Vw
+  direction + speed), and the fuel minutes Alt / Reserv / Extra / Next. Calculated cells (heading,
+  Nm rest., TSV, TE, totals, Xmax, Trip, Cont., Sum) are read-only and update live. Number cells only
+  accept digits and one decimal separator; RM / wind direction above 360 are flagged red.
+  **Tab / Shift+Tab** and **Enter** move to the next / previous cell (in multi-line cells Enter adds a
+  line; use Ctrl/Cmd+Enter or Tab to leave), **Esc** leaves the cell.
+  The **+ / ×** buttons left of each band insert a leg after it / remove it, and a
+  "+ Ajouter une branche" button appears on the first unused band (1 to 8 legs). TAS (default 144 kt)
+  and fuel flow (53 L/h) are in the strip above the sheet. Defaults: Alt 20', Réserve 30', Extra 15',
+  +10 % contingency on trip time.
 - **Calculations** (ported from the Excel, see below), shown live next to each leg and on the sheet.
 - **Print view**: A4 landscape, 5 mm margins, one page. Click **Imprimer** (or Ctrl/Cmd+P) – the
-  form is hidden and only the sheet is printed. Enable "background graphics" if your browser does
+  editing controls, buttons and highlights are hidden and only the sheet is printed. Enable "background graphics" if your browser does
   not do it by itself (the sheet asks for it). Tick **2 exemplaires côte à côte** to print two
   copies on one page to cut in half; otherwise one copy is printed with the Excel's proportions
   (about 119 × 200 mm).
@@ -78,9 +85,11 @@ Actions**. The site is then at `https://<user>.github.io/vfr_nav_log/`.
 ```
 src/lib/calc.ts      calculations (pure, unit-tested)
 src/lib/format.ts    display formats (Excel-like)
-src/lib/flight.ts    defaults + import validation
+src/lib/flight.ts    defaults, import validation, leg add/insert/remove
+src/lib/input.ts     numeric cell sanitizing
 src/lib/storage.ts   localStorage + JSON export/import
-src/components/      FlightForm (screen) and Sheet (print layout, 609×1023 design grid)
+src/components/      Sheet (print layout in a 609×1023 design grid, editable on screen) and EditCell
 tests/calc.test.ts   Excel sample + hand-checked wind cases
+tests/edit.test.ts   cell editing / add-remove legs / input sanitizing
 docs/                original Excel and layout screenshot
 ```

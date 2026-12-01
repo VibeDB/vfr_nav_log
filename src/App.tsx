@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FlightForm } from './components/FlightForm'
-import { Sheet } from './components/Sheet'
+import { Sheet, type SheetActions } from './components/Sheet'
 import { computeFlight } from './lib/calc'
 import { exampleFlight } from './lib/example'
-import { newFlight } from './lib/flight'
+import {
+  appendLeg,
+  insertLegAfter,
+  newFlight,
+  patchLeg,
+  patchStart,
+  removeLegAt,
+} from './lib/flight'
+import { sanitizeNumber } from './lib/input'
 import { loadFlight, parseFileContent, saveFlight, toFileContent } from './lib/storage'
 import type { Flight } from './lib/types'
 
@@ -26,6 +33,18 @@ export default function App() {
 
   useEffect(() => saveFlight(flight), [flight])
 
+  const actions = useMemo<SheetActions>(
+    () => ({
+      patchStart: (p) => setFlight((f) => patchStart(f, p)),
+      patchLeg: (i, p) => setFlight((f) => patchLeg(f, i, p)),
+      patchFlight: (p) => setFlight((f) => ({ ...f, ...p })),
+      insertAfter: (i) => setFlight((f) => insertLegAfter(f, i)),
+      remove: (i) => setFlight((f) => removeLegAt(f, i)),
+      append: () => setFlight((f) => appendLeg(f)),
+    }),
+    [],
+  )
+
   const confirmReplace = () =>
     isPristine(flight) || window.confirm('Remplacer le vol en cours ?')
 
@@ -34,9 +53,8 @@ export default function App() {
   }
   const onNew = () => {
     if (!window.confirm('Effacer le vol en cours (avion et carburant conservés) ?')) return
-    const n = newFlight()
     setFlight({
-      ...n,
+      ...newFlight(),
       tas: flight.tas,
       fuelFlow: flight.fuelFlow,
       altMin: flight.altMin,
@@ -71,8 +89,8 @@ export default function App() {
 
   return (
     <div className={`app ${twoUp ? 'two-up' : ''}`}>
-      <div className="form-col screen-only">
-        <header className="topbar">
+      <header className="topbar screen-only">
+        <div className="bar-row">
           <h1>Log de nav VFR</h1>
           <div className="actions">
             <button type="button" className="primary" onClick={() => window.print()}>
@@ -90,28 +108,62 @@ export default function App() {
               onChange={(e) => onImport(e.target.files?.[0])}
             />
           </div>
+        </div>
+
+        <div className="bar-row settings">
+          <label>
+            TAS
+            <input
+              type="text"
+              inputMode="decimal"
+              value={flight.tas}
+              onChange={(e) => setFlight({ ...flight, tas: sanitizeNumber(e.target.value) })}
+            />
+            kt
+          </label>
+          <label>
+            Conso
+            <input
+              type="text"
+              inputMode="decimal"
+              value={flight.fuelFlow}
+              onChange={(e) => setFlight({ ...flight, fuelFlow: sanitizeNumber(e.target.value) })}
+            />
+            L/h
+          </label>
           <label className="check">
             <input type="checkbox" checked={twoUp} onChange={(e) => setTwoUp(e.target.checked)} />
             Imprimer 2 exemplaires côte à côte (à découper)
           </label>
-          <p className="status" role="status">{status}</p>
-        </header>
+        </div>
 
-        <FlightForm flight={flight} result={result} onChange={setFlight} />
-
-        <footer className="disclaimer">
-          Aide à la préparation uniquement. Recouper systématiquement les valeurs avec l'E6B / la
-          navigation à l'estime et valider avec ton instructeur. Les données restent dans ce
-          navigateur.
-        </footer>
-      </div>
+        <p className="hint">
+          Cliquer dans une case de la feuille pour la modifier. Tab / Entrée : case suivante · Échap :
+          quitter. Cases calculées (cap, Nm rest., TSV, TE, totaux, Xmax, Trip, Cont., Sum) en lecture
+          seule. Vent : direction d'où il vient, même référence que la RM (magnétique) ; vide = pas de
+          vent. Cont. = +10 % du temps de trajet.
+        </p>
+        <p className="status" role="status">{status}</p>
+        {result.warnings.length > 0 && (
+          <ul className="warnings">
+            {result.warnings.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        )}
+      </header>
 
       <div className="print-root">
-        <Sheet flight={flight} result={result} />
+        <Sheet flight={flight} result={result} actions={actions} />
         <div className="copy2">
           <Sheet flight={flight} result={result} />
         </div>
       </div>
+
+      <footer className="disclaimer screen-only">
+        Aide à la préparation uniquement. Recouper systématiquement les valeurs avec l'E6B / la
+        navigation à l'estime et valider avec ton instructeur. Les données restent dans ce navigateur.
+      </footer>
     </div>
   )
 }
