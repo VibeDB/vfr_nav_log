@@ -5,18 +5,6 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This release is **v1.0.0.0**.
 
-## [Unreleased]
-
-### Fixed
-
-- A contingency outside 0–100 warns, instead of silently counting as 0%. The fuel sum still uses 0%.
-- When headwind makes ground speed zero or negative, the heading cell stays blank and the ground-speed warning is shown. Estimated time stays empty.
-- A magnetic track above 360 warns and is not used for heading or estimated time.
-
-### Changed
-
-- Fuel litres in the docs match the sheet: one decimal, trailing zero dropped.
-
 ## [1.0.0.0] - 2026-12-02
 
 ### Added
@@ -29,14 +17,17 @@ This release is **v1.0.0.0**.
 - A Total row under the last leg: total distance, still-air time, and estimated time. Bloc, Vw, and Xmax sit in the bar below.
 - Lower boxes: Point tournant, Fuel, and Commentaires.
 - Frequency lines in green. The first Report line of an airfield is red. In Observations, only frequency lines are bold.
+- Report cells are top-aligned, with the same top padding as Observations.
 
 #### Calculations
 
 - Wind correction, heading, and ground speed from TAS, wind, and magnetic track.
 - Still-air time (TSV) and wind-corrected time (TE).
 - Nautical miles remaining at the start of each leg.
-- Fuel Trip, Cont., Alt, Reserv, Extra, Next, and Sum, in minutes and litres.
-- Editable contingency percentage (default 10). TAS in knots or km/h. Wind speed in knots.
+- Fuel Trip, Cont., Alt, Reserv, Extra, Next, and Sum, in minutes and litres (litres to 1 decimal, trailing zero dropped).
+- Editable contingency percentage (default 10). A value outside 0–100 warns and counts as 0%. TAS in knots or km/h. Wind speed in knots.
+- A magnetic track above 360 warns and is not used for heading or estimated time.
+- When headwind makes ground speed zero or negative, the heading cell stays blank, estimated time stays empty, and a warning is shown.
 
 #### Editing
 
@@ -69,6 +60,7 @@ This release is **v1.0.0.0**.
 
 - `make install`, `make test`, and `make lint`.
 - ESLint, Prettier, and Vitest.
+- Max's inputs are logged in `docs/INPUTS.md`.
 
 ### Notes
 
