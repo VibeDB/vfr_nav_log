@@ -31,6 +31,11 @@ export interface Flight {
   windDir: string;
   /** Wind speed, always in knots. Empty = calm. */
   windSpeed: string;
+  /** Block time, left peach box then right peach box. Free text, not calculated. */
+  blockOut: string;
+  blockIn: string;
+  /** Notes in the Commentaires box. Free text, not calculated. */
+  comments: string;
   /** True airspeed, in `speedUnit`. */
   tas: string;
   /**

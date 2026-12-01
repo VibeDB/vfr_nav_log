@@ -1,32 +1,24 @@
 /**
  * Keyboard order for the edit view.
  *
- * Toolbar controls come first. Then each leg's Z vol, Z sécu, Dist and RM,
- * then every TSV (focusable, still calculated), then each Report, then every
- * Observations cell, then the fuel inputs. AD checkboxes are mouse-only.
- * Wind and the
- * row buttons follow the fuel section. Shift+Tab walks this list backward.
- * Stops that are not in the DOM (an inactive TSV, the add button at 20 legs)
- * are skipped.
+ * The top-strip text fields come first (TAS, its unit, fuel flow, contingency).
+ * Toolbar buttons, the language flags, the two-up checkbox, AD, and the row
+ * + / × / add-leg controls are mouse-only. Then each leg's Z vol, Z sécu, Dist
+ * and RM, every TSV, every Report, every Observations cell, the two Bloc
+ * boxes, wind direction and speed, the fuel minute inputs, and Commentaires.
+ * Shift+Tab walks this list backward. Stops that are not on screen (an
+ * inactive TSV) are skipped.
  */
 
-export const CHROME_STOPS = [
-  'chrome:print',
-  'chrome:example',
-  'chrome:new',
-  'chrome:export',
-  'chrome:import',
-  'chrome:lang-fr',
-  'chrome:lang-en',
-  'chrome:tas',
-  'chrome:unit',
-  'chrome:flow',
-  'chrome:twoup',
+export const TOP_STOPS = [
+  'top:tas',
+  'top:unit',
+  'top:flow',
+  'top:contingency',
 ] as const;
 
 const LEG_FIELDS = ['zVol', 'zSecu', 'dist', 'rm'] as const;
 const FUEL_STOPS = [
-  'fuel:contingency',
   'fuel:alt',
   'fuel:reserve',
   'fuel:extra',
@@ -41,25 +33,23 @@ export const legStop = (
 export const wpStop = (id: number | 'start', field: 'report' | 'obs') =>
   `wp:${id}:${field}`;
 
-export const rowStop = (index: number, field: 'insert' | 'remove') =>
-  `row:${index}:${field}`;
-
 /** Full sequence for `legCount` legs, including stops the sheet may not render. */
 export function editTabOrder(legCount: number): string[] {
   const n = Math.max(0, legCount);
   const legs = Array.from({ length: n }, (_, i) => i);
   const waypoints: Array<number | 'start'> = ['start', ...legs];
   return [
-    ...CHROME_STOPS,
+    ...TOP_STOPS,
     ...legs.flatMap((i) => LEG_FIELDS.map((field) => legStop(i, field))),
     ...legs.map((i) => legStop(i, 'tsv')),
     ...waypoints.map((id) => wpStop(id, 'report')),
     ...waypoints.map((id) => wpStop(id, 'obs')),
-    ...FUEL_STOPS,
+    'bloc:out',
+    'bloc:in',
     'wind:dir',
     'wind:speed',
-    ...legs.flatMap((i) => [rowStop(i, 'insert'), rowStop(i, 'remove')]),
-    'row:append',
+    ...FUEL_STOPS,
+    'comments',
   ];
 }
 

@@ -58,7 +58,7 @@ export function LanguageSwitch({
     <div className="lang-switch" role="group" aria-label={m.langGroup}>
       <button
         type="button"
-        data-tab="chrome:lang-fr"
+        tabIndex={-1}
         aria-pressed={lang === 'fr'}
         onClick={() => onChange('fr')}
       >
@@ -67,7 +67,7 @@ export function LanguageSwitch({
       </button>
       <button
         type="button"
-        data-tab="chrome:lang-en"
+        tabIndex={-1}
         aria-pressed={lang === 'en'}
         onClick={() => onChange('en')}
       >

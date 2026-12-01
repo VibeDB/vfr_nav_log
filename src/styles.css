@@ -327,6 +327,14 @@ button.primary {
 .wp-sub.freq {
   color: #00b050;
 }
+.sheet .c.comments {
+  justify-content: flex-start;
+  align-items: flex-start;
+  text-align: left;
+  white-space: pre-wrap;
+  line-height: 1.15;
+  padding: calc(var(--unit) * 4);
+}
 .sheet .c.obs {
   flex-direction: column;
   justify-content: flex-start;

@@ -37,7 +37,7 @@ import {
   SHEET_W,
   type SheetPage,
 } from '../lib/layout';
-import { legStop, rowStop, wpStop } from '../lib/tabOrder';
+import { legStop, wpStop } from '../lib/tabOrder';
 import { MAX_LEGS, type Flight, type Leg, type Waypoint } from '../lib/types';
 import { EditCell } from './EditCell';
 import { pos, u } from './pos';
@@ -801,6 +801,32 @@ export function Sheet({
             <Cell x={236} y={L.footY} w={51} h={L.footH} cls="foot-lbl right">
               {m.block}
             </Cell>
+            <EditCell
+              readOnly={ro}
+              tabKey="bloc:out"
+              x={287}
+              y={L.footY + L.peachY}
+              w={44}
+              h={L.peachH}
+              cls="foot-val"
+              label={m.blocOut}
+              value={flight.blockOut}
+              display={flight.blockOut}
+              onChange={(v) => act.patchFlight({ blockOut: v })}
+            />
+            <EditCell
+              readOnly={ro}
+              tabKey="bloc:in"
+              x={331}
+              y={L.footY + L.peachY}
+              w={51}
+              h={L.peachH}
+              cls="foot-val"
+              label={m.blocIn}
+              value={flight.blockIn}
+              display={flight.blockIn}
+              onChange={(v) => act.patchFlight({ blockIn: v })}
+            />
             <Cell x={382} y={L.footY} w={39} h={L.footH} cls="foot-lbl">
               {m.wind}
             </Cell>
@@ -873,6 +899,21 @@ export function Sheet({
             >
               {m.comments}
             </Cell>
+            <EditCell
+              readOnly={ro}
+              tabKey="comments"
+              x={FUEL_R + 4}
+              y={L.boxY + 2}
+              w={W - FUEL_R - 8}
+              h={L.boxH - 6}
+              cls="comments"
+              kind="multi"
+              label={m.ariaComments}
+              hint={m.hintComments}
+              value={flight.comments}
+              display={flight.comments}
+              onChange={(v) => act.patchFlight({ comments: v })}
+            />
 
             {turningPoint.map((t, i) => (
               <Cell
@@ -1010,7 +1051,8 @@ export function Sheet({
             >
               <button
                 type="button"
-                data-tab={rowStop(start + k, 'insert')}
+                tabIndex={-1}
+                data-tab-after={legStop(start + k, 'rm')}
                 title={formatMsg(m.insertAfter, { n: start + k + 1 })}
                 aria-label={formatMsg(m.insertAfter, { n: start + k + 1 })}
                 disabled={nLegs >= MAX_LEGS}
@@ -1021,7 +1063,8 @@ export function Sheet({
               <button
                 type="button"
                 className="del"
-                data-tab={rowStop(start + k, 'remove')}
+                tabIndex={-1}
+                data-tab-after={legStop(start + k, 'rm')}
                 title={formatMsg(m.removeLeg, { n: start + k + 1 })}
                 aria-label={formatMsg(m.removeLeg, { n: start + k + 1 })}
                 disabled={nLegs <= 1}
@@ -1038,7 +1081,8 @@ export function Sheet({
           <button
             type="button"
             className="add-band"
-            data-tab="row:append"
+            tabIndex={-1}
+            data-tab-after="comments"
             onClick={() => act.append()}
           >
             {formatMsg(m.addLeg, { n: nLegs, max: MAX_LEGS })}

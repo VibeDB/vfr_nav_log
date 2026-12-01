@@ -170,27 +170,23 @@ export default function App() {
               <button
                 type="button"
                 className="primary"
-                data-tab="chrome:print"
+                tabIndex={-1}
                 onClick={() => window.print()}
               >
                 {m.print}
               </button>
-              <button
-                type="button"
-                data-tab="chrome:example"
-                onClick={onExample}
-              >
+              <button type="button" tabIndex={-1} onClick={onExample}>
                 {m.loadExample}
               </button>
-              <button type="button" data-tab="chrome:new" onClick={onNew}>
+              <button type="button" tabIndex={-1} onClick={onNew}>
                 {m.newFlight}
               </button>
-              <button type="button" data-tab="chrome:export" onClick={onExport}>
+              <button type="button" tabIndex={-1} onClick={onExport}>
                 {m.exportJson}
               </button>
               <button
                 type="button"
-                data-tab="chrome:import"
+                tabIndex={-1}
                 onClick={() => fileRef.current?.click()}
               >
                 {m.importJson}
@@ -212,7 +208,7 @@ export default function App() {
               <input
                 type="text"
                 inputMode="decimal"
-                data-tab="chrome:tas"
+                data-tab="top:tas"
                 value={flight.tas}
                 onChange={(e) =>
                   setFlight({ ...flight, tas: sanitizeNumber(e.target.value) })
@@ -224,7 +220,7 @@ export default function App() {
               {m.tasUnit}
               <select
                 aria-label={m.tasUnitLabel}
-                data-tab="chrome:unit"
+                data-tab="top:unit"
                 value={flight.speedUnit}
                 onChange={(e) =>
                   setFlight(setSpeedUnit(flight, e.target.value as SpeedUnit))
@@ -239,7 +235,7 @@ export default function App() {
               <input
                 type="text"
                 inputMode="decimal"
-                data-tab="chrome:flow"
+                data-tab="top:flow"
                 value={flight.fuelFlow}
                 onChange={(e) =>
                   setFlight({
@@ -256,7 +252,7 @@ export default function App() {
                 type="text"
                 inputMode="decimal"
                 aria-label={m.contLabel}
-                data-tab="fuel:contingency"
+                data-tab="top:contingency"
                 value={flight.contingencyPct}
                 className={
                   overMax(flight.contingencyPct, 100) ? 'invalid' : undefined
@@ -273,7 +269,8 @@ export default function App() {
             <label className="check">
               <input
                 type="checkbox"
-                data-tab="chrome:twoup"
+                tabIndex={-1}
+                data-tab-after="top:contingency"
                 checked={twoUp}
                 onChange={(e) => setTwoUp(e.target.checked)}
               />
