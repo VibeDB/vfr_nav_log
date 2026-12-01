@@ -423,7 +423,12 @@ button.primary {
 .sheet .c.tabstop {
   cursor: default;
 }
+.sheet .c.tabstop:hover {
+  outline: 1px dashed rgba(31, 95, 174, 0.7);
+  outline-offset: -1px;
+}
 .sheet .c.tabstop:focus {
+  background: rgba(255, 244, 179, 0.75);
   outline: 2px solid var(--accent);
   outline-offset: -2px;
   z-index: 2;
@@ -606,11 +611,13 @@ input.c.edit {
   .band-controls {
     display: none !important;
   }
-  .sheet .c.edit {
+  .sheet .c.edit,
+  .sheet .c.tabstop:focus {
     background: transparent !important;
     outline: none !important;
   }
-  .sheet .c.editable {
+  .sheet .c.editable,
+  .sheet .c.tabstop:hover {
     outline: none !important;
   }
 }
