@@ -34,6 +34,8 @@ const COL_HDR = '#b8cce4'
 const COL_LIGHT = '#dbe5f1'
 const COL_GREY = '#d9d9d9'
 const COL_PEACH = '#fbd4b4'
+/** Excel NavLog!J48 / J49: computed Trip and Cont. values. */
+const COL_GREEN = '#92d050'
 
 function Cell(p: {
   x: number
@@ -295,6 +297,13 @@ export function Sheet({
               <rect x={x + 0.5} y={L.boxY} width={w - 1} height={L.boxH - 0.5} fill="#fff" stroke="#000" strokeWidth="1" />
             </g>
           ))}
+          {/* Computed fuel values (Trip, Cont., Sum) and the Next input. */}
+          <g>
+            {[0, 1, 6].map((i) => (
+              <rect key={i} x={381} y={L.boxY + i * ROW_H} width={40} height={ROW_H} fill={COL_GREEN} />
+            ))}
+            <rect x={381} y={L.boxY + 5 * ROW_H} width={40} height={ROW_H} fill={COL_PEACH} />
+          </g>
           <g stroke="#9a9a9a" strokeWidth="0.7">
             {Array.from({ length: 7 }, (_, i) => (
               <g key={i}>
