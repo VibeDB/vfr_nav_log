@@ -20,16 +20,20 @@ in this browser's `localStorage` and restored on the next visit.
 make install      # npm ci, or npm install when there is no lockfile
 make test         # Vitest
 make lint         # ESLint (flat config), Prettier check, and tsc --noEmit
-npm run dev       # http://localhost:5173/vfr_nav_log/
+npm run dev       # http://localhost:5173/
 npm run build     # tsc --noEmit, then the production build in dist/
-npm run preview   # serve that build (http://localhost:4173/vfr_nav_log/)
+npm run preview   # serve that build (http://localhost:4173/)
 ```
 
 `npm run format` rewrites sources with Prettier. `make` lists the Make targets.
 
 `tsc` and ESLint use the `typescript` package, which is `@typescript/typescript6` (the TypeScript
-API typescript-eslint can load). Vite's `base` is `/vfr_nav_log/`, so local URLs include that path.
-The working branch is `develop`.
+API typescript-eslint can load). Vite's `base` is `./`, so the built files load from the site root
+or from a project path such as GitHub Pages. The working branch is `develop`.
+
+The live app is [https://vibedb.github.io/vfr_nav_log/](https://vibedb.github.io/vfr_nav_log/).
+A push to `main` runs `.github/workflows/deploy.yml` (tests, build, then GitHub Pages). You can
+also start that workflow by hand.
 
 Icons: `public/favicon.ico`, `public/favicon-32.png`, `public/apple-touch-icon.png`,
 `public/icons/`, and `public/site.webmanifest` (linked from `index.html`).

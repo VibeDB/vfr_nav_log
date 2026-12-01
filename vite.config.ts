@@ -2,9 +2,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Served from https://<user>.github.io/vfr_nav_log/ on GitHub Pages.
+// Relative base so the build works at https://vibedb.github.io/vfr_nav_log/.
 export default defineConfig({
-  base: '/vfr_nav_log/',
+  base: './',
   plugins: [react()],
   test: {
     environment: 'node',

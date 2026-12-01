@@ -16,7 +16,7 @@ A client-only French VFR navigation log (Vite + React + TypeScript). No backend 
 - `make install` — `npm ci`, or `npm install` if there is no lockfile
 - `make test` — Vitest
 - `make lint` — ESLint, Prettier check, and `tsc --noEmit`
-- `npm run dev` — http://localhost:5173/vfr_nav_log/ (Vite `base` is `/vfr_nav_log/`)
+- `npm run dev` — http://localhost:5173/ (Vite `base` is `./`, so the build also works at https://vibedb.github.io/vfr_nav_log/)
 - `npm run build` — `tsc --noEmit`, then the production build
 - `npm run format` — Prettier write
 
