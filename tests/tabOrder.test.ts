@@ -10,7 +10,7 @@ const sheetStops = (n: number) =>
   );
 
 describe('edit tab order', () => {
-  it('walks each leg, then TSV, reports with AD, observations, then fuel', () => {
+  it('walks each leg, then TSV, reports, observations, then fuel', () => {
     expect(sheetStops(2)).toEqual([
       'leg:0:zVol',
       'leg:0:zSecu',
@@ -23,11 +23,8 @@ describe('edit tab order', () => {
       'leg:0:tsv',
       'leg:1:tsv',
       'wp:start:report',
-      'wp:start:ad',
       'wp:0:report',
-      'wp:0:ad',
       'wp:1:report',
-      'wp:1:ad',
       'wp:start:obs',
       'wp:0:obs',
       'wp:1:obs',
@@ -53,8 +50,9 @@ describe('edit tab order', () => {
     expect(two.indexOf('leg:1:tsv')).toBeLessThan(
       two.indexOf('wp:start:report'),
     );
-    expect(two.indexOf('wp:1:ad')).toBe(two.indexOf('wp:1:report') + 1);
-    expect(two.indexOf('wp:1:obs')).toBeGreaterThan(two.indexOf('wp:1:ad'));
+    expect(two.filter((key) => key.endsWith(':ad'))).toEqual([]);
+    expect(two.indexOf('wp:1:report') + 1).toBe(two.indexOf('wp:start:obs'));
+    expect(two.indexOf('wp:1:obs')).toBeGreaterThan(two.indexOf('wp:1:report'));
     expect(one).not.toContain('leg:1:zVol');
   });
 

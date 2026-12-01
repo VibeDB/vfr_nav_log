@@ -2,8 +2,9 @@
  * Keyboard order for the edit view.
  *
  * Toolbar controls come first. Then each leg's Z vol, Z sécu, Dist and RM,
- * then every TSV (focusable, still calculated), then each Report with its AD
- * checkbox, then every Observations cell, then the fuel inputs. Wind and the
+ * then every TSV (focusable, still calculated), then each Report, then every
+ * Observations cell, then the fuel inputs. AD checkboxes are mouse-only.
+ * Wind and the
  * row buttons follow the fuel section. Shift+Tab walks this list backward.
  * Stops that are not in the DOM (an inactive TSV, the add button at 20 legs)
  * are skipped.
@@ -37,7 +38,7 @@ export const legStop = (
   field: (typeof LEG_FIELDS)[number] | 'tsv',
 ) => `leg:${index}:${field}`;
 
-export const wpStop = (id: number | 'start', field: 'report' | 'ad' | 'obs') =>
+export const wpStop = (id: number | 'start', field: 'report' | 'obs') =>
   `wp:${id}:${field}`;
 
 export const rowStop = (index: number, field: 'insert' | 'remove') =>
@@ -52,7 +53,7 @@ export function editTabOrder(legCount: number): string[] {
     ...CHROME_STOPS,
     ...legs.flatMap((i) => LEG_FIELDS.map((field) => legStop(i, field))),
     ...legs.map((i) => legStop(i, 'tsv')),
-    ...waypoints.flatMap((id) => [wpStop(id, 'report'), wpStop(id, 'ad')]),
+    ...waypoints.map((id) => wpStop(id, 'report')),
     ...waypoints.map((id) => wpStop(id, 'obs')),
     ...FUEL_STOPS,
     'wind:dir',
@@ -117,7 +118,21 @@ export function moveFocus(dir: 1 | -1): boolean {
   const i = stops.findIndex(
     (el) => el === active || (active instanceof Node && el.contains(active)),
   );
-  const next = i < 0 ? undefined : stops[i + dir];
+  // A mouse-focused AD checkbox sits just after its Report in this sequence.
+  const after =
+    i < 0 && active instanceof HTMLElement
+      ? active.dataset.tabAfter
+      : undefined;
+  const anchor =
+    after == null ? -1 : stops.findIndex((el) => el.dataset.tab === after);
+  const next =
+    i >= 0
+      ? stops[i + dir]
+      : anchor < 0
+        ? undefined
+        : dir === 1
+          ? stops[anchor + 1]
+          : stops[anchor];
   if (!next) return false;
   next.focus();
   return true;

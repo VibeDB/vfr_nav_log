@@ -93,7 +93,8 @@ export default function App() {
       if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey) return;
       const active = document.activeElement;
       if (!(active instanceof HTMLElement)) return;
-      if (!active.closest('.app') || !active.closest('[data-tab]')) return;
+      if (!active.closest('.app')) return;
+      if (!active.closest('[data-tab]') && !active.dataset.tabAfter) return;
       if (!moveFocus(e.shiftKey ? -1 : 1)) return;
       e.preventDefault();
     };

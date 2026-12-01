@@ -727,7 +727,8 @@ export function Sheet({
                     >
                       <input
                         type="checkbox"
-                        data-tab={wpStop(wpId, 'ad')}
+                        tabIndex={-1}
+                        data-tab-after={wpStop(wpId, 'report')}
                         checked={wp.isAirfield}
                         aria-label={formatMsg(m.ariaAd, { name: wpName })}
                         onChange={(e) =>
