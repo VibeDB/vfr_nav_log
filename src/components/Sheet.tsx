@@ -221,13 +221,10 @@ export function Sheet({
 
   const blockTop = (k: number) => (k === 0 ? HDR_RIGHT : Y(k) - L.half);
   const blockBot = (k: number) => Math.min(Y(k) + L.half, L.footY);
-  // The Total row is only the left columns. The last TE value stays clear:
-  // the arrow above it does not hang into that cell, and the last arrow
-  // does not enter the Total row.
+  // The arrival arrow above the Total row keeps its upper half only.
+  // Below the point the edge is the TE/HE line, so the Total cell stays a rectangle.
   const chevBottom = (k: number) =>
-    showLegTotals && (k === bandCount || k === bandCount - 1)
-      ? Y(k)
-      : blockBot(k);
+    showLegTotals && k === bandCount ? Y(k) : blockBot(k);
   const headerRightH = HDR_RIGHT;
 
   return (
@@ -380,10 +377,10 @@ export function Sheet({
               <line key={x} x1={x} y1={0} x2={x} y2={headerRightH} />
             ))}
             <line x1={W - 0.5} y1="0" x2={W - 0.5} y2={L.footY} />
-            {showLegTotals && (
+            {showLegTotals && bandCount > 0 && (
               <line
                 x1={X.te}
-                y1={Y(Math.max(0, bandCount - 1))}
+                y1={Y(bandCount - 1) + L.half}
                 x2={X.te}
                 y2={L.footY}
               />
