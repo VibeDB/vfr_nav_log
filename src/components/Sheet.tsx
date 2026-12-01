@@ -405,16 +405,6 @@ export function Sheet({
                     points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${chevBottom(k)}`}
                   />
                 )}
-                {/* Upper diagonal only, ending at the TE/HE boundary above the Total row. */}
-                {showLegTotals && k === bandCount && (
-                  <line
-                    strokeWidth="1"
-                    x1={TIP}
-                    y1={Y(k) - L.half - L.half / 2}
-                    x2={X.te}
-                    y2={Y(k) - L.half}
-                  />
-                )}
               </g>
             ))}
 
