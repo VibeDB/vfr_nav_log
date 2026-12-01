@@ -129,3 +129,5 @@ tests/                calc, edit, lines, tab order, i18n
 public/               favicon, icons, web manifest
 docs/                 original Excel and a layout screenshot
 ```
+
+Inputs log: docs/INPUTS.md
