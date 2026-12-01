@@ -1,0 +1,43 @@
+/** A waypoint's free-text blocks as printed in the Report / Observations columns. */
+export interface Waypoint {
+  /** Multi-line. First line = name (big), next lines = frequencies / navaids. */
+  report: string
+  /** Multi-line free text. */
+  obs: string
+}
+
+/** One leg. `report` / `obs` describe the ARRIVAL waypoint of the leg. */
+export interface Leg extends Waypoint {
+  zVol: string
+  zSecu: string
+  /** Magnetic track (route magnétique), degrees. */
+  rm: string
+  /** Leg distance, Nm. */
+  dist: string
+}
+
+/**
+ * Everything the user types. All numeric fields are kept as strings so inputs
+ * stay editable (empty, "118,8", ...). Parsing happens in calc.ts.
+ */
+export interface Flight {
+  /** Departure waypoint (top block of the Report/Observations columns). */
+  start: Waypoint
+  /** 1..MAX_LEGS legs. */
+  legs: Leg[]
+  /** Wind direction (FROM), same reference as RM (magnetic). Empty = calm. */
+  windDir: string
+  /** Wind speed, kt. Empty = calm. */
+  windSpeed: string
+  /** True airspeed, kt. */
+  tas: string
+  /** Fuel flow, L/h. */
+  fuelFlow: string
+  /** Fuel plan minutes (Excel: Alt 20, Reserv 30, Extra 15, Next optional). */
+  altMin: string
+  reserveMin: string
+  extraMin: string
+  nextMin: string
+}
+
+export const MAX_LEGS = 8
