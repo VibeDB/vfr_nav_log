@@ -23,6 +23,10 @@ export const fmtDeg = (x: number | null | undefined): string =>
 export const fmtLitres = (x: number | null | undefined): string =>
   x == null ? '' : `${roundHalfAway(x, 0)} L`
 
+/** Per-line fuel: 1 decimal, trailing zero dropped (17.4 L, 26.5 L, 2 L). */
+export const fmtFuelLitres = (x: number | null | undefined): string =>
+  x == null || !(x > 0) ? '' : `${fmtNum(x, 1)} L`
+
 /** Altitude cell: numbers get " ft", free text (e.g. "1300+ (1500)") is kept. */
 export function fmtAlt(s: string): string {
   const t = s.trim()

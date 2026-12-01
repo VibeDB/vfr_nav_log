@@ -27,6 +27,15 @@ export function contingencyPercent(raw: string | undefined | null): number | nul
   return n
 }
 
+/**
+ * Litres for one fuel line: minutes × L/h / 60.
+ * Null when the minutes or the consumption are not a positive amount.
+ */
+export function fuelLineLitres(minutes: number, litresPerHour: number | null | undefined): number | null {
+  if (litresPerHour == null || !(litresPerHour > 0) || !(minutes > 0)) return null
+  return (minutes * litresPerHour) / 60
+}
+
 /** Parse a user-typed number ("118,8" ok). Empty / invalid → null. */
 export function parseNum(s: string | undefined | null): number | null {
   if (s == null) return null

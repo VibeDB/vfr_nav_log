@@ -16,8 +16,8 @@
  */
 import { Fragment, useId, type CSSProperties, type ReactNode } from 'react'
 import type { FlightResult } from '../lib/calc'
-import { parseNum } from '../lib/calc'
-import { fmtAlt, fmtDeg, fmtLitres, fmtMin, fmtNm, fmtNum } from '../lib/format'
+import { fuelLineLitres, parseNum } from '../lib/calc'
+import { fmtAlt, fmtDeg, fmtFuelLitres, fmtLitres, fmtMin, fmtNm, fmtNum } from '../lib/format'
 import { overMax } from '../lib/input'
 import { classifyLine, type LineKind } from '../lib/lines'
 import { COL_RIGHT, sheetLayout, yk, SHEET_W } from '../lib/layout'
@@ -29,6 +29,13 @@ const X = COL_RIGHT
 const TIP = 207 // x of the chevron tip
 const HDR_RIGHT = 22 // right-hand header height (first block starts here)
 const ROW_H = 17
+/** Fuel box: label | minutes | litres, then the Commentaires notes. */
+const FUEL_X = 331
+const FUEL_MIN_X = 381
+const FUEL_MIN_W = 40
+const FUEL_L_X = 421
+const FUEL_L_W = 50
+const FUEL_R = FUEL_L_X + FUEL_L_W
 
 const COL_HDR = '#b8cce4'
 const COL_LIGHT = '#dbe5f1'
@@ -36,6 +43,8 @@ const COL_GREY = '#d9d9d9'
 const COL_PEACH = '#fbd4b4'
 /** Excel NavLog!J48 / J49: computed Trip and Cont. values. */
 const COL_GREEN = '#92d050'
+/** Next: label only. */
+const COL_NEXT = '#ff7b00'
 
 function Cell(p: {
   x: number
@@ -240,7 +249,8 @@ export function Sheet({
           <line x1="0" y1="42" x2={X.z} y2="42" />
           <line x1={X.z} y1="42" x2={X.dist} y2="42" />
           <line x1="0" y1="0" x2="0" y2={L.footY} />
-          <line x1={X.te} y1="0" x2={X.te} y2={L.y0} />
+          {/* Ends where the hatched chevron starts, so it does not cut through the hatch. */}
+          <line x1={X.te} y1="0" x2={X.te} y2={Y(0) - L.half} />
           <line x1={X.te} y1="0" x2={W - 0.5} y2="0" />
           {/* header right dividers */}
           {[X.he, X.hr, X.rep].map((x) => (
@@ -290,32 +300,33 @@ export function Sheet({
           {[
             [0, 156],
             [156, 175],
-            [331, W - 331],
+            [FUEL_X, FUEL_R - FUEL_X],
+            [FUEL_R, W - FUEL_R],
           ].map(([x, w], i) => (
             <g key={i}>
               <rect x={x} y={L.boxTitleY} width={w} height="20" fill={COL_HDR} stroke="#000" strokeWidth="1" />
               <rect x={x + 0.5} y={L.boxY} width={w - 1} height={L.boxH - 0.5} fill="#fff" stroke="#000" strokeWidth="1" />
             </g>
           ))}
-          {/* Computed fuel values (Trip, Cont., Sum) and the Next input. */}
+          {/* Trip / Cont. / Sum values, and the Next: label. */}
           <g>
             {[0, 1, 6].map((i) => (
               <rect key={i} x={381} y={L.boxY + i * ROW_H} width={40} height={ROW_H} fill={COL_GREEN} />
             ))}
-            <rect x={381} y={L.boxY + 5 * ROW_H} width={40} height={ROW_H} fill={COL_PEACH} />
+            <rect x={334} y={L.boxY + 5 * ROW_H} width={47} height={ROW_H} fill={COL_NEXT} />
           </g>
           <g stroke="#9a9a9a" strokeWidth="0.7">
             {Array.from({ length: 7 }, (_, i) => (
               <g key={i}>
                 {i > 0 && <line x1="1" y1={L.boxY + i * ROW_H} x2="155" y2={L.boxY + i * ROW_H} />}
                 {i > 0 && <line x1="157" y1={L.boxY + i * ROW_H} x2="330" y2={L.boxY + i * ROW_H} />}
-                {i > 0 && <line x1="332" y1={L.boxY + i * ROW_H} x2="421" y2={L.boxY + i * ROW_H} />}
+                {i > 0 && <line x1="332" y1={L.boxY + i * ROW_H} x2={FUEL_R} y2={L.boxY + i * ROW_H} />}
               </g>
             ))}
           </g>
           <g stroke="#000" strokeWidth="1">
-            <line x1="381" y1={L.boxY} x2="381" y2={L.sheetH} />
-            <line x1="421" y1={L.boxY} x2="421" y2={L.sheetH} />
+            <line x1={FUEL_MIN_X} y1={L.boxY} x2={FUEL_MIN_X} y2={L.sheetH} />
+            <line x1={FUEL_L_X} y1={L.boxY} x2={FUEL_L_X} y2={L.sheetH} />
           </g>
         </g>
       </svg>
@@ -434,7 +445,8 @@ export function Sheet({
       {/* ───────── bottom boxes ───────── */}
       <Cell x={0} y={L.boxTitleY} w={156} h={20} cls="box-title">Point tournant</Cell>
       <Cell x={156} y={L.boxTitleY} w={175} h={20} cls="box-title">Déroutement</Cell>
-      <Cell x={331} y={L.boxTitleY} w={W - 331} h={20} cls="box-title">Commentaires</Cell>
+      <Cell x={FUEL_X} y={L.boxTitleY} w={FUEL_R - FUEL_X} h={20} cls="box-title">Fuel</Cell>
+      <Cell x={FUEL_R} y={L.boxTitleY} w={W - FUEL_R} h={20} cls="box-title">Commentaires</Cell>
 
       {POINT_TOURNANT.map((t, i) => (
         <Cell key={t} x={4} y={L.boxY + i * ROW_H} w={150} h={ROW_H} cls="box-row left">{t}</Cell>
@@ -444,24 +456,27 @@ export function Sheet({
       ))}
       {(
         [
-          { label: 'Trip:', val: hasTrip ? min(f.tripMin) : '' },
-          { label: 'Cont.:', val: hasTrip ? min(f.contMin) : '' },
-          { label: 'Alt:', val: min(f.altMin), key: 'altMin' },
-          { label: 'Reserv:', val: min(f.reserveMin), key: 'reserveMin' },
-          { label: 'Extra:', val: min(f.extraMin), key: 'extraMin' },
-          { label: 'Next:', val: min(f.nextMin), key: 'nextMin' },
-          { label: 'Sum=', val: hasTrip ? fmtLitres(f.litres) : '', sum: true },
-        ] as { label: string; val: string; key?: 'altMin' | 'reserveMin' | 'extraMin' | 'nextMin'; sum?: boolean }[]
-      ).map(({ label, val, key, sum }, i) => (
+          { label: 'Trip:', minutes: hasTrip ? f.tripMin : 0, val: hasTrip ? min(f.tripMin) : '' },
+          { label: 'Cont.:', minutes: hasTrip ? f.contMin : 0, val: hasTrip ? min(f.contMin) : '' },
+          { label: 'Alt:', minutes: f.altMin, val: min(f.altMin), key: 'altMin' },
+          { label: 'Reserv:', minutes: f.reserveMin, val: min(f.reserveMin), key: 'reserveMin' },
+          { label: 'Extra:', minutes: f.extraMin, val: min(f.extraMin), key: 'extraMin' },
+          { label: 'Next:', minutes: f.nextMin, val: min(f.nextMin), key: 'nextMin' },
+          { label: 'Sum=', minutes: hasTrip ? f.totalMin : 0, val: hasTrip ? fmtLitres(f.litres) : '', sum: true },
+        ] as { label: string; minutes: number; val: string; key?: 'altMin' | 'reserveMin' | 'extraMin' | 'nextMin'; sum?: boolean }[]
+      ).map(({ label, minutes, val, key, sum }, i) => (
         <Fragment key={label}>
           <Cell x={334} y={L.boxY + i * ROW_H} w={46} h={ROW_H} cls="box-row left">{label}</Cell>
           {key ? (
-            <EditCell readOnly={ro} x={381} y={L.boxY + i * ROW_H} w={40} h={ROW_H} cls="box-row val" kind="num"
+            <EditCell readOnly={ro} x={FUEL_MIN_X} y={L.boxY + i * ROW_H} w={FUEL_MIN_W} h={ROW_H} cls="box-row val" kind="num"
               label={`Carburant : ${label.replace(':', '')} (minutes)`} value={flight[key]} display={val}
               onChange={(v) => act.patchFlight({ [key]: v })} />
           ) : (
-            <Cell x={381} y={L.boxY + i * ROW_H} w={40} h={ROW_H} cls={`box-row val ${sum ? 'sum' : ''}`}>{val}</Cell>
+            <Cell x={FUEL_MIN_X} y={L.boxY + i * ROW_H} w={FUEL_MIN_W} h={ROW_H} cls={`box-row val ${sum ? 'sum' : ''}`}>{val}</Cell>
           )}
+          <Cell x={FUEL_L_X} y={L.boxY + i * ROW_H} w={FUEL_L_W} h={ROW_H} cls="box-row val">
+            {fmtFuelLitres(fuelLineLitres(minutes, parseNum(flight.fuelFlow)))}
+          </Cell>
         </Fragment>
       ))}
     </div>

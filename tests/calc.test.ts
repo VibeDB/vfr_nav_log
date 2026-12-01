@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { computeFlight, contingencyPercent, parseNum, roundHalfAway } from '../src/lib/calc'
+import { computeFlight, contingencyPercent, fuelLineLitres, parseNum, roundHalfAway } from '../src/lib/calc'
 import { exampleFlight } from '../src/lib/example'
 import { newFlight, normalizeFlight } from '../src/lib/flight'
-import { fmtAlt, fmtLitres, fmtMin } from '../src/lib/format'
+import { fmtAlt, fmtFuelLitres, fmtLitres, fmtMin } from '../src/lib/format'
 import { parseFileContent, toFileContent } from '../src/lib/storage'
 import { MAX_LEGS, type Flight } from '../src/lib/types'
 
@@ -80,6 +80,30 @@ describe('Excel sample LFPN → LFPT, no wind (docs/Log.xlsx)', () => {
     expect(at('12,5').contMin).toBeCloseTo(19.7 * 0.125, 9)
     expect(at('150').contMin).toBe(0)
     expect(at('').contMin).toBe(0)
+  })
+
+  it('each fuel line in litres is minutes × L/h / 60, shown to 1 decimal', () => {
+    expect(fuelLineLitres(0, 53)).toBeNull()
+    expect(fuelLineLitres(20, 0)).toBeNull()
+    expect(fuelLineLitres(20, null)).toBeNull()
+    expect(fuelLineLitres(60, 53)).toBe(53)
+    const flow = 53
+    const fuel = r.fuel
+    expect(fuelLineLitres(fuel.tripMin, flow)).toBeCloseTo((19.7 * 53) / 60, 8)
+    expect(fuelLineLitres(fuel.contMin, flow)).toBeCloseTo((1.97 * 53) / 60, 8)
+    expect(fuelLineLitres(fuel.altMin, flow)).toBeCloseTo((20 * 53) / 60, 8)
+    expect(fuelLineLitres(fuel.reserveMin, flow)).toBeCloseTo(26.5, 8)
+    expect(fuelLineLitres(fuel.extraMin, flow)).toBeCloseTo(13.25, 8)
+    expect(fuelLineLitres(fuel.nextMin, flow)).toBeNull()
+    expect(fuelLineLitres(fuel.totalMin, flow)).toBeCloseTo(fuel.litres ?? 0, 8)
+    // 1 decimal, half away from zero; 13.25 → 13.3, 17.4016… → 17.4
+    expect(fmtFuelLitres(fuelLineLitres(fuel.tripMin, flow))).toBe('17.4 L')
+    expect(fmtFuelLitres(fuelLineLitres(fuel.contMin, flow))).toBe('1.7 L')
+    expect(fmtFuelLitres(fuelLineLitres(fuel.altMin, flow))).toBe('17.7 L')
+    expect(fmtFuelLitres(fuelLineLitres(fuel.reserveMin, flow))).toBe('26.5 L')
+    expect(fmtFuelLitres(fuelLineLitres(fuel.extraMin, flow))).toBe('13.3 L')
+    expect(fmtFuelLitres(fuelLineLitres(fuel.nextMin, flow))).toBe('')
+    expect(fmtFuelLitres(fuelLineLitres(fuel.totalMin, flow))).toBe('76.6 L')
   })
 
   it('no warnings', () => {
