@@ -40,7 +40,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
   overflow-x: auto; padding-bottom: 8px;
 }
 .copy2 { display: none; }
-.sheet-frame { position: relative; padding-left: var(--gutter); flex: none; }
+.sheet-frame { position: relative; padding-left: var(--gutter); padding-right: var(--gutter); flex: none; }
 
 /* band controls (+ / ×), screen only */
 .band-controls { position: absolute; left: 0; top: 0; width: var(--gutter); height: 100%; }
@@ -68,7 +68,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
   font-family: 'Times New Roman', 'Liberation Serif', Times, serif;
   color: #000;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
-  overflow: hidden;
+  overflow: visible;
 }
 .sheet-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sheet .c {
@@ -93,8 +93,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .time.te { color: #ff0000; }
 
 .report { flex-direction: column; justify-content: center; gap: calc(var(--unit) * 1); }
-.wp-name { font-weight: bold; font-size: calc(var(--unit) * 19.9); line-height: 1; }
-.wp-name.icao { color: #ff0000; }
+.wp-name { font-weight: bold; font-size: calc(var(--unit) * 19.9); line-height: 1; color: #000; }
+.wp-name.airfield { color: #ff0000; }
 .wp-freq { font-weight: bold; font-size: calc(var(--unit) * 14.3); color: #00b050; line-height: 1.05; }
 .obs {
   justify-content: flex-start; align-items: center; text-align: left;
@@ -132,10 +132,37 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 input.c.edit { text-align: center; }
 .sheet .c.edit.invalid, .sheet .c.editable.invalid { outline: 2px solid #d92d20; }
 textarea.c.obs.edit { text-align: left; padding: calc(var(--unit) * 4) calc(var(--unit) * 2) 0; line-height: 1.05; }
+/* Live Report colours: ::first-line = name, rest = frequencies (same as print). */
 textarea.c.report-edit {
-  text-align: center; font-weight: bold; font-size: calc(var(--unit) * 15);
+  text-align: center; font-weight: bold; color: #00b050;
+  font-size: calc(var(--unit) * 14.3);
   padding-top: calc(var(--unit) * 6); line-height: 1.1;
 }
+textarea.c.report-edit::first-line {
+  color: #000;
+  font-size: calc(var(--unit) * 19.9);
+}
+textarea.c.report-edit.airfield::first-line { color: #ff0000; }
+
+/* Airfield flag (right gutter, screen only) */
+.ad-flag {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: calc(var(--gutter) - 6px);
+  margin: 0;
+  padding: 0 2px;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  z-index: 3;
+}
+.ad-flag input { margin: 0; accent-color: #d92d20; cursor: pointer; }
+.ad-flag:has(input:checked) { color: #d92d20; }
 
 /* ───────── print ───────── */
 @page { size: A4 landscape; margin: 5mm; }
@@ -152,7 +179,8 @@ textarea.c.report-edit {
     height: 199mm; overflow: hidden;
     break-inside: avoid; page-break-after: avoid;
   }
-  .sheet { box-shadow: none; }
+  .sheet { box-shadow: none; overflow: hidden; }
+  .ad-flag { display: none !important; }
   .band-controls { display: none !important; }
   .sheet .c.edit { background: transparent !important; outline: none !important; }
   .sheet .c.editable { outline: none !important; }

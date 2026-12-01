@@ -26,7 +26,7 @@ The Vite `base` is `/vfr_nav_log/` (GitHub Pages), so local URLs include that pa
 
 - **Editable sheet**: the on-screen log *is* the editor, laid out like the printed page (French
   labels as on the sheet). Click a cell to type in it: Z vol, Z sécu, RM (magnetic track), Dist (Nm),
-  Report (first line = waypoint name, next lines = frequencies), Observations, the wind (Vw
+  Report (first line = waypoint name, next lines = frequencies; tick **AD** in the gutter if it is an airfield — the name prints bold red and the following lines green; otherwise the name is bold black), Observations, the wind (Vw
   direction + speed), and the fuel minutes Alt / Reserv / Extra / Next. Calculated cells (heading,
   Nm rest., TSV, TE, totals, Xmax, Trip, Cont., Sum) are read-only and update live. Number cells only
   accept digits and one decimal separator; RM / wind direction above 360 are flagged red.

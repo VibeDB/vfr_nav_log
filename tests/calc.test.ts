@@ -9,7 +9,7 @@ import type { Flight } from '../src/lib/types'
 /** One-leg flight helper. */
 function oneLeg(rm: string, dist: string, windDir = '', windSpeed = ''): Flight {
   const f = newFlight()
-  f.legs = [{ zVol: '', zSecu: '', rm, dist, report: '', obs: '' }]
+  f.legs = [{ zVol: '', zSecu: '', rm, dist, report: '', obs: '', isAirfield: false }]
   f.windDir = windDir
   f.windSpeed = windSpeed
   return f
@@ -133,8 +133,8 @@ describe('edge cases', () => {
   it('unused legs are blank and excluded from totals (hidden-copy bug fixed)', () => {
     const f = exampleFlight()
     f.legs.push(
-      { zVol: '', zSecu: '', rm: '', dist: '', report: '', obs: '' },
-      { zVol: '', zSecu: '', rm: '', dist: '', report: '', obs: '' },
+      { zVol: '', zSecu: '', rm: '', dist: '', report: '', obs: '', isAirfield: false },
+      { zVol: '', zSecu: '', rm: '', dist: '', report: '', obs: '', isAirfield: false },
     )
     const r = computeFlight(f)
     expect(r.totalDist).toBe(47)

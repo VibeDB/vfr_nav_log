@@ -1,10 +1,9 @@
 import { MAX_LEGS, type Flight, type Leg, type Waypoint } from './types'
 
-export const emptyWaypoint = (): Waypoint => ({ report: '', obs: '' })
+export const emptyWaypoint = (): Waypoint => ({ report: '', obs: '', isAirfield: false })
 
 export const emptyLeg = (): Leg => ({
-  report: '',
-  obs: '',
+  ...emptyWaypoint(),
   zVol: '',
   zSecu: '',
   rm: '',
@@ -46,7 +45,7 @@ export function normalizeFlight(input: unknown): Flight {
   if (!isObj(raw)) throw new Error('Format de fichier invalide')
 
   const wp = (v: unknown): Waypoint =>
-    isObj(v) ? { report: str(v.report), obs: str(v.obs) } : emptyWaypoint()
+    isObj(v) ? { report: str(v.report), obs: str(v.obs), isAirfield: v.isAirfield === true } : emptyWaypoint()
 
   const legsIn = Array.isArray(raw.legs) ? raw.legs.slice(0, MAX_LEGS) : []
   const legs: Leg[] = legsIn.map((l) =>

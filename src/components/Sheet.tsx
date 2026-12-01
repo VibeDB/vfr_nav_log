@@ -60,9 +60,7 @@ function Cell(p: {
   )
 }
 
-const ICAO = /^[A-Z]{4}$/
-
-function ReportText({ text }: { text: string }) {
+function ReportText({ text, isAirfield }: { text: string; isAirfield: boolean }) {
   const lines = text
     .split('\n')
     .map((l) => l.trim())
@@ -71,7 +69,7 @@ function ReportText({ text }: { text: string }) {
     <>
       {lines.map((l, i) =>
         i === 0 ? (
-          <div key={i} className={`wp-name ${ICAO.test(l) ? 'icao' : ''}`}>
+          <div key={i} className={`wp-name ${isAirfield ? 'airfield' : ''}`}>
             {l}
           </div>
         ) : (
@@ -356,10 +354,29 @@ export function Sheet({
             {wp && (
               <>
                 <EditCell readOnly={ro} x={X.hr + 2} y={top} w={X.rep - X.hr - 4} h={h}
-                  cls="report" editCls="report-edit" kind="multi" hint="Nom, fréquences…"
+                  cls="report" editCls={`report-edit${wp.isAirfield ? ' airfield' : ''}`} kind="multi" hint="Nom, fréquences…"
                   label={k === 0 ? 'Départ : report (nom, fréquences)' : `Branche ${k} : report d'arrivée (nom, fréquences)`}
-                  value={wp.report} display={<ReportText text={wp.report} />}
+                  value={wp.report} display={<ReportText text={wp.report} isAirfield={wp.isAirfield} />}
                   onChange={(v) => (k === 0 ? act.patchStart({ report: v }) : act.patchLeg(b, { report: v }))} />
+                {!ro && (
+                  <label
+                    className="ad-flag"
+                    style={{ left: u(W + 4), top: u((top + top + h) / 2 - 11), height: u(22) }}
+                    title="Aérodrome"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={wp.isAirfield}
+                      aria-label={`${wpName} : aérodrome`}
+                      onChange={(e) =>
+                        k === 0
+                          ? act.patchStart({ isAirfield: e.target.checked })
+                          : act.patchLeg(b, { isAirfield: e.target.checked })
+                      }
+                    />
+                    <span>AD</span>
+                  </label>
+                )}
                 <EditCell readOnly={ro} x={X.rep + 3} y={top} w={W - X.rep - 6} h={h}
                   cls="obs" kind="multi" hint="Observations…"
                   label={k === 0 ? 'Départ : observations' : `Branche ${k} : observations`}
