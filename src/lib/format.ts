@@ -1,35 +1,35 @@
 /** Print/display formatting, mirroring the Excel number formats. */
-import { roundHalfAway } from './calc'
+import { roundHalfAway } from './calc';
 
 /** Excel `[>0]0 '` : whole minutes, hidden when null/≤0. */
 export function fmtMin(x: number | null | undefined): string {
-  if (x == null || !(x > 0)) return ''
-  return `${roundHalfAway(x, 0)}'`
+  if (x == null || !(x > 0)) return '';
+  return `${roundHalfAway(x, 0)}'`;
 }
 
 /** Distances: up to 1 decimal, no trailing zero. */
 export function fmtNum(x: number | null | undefined, maxDecimals = 1): string {
-  if (x == null || !Number.isFinite(x)) return ''
-  const r = roundHalfAway(x, maxDecimals)
-  return String(r)
+  if (x == null || !Number.isFinite(x)) return '';
+  const r = roundHalfAway(x, maxDecimals);
+  return String(r);
 }
 
 export const fmtNm = (x: number | null | undefined): string =>
-  x == null ? '' : `${fmtNum(x)} Nm`
+  x == null ? '' : `${fmtNum(x)} Nm`;
 
 export const fmtDeg = (x: number | null | undefined): string =>
-  x == null ? '' : `${roundHalfAway(x, 0)} °`
+  x == null ? '' : `${roundHalfAway(x, 0)} °`;
 
 export const fmtLitres = (x: number | null | undefined): string =>
-  x == null ? '' : `${roundHalfAway(x, 0)} L`
+  x == null ? '' : `${roundHalfAway(x, 0)} L`;
 
 /** Per-line fuel: 1 decimal, trailing zero dropped (17.4 L, 26.5 L, 2 L). */
 export const fmtFuelLitres = (x: number | null | undefined): string =>
-  x == null || !(x > 0) ? '' : `${fmtNum(x, 1)} L`
+  x == null || !(x > 0) ? '' : `${fmtNum(x, 1)} L`;
 
 /** Altitude cell: numbers get " ft", free text (e.g. "1300+ (1500)") is kept. */
 export function fmtAlt(s: string): string {
-  const t = s.trim()
-  if (t === '') return ''
-  return /^\d+([.,]\d+)?$/.test(t) ? `${t} ft` : t
+  const t = s.trim();
+  if (t === '') return '';
+  return /^\d+([.,]\d+)?$/.test(t) ? `${t} ft` : t;
 }

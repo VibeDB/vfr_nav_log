@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { computeFlight } from '../src/lib/calc'
-import { exampleFlight } from '../src/lib/example'
+import { describe, expect, it } from 'vitest';
+import { computeFlight } from '../src/lib/calc';
+import { exampleFlight } from '../src/lib/example';
 import {
   appendLeg,
   insertLegAfter,
@@ -9,12 +9,17 @@ import {
   patchLeg,
   patchStart,
   removeLegAt,
-} from '../src/lib/flight'
-import { overMax, sanitizeNumber } from '../src/lib/input'
-import { parseFileContent, toFileContent } from '../src/lib/storage'
-import { exampleFlightWithLegs } from '../src/lib/example'
-import { COL_RIGHT, PAGE_H, paginateLegs, sheetLayout } from '../src/lib/layout'
-import { MAX_LEGS } from '../src/lib/types'
+} from '../src/lib/flight';
+import { overMax, sanitizeNumber } from '../src/lib/input';
+import { parseFileContent, toFileContent } from '../src/lib/storage';
+import { exampleFlightWithLegs } from '../src/lib/example';
+import {
+  COL_RIGHT,
+  PAGE_H,
+  paginateLegs,
+  sheetLayout,
+} from '../src/lib/layout';
+import { MAX_LEGS } from '../src/lib/types';
 import {
   convertSpeed,
   formatSpeed,
@@ -22,98 +27,102 @@ import {
   parseSpeedUnit,
   setSpeedUnit,
   toKnots,
-} from '../src/lib/units'
+} from '../src/lib/units';
 
 describe('sanitizeNumber', () => {
   it('keeps digits and one separator', () => {
-    expect(sanitizeNumber('12a3')).toBe('123')
-    expect(sanitizeNumber('11,5')).toBe('11,5')
-    expect(sanitizeNumber('11.5.2')).toBe('11.52')
-    expect(sanitizeNumber('-20')).toBe('20')
-    expect(sanitizeNumber('1 4 4')).toBe('144')
-    expect(sanitizeNumber('abc')).toBe('')
-  })
+    expect(sanitizeNumber('12a3')).toBe('123');
+    expect(sanitizeNumber('11,5')).toBe('11,5');
+    expect(sanitizeNumber('11.5.2')).toBe('11.52');
+    expect(sanitizeNumber('-20')).toBe('20');
+    expect(sanitizeNumber('1 4 4')).toBe('144');
+    expect(sanitizeNumber('abc')).toBe('');
+  });
   it('flags out-of-range values', () => {
-    expect(overMax('361', 360)).toBe(true)
-    expect(overMax('360', 360)).toBe(false)
-    expect(overMax('', 360)).toBe(false)
-  })
-})
+    expect(overMax('361', 360)).toBe(true);
+    expect(overMax('360', 360)).toBe(false);
+    expect(overMax('', 360)).toBe(false);
+  });
+});
 
 describe('edit operations', () => {
   it('patchLeg / patchStart are immutable and targeted', () => {
-    const f = exampleFlight()
-    const g = patchLeg(f, 1, { dist: '20' })
-    expect(g.legs[1].dist).toBe('20')
-    expect(f.legs[1].dist).toBe('16') // original untouched
-    expect(g.legs[0]).toBe(f.legs[0])
-    expect(patchLeg(f, 99, { dist: '1' })).toBe(f)
-    expect(patchStart(f, { obs: 'x' }).start).toEqual({ ...f.start, obs: 'x' })
-  })
+    const f = exampleFlight();
+    const g = patchLeg(f, 1, { dist: '20' });
+    expect(g.legs[1].dist).toBe('20');
+    expect(f.legs[1].dist).toBe('16'); // original untouched
+    expect(g.legs[0]).toBe(f.legs[0]);
+    expect(patchLeg(f, 99, { dist: '1' })).toBe(f);
+    expect(patchStart(f, { obs: 'x' }).start).toEqual({ ...f.start, obs: 'x' });
+  });
 
   it('editing a cell updates the computed values', () => {
-    const g = patchLeg(exampleFlight(), 1, { dist: '20' })
-    const r = computeFlight(g)
-    expect(r.totalDist).toBe(51)
-    expect(r.legs.map((l) => l.nmRemaining)).toEqual([51, 40, 20, 11])
-  })
+    const g = patchLeg(exampleFlight(), 1, { dist: '20' });
+    const r = computeFlight(g);
+    expect(r.totalDist).toBe(51);
+    expect(r.legs.map((l) => l.nmRemaining)).toEqual([51, 40, 20, 11]);
+  });
 
   it('append / insert / remove respect 1..MAX_LEGS legs (cap 20)', () => {
-    let f = newFlight() // 3 legs
-    f = appendLeg(f)
-    expect(f.legs).toHaveLength(4)
-    while (f.legs.length < MAX_LEGS) f = appendLeg(f)
-    expect(appendLeg(f)).toBe(f)
-    expect(insertLegAfter(f, 0)).toBe(f)
+    let f = newFlight(); // 3 legs
+    f = appendLeg(f);
+    expect(f.legs).toHaveLength(4);
+    while (f.legs.length < MAX_LEGS) f = appendLeg(f);
+    expect(appendLeg(f)).toBe(f);
+    expect(insertLegAfter(f, 0)).toBe(f);
 
-    let g = newFlight()
-    while (g.legs.length > 1) g = removeLegAt(g, 0)
-    expect(g.legs).toHaveLength(1)
-    expect(removeLegAt(g, 0)).toBe(g)
-  })
+    let g = newFlight();
+    while (g.legs.length > 1) g = removeLegAt(g, 0);
+    expect(g.legs).toHaveLength(1);
+    expect(removeLegAt(g, 0)).toBe(g);
+  });
 
   it('insertLegAfter puts a blank leg in the middle and shifts the rest', () => {
-    const f = exampleFlight() // legs: Etangs, PT SW, PT W, LFPT
-    const g = insertLegAfter(f, 1)
-    expect(g.legs).toHaveLength(5)
+    const f = exampleFlight(); // legs: Etangs, PT SW, PT W, LFPT
+    const g = insertLegAfter(f, 1);
+    expect(g.legs).toHaveLength(5);
     expect(g.legs.map((l) => l.report.split('\n')[0])).toEqual([
       'Etangs HOL',
       'PT SW',
       '',
       'PT W',
       'LFPT',
-    ])
-    expect(g.legs[2].dist).toBe('')
+    ]);
+    expect(g.legs[2].dist).toBe('');
     // totals unchanged until the new leg gets a distance
-    expect(computeFlight(g).totalDist).toBe(47)
-  })
+    expect(computeFlight(g).totalDist).toBe(47);
+  });
 
   it('removeLegAt drops the leg and its arrival waypoint text', () => {
-    const g = removeLegAt(exampleFlight(), 1)
-    expect(g.legs.map((l) => l.report.split('\n')[0])).toEqual(['Etangs HOL', 'PT W', 'LFPT'])
-    expect(computeFlight(g).totalDist).toBe(31)
-  })
-})
+    const g = removeLegAt(exampleFlight(), 1);
+    expect(g.legs.map((l) => l.report.split('\n')[0])).toEqual([
+      'Etangs HOL',
+      'PT W',
+      'LFPT',
+    ]);
+    expect(computeFlight(g).totalDist).toBe(31);
+  });
+});
 
 describe('isAirfield model and migration', () => {
   it('defaults to false on new flights and blank legs', () => {
-    const f = newFlight()
-    expect(f.start.isAirfield).toBe(false)
-    expect(f.legs.every((l) => l.isAirfield === false)).toBe(true)
-    expect(appendLeg(f).legs.at(-1)?.isAirfield).toBe(false)
-  })
+    const f = newFlight();
+    expect(f.start.isAirfield).toBe(false);
+    expect(f.legs.every((l) => l.isAirfield === false)).toBe(true);
+    expect(appendLeg(f).legs.at(-1)?.isAirfield).toBe(false);
+  });
 
   it('the example marks only LFPN and LFPT as airfields', () => {
-    const f = exampleFlight()
-    expect(f.start.isAirfield).toBe(true)
-    expect(f.start.report.split('\n')[0]).toBe('LFPN')
+    const f = exampleFlight();
+    expect(f.start.isAirfield).toBe(true);
+    expect(f.start.report.split('\n')[0]).toBe('LFPN');
     expect(f.legs.map((l) => [l.report.split('\n')[0], l.isAirfield])).toEqual([
       ['Etangs HOL', false],
       ['PT SW', false],
       ['PT W', false],
       ['LFPT', true],
-    ])
-  })
+    ]);
+  });
 
   it('old JSON without isAirfield still loads, with the flag defaulting to false', () => {
     const legacy = {
@@ -121,175 +130,216 @@ describe('isAirfield model and migration', () => {
       version: 1,
       flight: {
         start: { report: 'LFPN', obs: 'ATIS' },
-        legs: [{ zVol: '1500', zSecu: '', rm: '250', dist: '11', report: 'LFPT', obs: '' }],
+        legs: [
+          {
+            zVol: '1500',
+            zSecu: '',
+            rm: '250',
+            dist: '11',
+            report: 'LFPT',
+            obs: '',
+          },
+        ],
         tas: '144',
         fuelFlow: '53',
       },
-    }
-    const f = normalizeFlight(legacy)
-    expect(f.start).toEqual({ report: 'LFPN', obs: 'ATIS', isAirfield: false })
-    expect(f.legs[0].isAirfield).toBe(false)
-    expect(f.legs[0].report).toBe('LFPT')
-    expect(f.tas).toBe('144')
-  })
+    };
+    const f = normalizeFlight(legacy);
+    expect(f.start).toEqual({ report: 'LFPN', obs: 'ATIS', isAirfield: false });
+    expect(f.legs[0].isAirfield).toBe(false);
+    expect(f.legs[0].report).toBe('LFPT');
+    expect(f.tas).toBe('144');
+  });
 
   it('preserves an explicit isAirfield and round-trips through JSON export', () => {
     const raw = {
       start: { report: 'LFPN', obs: '', isAirfield: true },
-      legs: [{ report: 'PT SW', obs: '', isAirfield: false, zVol: '', zSecu: '', rm: '', dist: '10' }],
-    }
-    const f = normalizeFlight(raw)
-    expect(f.start.isAirfield).toBe(true)
-    expect(f.legs[0].isAirfield).toBe(false)
+      legs: [
+        {
+          report: 'PT SW',
+          obs: '',
+          isAirfield: false,
+          zVol: '',
+          zSecu: '',
+          rm: '',
+          dist: '10',
+        },
+      ],
+    };
+    const f = normalizeFlight(raw);
+    expect(f.start.isAirfield).toBe(true);
+    expect(f.legs[0].isAirfield).toBe(false);
     // truthiness only: "true" / 1 must not sneak through
-    expect(normalizeFlight({ start: { isAirfield: 'true' }, legs: [{ isAirfield: 1, dist: '1' }] }).start.isAirfield).toBe(false)
-    expect(normalizeFlight({ start: { isAirfield: 'true' }, legs: [{ isAirfield: 1, dist: '1' }] }).legs[0].isAirfield).toBe(false)
+    expect(
+      normalizeFlight({
+        start: { isAirfield: 'true' },
+        legs: [{ isAirfield: 1, dist: '1' }],
+      }).start.isAirfield,
+    ).toBe(false);
+    expect(
+      normalizeFlight({
+        start: { isAirfield: 'true' },
+        legs: [{ isAirfield: 1, dist: '1' }],
+      }).legs[0].isAirfield,
+    ).toBe(false);
 
-    const back = parseFileContent(toFileContent(exampleFlight()))
-    expect(back.start.isAirfield).toBe(true)
-    expect(back.legs.map((l) => l.isAirfield)).toEqual([false, false, false, true])
-  })
+    const back = parseFileContent(toFileContent(exampleFlight()));
+    expect(back.start.isAirfield).toBe(true);
+    expect(back.legs.map((l) => l.isAirfield)).toEqual([
+      false,
+      false,
+      false,
+      true,
+    ]);
+  });
 
   it('patchStart / patchLeg toggle the flag without touching the text', () => {
-    const f = exampleFlight()
-    const g = patchStart(f, { isAirfield: false })
-    expect(g.start.isAirfield).toBe(false)
-    expect(g.start.report).toBe(f.start.report)
-    const h = patchLeg(g, 0, { isAirfield: true })
-    expect(h.legs[0].isAirfield).toBe(true)
-    expect(h.legs[0].report).toBe('Etangs HOL')
-  })
-})
-
+    const f = exampleFlight();
+    const g = patchStart(f, { isAirfield: false });
+    expect(g.start.isAirfield).toBe(false);
+    expect(g.start.report).toBe(f.start.report);
+    const h = patchLeg(g, 0, { isAirfield: true });
+    expect(h.legs[0].isAirfield).toBe(true);
+    expect(h.legs[0].report).toBe('Etangs HOL');
+  });
+});
 
 describe('sheet layout (dynamic rows)', () => {
   const lastBlock = (n: number) => {
-    const L = sheetLayout(n)
-    const boundary = L.y0 + n * L.band
-    const top = boundary - L.half
-    const bot = Math.min(boundary + L.half, L.footY)
-    return { L, boundary, top, bot, height: bot - top }
-  }
+    const L = sheetLayout(n);
+    const boundary = L.y0 + n * L.band;
+    const top = boundary - L.half;
+    const bot = Math.min(boundary + L.half, L.footY);
+    return { L, boundary, top, bot, height: bot - top };
+  };
 
   it('keeps the Excel band height for 1..7 legs and leaves the last waypoint full height', () => {
     for (const n of [1, 4, 7]) {
-      const { L, boundary, height } = lastBlock(n)
-      expect(L.scale).toBe(1)
-      expect(L.band).toBe(94)
-      expect(L.half).toBe(40)
-      expect(L.footY).toBe(boundary + L.half)
-      expect(height).toBe(2 * L.half)
-      expect(L.sheetH).toBe(L.footY + 208)
-      expect(L.sheetH).toBeLessThanOrEqual(PAGE_H)
+      const { L, boundary, height } = lastBlock(n);
+      expect(L.scale).toBe(1);
+      expect(L.band).toBe(94);
+      expect(L.half).toBe(40);
+      expect(L.footY).toBe(boundary + L.half);
+      expect(height).toBe(2 * L.half);
+      expect(L.sheetH).toBe(L.footY + 208);
+      expect(L.sheetH).toBeLessThanOrEqual(PAGE_H);
     }
-    expect(sheetLayout(4).footY).toBe(62 + 4 * 94 + 40)
-  })
+    expect(sheetLayout(4).footY).toBe(62 + 4 * 94 + 40);
+  });
 
   it('keeps the same band height past 8 legs, so the sheet grows past one page', () => {
     for (const n of [8, 12, 20]) {
-      const { L, boundary, height } = lastBlock(n)
-      expect(L.scale).toBe(1)
-      expect(L.band).toBe(94)
-      expect(L.fontScale).toBe(1)
-      expect(L.footY).toBe(boundary + L.half)
-      expect(height).toBe(2 * L.half)
-      expect(L.sheetH).toBe(L.footY + 208)
-      expect(L.sheetH).toBeGreaterThan(PAGE_H)
+      const { L, boundary, height } = lastBlock(n);
+      expect(L.scale).toBe(1);
+      expect(L.band).toBe(94);
+      expect(L.fontScale).toBe(1);
+      expect(L.footY).toBe(boundary + L.half);
+      expect(height).toBe(2 * L.half);
+      expect(L.sheetH).toBe(L.footY + 208);
+      expect(L.sheetH).toBeGreaterThan(PAGE_H);
     }
-  })
-})
+  });
+});
 
 describe('print pagination', () => {
   it('fits 1..7 legs on one page and continues with whole bands after that', () => {
     for (const n of [1, 4, 7]) {
-      const pages = paginateLegs(n)
-      expect(pages).toEqual([{ start: 0, count: n, footer: true }])
-      expect(sheetLayout(n).sheetH).toBeLessThanOrEqual(PAGE_H)
+      const pages = paginateLegs(n);
+      expect(pages).toEqual([{ start: 0, count: n, footer: true }]);
+      expect(sheetLayout(n).sheetH).toBeLessThanOrEqual(PAGE_H);
     }
 
-    const eight = paginateLegs(8)
-    expect(eight.map((p) => p.count)).toEqual([7, 1])
-    expect(eight.map((p) => p.footer)).toEqual([false, true])
+    const eight = paginateLegs(8);
+    expect(eight.map((p) => p.count)).toEqual([7, 1]);
+    expect(eight.map((p) => p.footer)).toEqual([false, true]);
 
-    const twenty = paginateLegs(20)
-    expect(twenty.reduce((s, p) => s + p.count, 0)).toBe(20)
-    expect(twenty.at(-1)?.footer).toBe(true)
-    expect(twenty.slice(0, -1).every((p) => !p.footer)).toBe(true)
-    expect(twenty.map((p) => p.count)).toEqual([9, 9, 2])
+    const twenty = paginateLegs(20);
+    expect(twenty.reduce((s, p) => s + p.count, 0)).toBe(20);
+    expect(twenty.at(-1)?.footer).toBe(true);
+    expect(twenty.slice(0, -1).every((p) => !p.footer)).toBe(true);
+    expect(twenty.map((p) => p.count)).toEqual([9, 9, 2]);
 
     for (const n of [8, 9, 15, 16, 17, 20]) {
-      const pages = paginateLegs(n)
-      expect(pages.reduce((s, p) => s + p.count, 0)).toBe(n)
-      let cursor = 0
+      const pages = paginateLegs(n);
+      expect(pages.reduce((s, p) => s + p.count, 0)).toBe(n);
+      let cursor = 0;
       for (const page of pages) {
-        expect(page.start).toBe(cursor)
-        expect(page.count).toBeGreaterThan(0)
-        const laid = sheetLayout(page.count, { footer: page.footer })
-        expect(laid.band).toBe(94)
-        expect(laid.sheetH).toBeLessThanOrEqual(PAGE_H)
-        const boundary = laid.y0 + page.count * laid.band
-        expect(laid.footY).toBe(boundary + laid.half)
-        cursor += page.count
+        expect(page.start).toBe(cursor);
+        expect(page.count).toBeGreaterThan(0);
+        const laid = sheetLayout(page.count, { footer: page.footer });
+        expect(laid.band).toBe(94);
+        expect(laid.sheetH).toBeLessThanOrEqual(PAGE_H);
+        const boundary = laid.y0 + page.count * laid.band;
+        expect(laid.footY).toBe(boundary + laid.half);
+        cursor += page.count;
       }
-      expect(pages.at(-1)?.footer).toBe(true)
+      expect(pages.at(-1)?.footer).toBe(true);
     }
-  })
-})
+  });
+});
 
 describe('column order', () => {
   it('places Dist before RM and keeps each column’s Excel width', () => {
-    expect(COL_RIGHT.dist - COL_RIGHT.z).toBe(52)
-    expect(COL_RIGHT.rm - COL_RIGHT.dist).toBe(46)
-    expect(COL_RIGHT.z).toBeLessThan(COL_RIGHT.dist)
-    expect(COL_RIGHT.dist).toBeLessThan(COL_RIGHT.rm)
-    expect(COL_RIGHT.rm).toBe(157)
-    expect(COL_RIGHT.tsv - COL_RIGHT.rm).toBe(39)
-  })
-})
+    expect(COL_RIGHT.dist - COL_RIGHT.z).toBe(52);
+    expect(COL_RIGHT.rm - COL_RIGHT.dist).toBe(46);
+    expect(COL_RIGHT.z).toBeLessThan(COL_RIGHT.dist);
+    expect(COL_RIGHT.dist).toBeLessThan(COL_RIGHT.rm);
+    expect(COL_RIGHT.rm).toBe(157);
+    expect(COL_RIGHT.tsv - COL_RIGHT.rm).toBe(39);
+  });
+});
 
 describe('contingency percentage', () => {
   it('defaults to 10 and migrates old saves that omit it', () => {
-    expect(newFlight().contingencyPct).toBe('10')
-    expect(exampleFlight().contingencyPct).toBe('10')
+    expect(newFlight().contingencyPct).toBe('10');
+    expect(exampleFlight().contingencyPct).toBe('10');
     const legacy = normalizeFlight({
       start: { report: 'LFPN' },
       legs: [{ dist: '11', rm: '250' }],
       tas: '144',
-    })
-    expect(legacy.contingencyPct).toBe('10')
-    expect(normalizeFlight({ contingencyPct: '12,5', legs: [{ dist: '1' }] }).contingencyPct).toBe('12,5')
-    expect(normalizeFlight({ contingencyPct: 15, legs: [{ dist: '1' }] }).contingencyPct).toBe('15')
+    });
+    expect(legacy.contingencyPct).toBe('10');
+    expect(
+      normalizeFlight({ contingencyPct: '12,5', legs: [{ dist: '1' }] })
+        .contingencyPct,
+    ).toBe('12,5');
+    expect(
+      normalizeFlight({ contingencyPct: 15, legs: [{ dist: '1' }] })
+        .contingencyPct,
+    ).toBe('15');
 
-    const back = parseFileContent(toFileContent({ ...exampleFlight(), contingencyPct: '12,5' }))
-    expect(back.contingencyPct).toBe('12,5')
-  })
-})
+    const back = parseFileContent(
+      toFileContent({ ...exampleFlight(), contingencyPct: '12,5' }),
+    );
+    expect(back.contingencyPct).toBe('12,5');
+  });
+});
 
 describe('speed units', () => {
   it('converts kt ↔ km/h with 1 kt = 1.852 km/h and sensible rounding', () => {
-    expect(KMH_PER_KT).toBe(1.852)
-    expect(toKnots(266.688, 'kmh')).toBeCloseTo(144, 10)
-    expect(toKnots(144, 'kt')).toBe(144)
-    expect(convertSpeed('144', 'kt', 'kmh')).toBe('266.7')
-    expect(convertSpeed('20', 'kt', 'kmh')).toBe('37') // 37.04 → 37.0 → 37
-    expect(convertSpeed('266.7', 'kmh', 'kt')).toBe('144') // 143.95… rounds to 144.0
-    expect(convertSpeed('', 'kt', 'kmh')).toBe('')
-    expect(convertSpeed('abc', 'kt', 'kmh')).toBe('abc')
-    expect(formatSpeed(266.688)).toBe('266.7')
-  })
+    expect(KMH_PER_KT).toBe(1.852);
+    expect(toKnots(266.688, 'kmh')).toBeCloseTo(144, 10);
+    expect(toKnots(144, 'kt')).toBe(144);
+    expect(convertSpeed('144', 'kt', 'kmh')).toBe('266.7');
+    expect(convertSpeed('20', 'kt', 'kmh')).toBe('37'); // 37.04 → 37.0 → 37
+    expect(convertSpeed('266.7', 'kmh', 'kt')).toBe('144'); // 143.95… rounds to 144.0
+    expect(convertSpeed('', 'kt', 'kmh')).toBe('');
+    expect(convertSpeed('abc', 'kt', 'kmh')).toBe('abc');
+    expect(formatSpeed(266.688)).toBe('266.7');
+  });
 
   it('setSpeedUnit converts TAS only; Vw stays in knots', () => {
-    const f = exampleFlight()
-    f.windSpeed = '20'
-    const kmh = setSpeedUnit(f, 'kmh')
-    expect(kmh.speedUnit).toBe('kmh')
-    expect(kmh.tas).toBe('266.7')
-    expect(kmh.windSpeed).toBe('20')
-    const back = setSpeedUnit(kmh, 'kt')
-    expect(back.tas).toBe('144')
-    expect(back.windSpeed).toBe('20')
-    expect(setSpeedUnit(kmh, 'kmh')).toBe(kmh) // no-op, same object
-  })
+    const f = exampleFlight();
+    f.windSpeed = '20';
+    const kmh = setSpeedUnit(f, 'kmh');
+    expect(kmh.speedUnit).toBe('kmh');
+    expect(kmh.tas).toBe('266.7');
+    expect(kmh.windSpeed).toBe('20');
+    const back = setSpeedUnit(kmh, 'kt');
+    expect(back.tas).toBe('144');
+    expect(back.windSpeed).toBe('20');
+    expect(setSpeedUnit(kmh, 'kmh')).toBe(kmh); // no-op, same object
+  });
 
   it('loads a legacy km/h flight by converting Vw back to knots, once', () => {
     const legacy = {
@@ -302,59 +352,72 @@ describe('speed units', () => {
         windSpeed: '37',
         speedUnit: 'kmh',
       },
-    }
-    const f = normalizeFlight(legacy)
-    expect(f.speedUnit).toBe('kmh')
-    expect(f.tas).toBe('266.7')
-    expect(f.windSpeed).toBe('20') // 37 km/h → 20 kt
+    };
+    const f = normalizeFlight(legacy);
+    expect(f.speedUnit).toBe('kmh');
+    expect(f.tas).toBe('266.7');
+    expect(f.windSpeed).toBe('20'); // 37 km/h → 20 kt
 
     // Bare localStorage (no version) is the same legacy shape.
-    expect(normalizeFlight({ ...legacy.flight }).windSpeed).toBe('20')
+    expect(normalizeFlight({ ...legacy.flight }).windSpeed).toBe('20');
     // Empty or non-numeric wind is left alone.
-    expect(normalizeFlight({ ...legacy.flight, windSpeed: '' }).windSpeed).toBe('')
-    expect(normalizeFlight({ ...legacy.flight, windSpeed: 'abc' }).windSpeed).toBe('abc')
+    expect(normalizeFlight({ ...legacy.flight, windSpeed: '' }).windSpeed).toBe(
+      '',
+    );
+    expect(
+      normalizeFlight({ ...legacy.flight, windSpeed: 'abc' }).windSpeed,
+    ).toBe('abc');
     // Knots were never stored in km/h.
-    expect(normalizeFlight({ ...legacy.flight, speedUnit: 'kt', windSpeed: '20' }).windSpeed).toBe('20')
+    expect(
+      normalizeFlight({ ...legacy.flight, speedUnit: 'kt', windSpeed: '20' })
+        .windSpeed,
+    ).toBe('20');
 
-    const again = parseFileContent(toFileContent(f))
-    expect(JSON.parse(toFileContent(f)).version).toBe(2)
-    expect(again.windSpeed).toBe('20')
-    expect(again.tas).toBe('266.7')
-    expect(again.speedUnit).toBe('kmh')
-  })
+    const again = parseFileContent(toFileContent(f));
+    expect(JSON.parse(toFileContent(f)).version).toBe(2);
+    expect(again.windSpeed).toBe('20');
+    expect(again.tas).toBe('266.7');
+    expect(again.speedUnit).toBe('kmh');
+  });
 
   it('old JSON without speedUnit migrates to kt and is not converted', () => {
-    expect(parseSpeedUnit(undefined)).toBe('kt')
-    expect(parseSpeedUnit('kmh')).toBe('kmh')
-    expect(parseSpeedUnit('mph')).toBe('kt')
+    expect(parseSpeedUnit(undefined)).toBe('kt');
+    expect(parseSpeedUnit('kmh')).toBe('kmh');
+    expect(parseSpeedUnit('mph')).toBe('kt');
     const f = normalizeFlight({
       start: { report: 'LFPN' },
       legs: [{ dist: '11', rm: '250' }],
       tas: '144',
       windSpeed: '20',
-    })
-    expect(f.speedUnit).toBe('kt')
-    expect(f.tas).toBe('144')
-    expect(f.windSpeed).toBe('20')
-  })
+    });
+    expect(f.speedUnit).toBe('kt');
+    expect(f.tas).toBe('144');
+    expect(f.windSpeed).toBe('20');
+  });
 
   it('calculations in km/h match the knot figures; Vw stays in knots', () => {
-    const base = { ...exampleFlight(), windDir: '240', windSpeed: '20' }
-    const kt = computeFlight(base)
-    const f = { ...base, speedUnit: 'kmh' as const, tas: String(144 * KMH_PER_KT) }
-    const kmh = computeFlight(f)
-    expect(kmh.legs.map((l) => l.tsv)).toEqual(kt.legs.map((l) => l.tsv))
-    expect(kmh.legs.map((l) => l.te)).toEqual(kt.legs.map((l) => l.te))
-    expect(kmh.legs.map((l) => l.heading)).toEqual(kt.legs.map((l) => l.heading))
-    expect(kmh.totalTe).toBeCloseTo(kt.totalTe, 9)
-    expect(kt.xmax).not.toBeNull()
-    expect(kmh.xmax).toBeCloseTo(kt.xmax ?? 0, 9)
-  })
+    const base = { ...exampleFlight(), windDir: '240', windSpeed: '20' };
+    const kt = computeFlight(base);
+    const f = {
+      ...base,
+      speedUnit: 'kmh' as const,
+      tas: String(144 * KMH_PER_KT),
+    };
+    const kmh = computeFlight(f);
+    expect(kmh.legs.map((l) => l.tsv)).toEqual(kt.legs.map((l) => l.tsv));
+    expect(kmh.legs.map((l) => l.te)).toEqual(kt.legs.map((l) => l.te));
+    expect(kmh.legs.map((l) => l.heading)).toEqual(
+      kt.legs.map((l) => l.heading),
+    );
+    expect(kmh.totalTe).toBeCloseTo(kt.totalTe, 9);
+    expect(kt.xmax).not.toBeNull();
+    expect(kmh.xmax).toBeCloseTo(kt.xmax ?? 0, 9);
+  });
 
   it('exampleFlightWithLegs builds a 12-leg flight for the long-sheet demo', () => {
-    const f = exampleFlightWithLegs(12)
-    expect(f.legs).toHaveLength(12)
-    expect(computeFlight(f).totalDist).toBeGreaterThan(47)
-    expect(exampleFlightWithLegs(2).legs).toHaveLength(2)
-  })
-})
+    const f = exampleFlightWithLegs(12);
+    expect(f.legs).toHaveLength(12);
+    expect(computeFlight(f).totalDist).toBeGreaterThan(47);
+    expect(exampleFlightWithLegs(2).legs).toHaveLength(2);
+  });
+});

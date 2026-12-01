@@ -20,11 +20,23 @@ npm run build     # type-check + production build into dist/
 npm run preview   # serve the production build (http://localhost:4173/vfr_nav_log/)
 ```
 
+The same checks are available through Make (`make` lists them):
+
+```bash
+make install    # npm ci, or npm install when there is no lockfile
+make test       # unit tests
+make lint       # ESLint, Prettier check, and tsc --noEmit
+```
+
+`npm run format` rewrites sources with Prettier. `npm run typecheck` is `tsc --noEmit`
+(TypeScript 7). ESLint still imports the TypeScript 6 API via the `typescript` package
+alias `@typescript/typescript6`, which is what typescript-eslint can load today.
+
 The Vite `base` is `/vfr_nav_log/` (GitHub Pages), so local URLs include that path.
 
 ## What it does
 
-- **Editable sheet**: the on-screen log *is* the editor, laid out like the printed page (French
+- **Editable sheet**: the on-screen log _is_ the editor, laid out like the printed page (French
   labels as on the sheet). Click a cell to type in it: Z vol, Z sécu, Dist (Nm), RM (magnetic track),
   Report (first line = waypoint name, bold; tick **AD** in the gutter if it is an airfield — that name stays bold red. Every other Report line, and every Observations line, is green when it contains a frequency such as 120.755 or 118.8, and black otherwise. A non-airfield name is bold black unless that line itself contains a frequency), Observations, the wind (Vw
   direction + speed), and the fuel minutes Alt / Reserv / Extra / Next. Calculated cells (heading,
@@ -75,7 +87,7 @@ Times print as whole minutes (like the Excel), fuel as whole litres (rounded to 
 Excel), but sums use the unrounded values. Wind direction must use the same reference as RM
 (magnetic); the app does not apply magnetic variation.
 
-Differences from the Excel: *Nm restants* is computed consistently (the Excel's formulas mixed two
+Differences from the Excel: _Nm restants_ is computed consistently (the Excel's formulas mixed two
 conventions), and totals only use the real legs (the Excel also summed a hidden second copy).
 Empty or unused slots are no longer printed: only real legs appear.
 

@@ -24,64 +24,69 @@ export const COL_RIGHT = {
   he: 254,
   hr: 287,
   rep: 463,
-} as const
-export const PAGE_H = 1023
-export const SHEET_W = 609
-export const Y0 = 62
-export const BAND0 = 94
-export const STRIP0 = 19
-export const HALF0 = 40
-export const FOOT_H = 55
+} as const;
+export const PAGE_H = 1023;
+export const SHEET_W = 609;
+export const Y0 = 62;
+export const BAND0 = 94;
+export const STRIP0 = 19;
+export const HALF0 = 40;
+export const FOOT_H = 55;
 /** Gap between the totals bar and the checklist titles (Excel: 882 − 870). */
-export const FOOT_GAP = 12
-export const BOX_TITLE_H = 20
-export const BOX_H = 121
-export const FOOTER_BLOCK = FOOT_H + FOOT_GAP + BOX_TITLE_H + BOX_H // 208
+export const FOOT_GAP = 12;
+export const BOX_TITLE_H = 20;
+export const BOX_H = 121;
+export const FOOTER_BLOCK = FOOT_H + FOOT_GAP + BOX_TITLE_H + BOX_H; // 208
 
 /** Bands on a page that also carries the footer. */
-export const BANDS_WITH_FOOTER = Math.floor((PAGE_H - Y0 - FOOTER_BLOCK - HALF0) / BAND0)
+export const BANDS_WITH_FOOTER = Math.floor(
+  (PAGE_H - Y0 - FOOTER_BLOCK - HALF0) / BAND0,
+);
 /** Bands on a continuation page (header + tail, no footer). */
-export const BANDS_PER_PAGE = Math.floor((PAGE_H - Y0 - HALF0) / BAND0)
+export const BANDS_PER_PAGE = Math.floor((PAGE_H - Y0 - HALF0) / BAND0);
 
 export interface SheetPage {
   /** Index of the first leg on this page. */
-  start: number
-  count: number
+  start: number;
+  count: number;
   /** Totals bar and Fuel / Commentaires — last page only. */
-  footer: boolean
+  footer: boolean;
 }
 
 export interface SheetLayout {
-  n: number
+  n: number;
   /** Always 1: bands are never compressed to fit a page. */
-  scale: number
+  scale: number;
   /** Always 1, matching the fixed band height. */
-  fontScale: number
-  band: number
-  strip: number
-  half: number
-  y0: number
-  footY: number
-  footH: number
+  fontScale: number;
+  band: number;
+  strip: number;
+  half: number;
+  y0: number;
+  footY: number;
+  footH: number;
   /** Peach input boxes, offset from footY (Excel: 830 − 815). */
-  peachY: number
-  peachH: number
-  boxTitleY: number
-  boxY: number
-  boxH: number
-  sheetH: number
+  peachY: number;
+  peachH: number;
+  boxTitleY: number;
+  boxY: number;
+  boxH: number;
+  sheetH: number;
 }
 
-export function sheetLayout(nLegs: number, opts?: { footer?: boolean }): SheetLayout {
-  const footer = opts?.footer !== false
-  const n = Math.max(0, nLegs)
-  const band = BAND0
-  const half = HALF0
+export function sheetLayout(
+  nLegs: number,
+  opts?: { footer?: boolean },
+): SheetLayout {
+  const footer = opts?.footer !== false;
+  const n = Math.max(0, nLegs);
+  const band = BAND0;
+  const half = HALF0;
   // Footer (or the page bottom) starts where the last waypoint block ends.
-  const footY = Y0 + n * band + (n > 0 ? half : 0)
-  const boxTitleY = footY + FOOT_H + FOOT_GAP
-  const boxY = boxTitleY + BOX_TITLE_H
-  const sheetH = footer ? boxY + BOX_H : footY
+  const footY = Y0 + n * band + (n > 0 ? half : 0);
+  const boxTitleY = footY + FOOT_H + FOOT_GAP;
+  const boxY = boxTitleY + BOX_TITLE_H;
+  const sheetH = footer ? boxY + BOX_H : footY;
   return {
     n,
     scale: 1,
@@ -98,28 +103,29 @@ export function sheetLayout(nLegs: number, opts?: { footer?: boolean }): SheetLa
     boxY,
     boxH: BOX_H,
     sheetH,
-  }
+  };
 }
 
 /** Split legs into pages. Bands stay whole; the footer is only on the last page. */
 export function paginateLegs(nLegs: number): SheetPage[] {
-  const n = Math.max(1, nLegs)
-  const fits = (count: number, withFooter: boolean) => sheetLayout(count, { footer: withFooter }).sheetH <= PAGE_H
-  if (fits(n, true)) return [{ start: 0, count: n, footer: true }]
+  const n = Math.max(1, nLegs);
+  const fits = (count: number, withFooter: boolean) =>
+    sheetLayout(count, { footer: withFooter }).sheetH <= PAGE_H;
+  if (fits(n, true)) return [{ start: 0, count: n, footer: true }];
 
-  const pages: SheetPage[] = []
-  let start = 0
+  const pages: SheetPage[] = [];
+  let start = 0;
   while (start < n) {
-    const remaining = n - start
+    const remaining = n - start;
     if (fits(remaining, true)) {
-      pages.push({ start, count: remaining, footer: true })
-      break
+      pages.push({ start, count: remaining, footer: true });
+      break;
     }
-    const count = Math.min(BANDS_PER_PAGE, remaining - 1)
-    pages.push({ start, count, footer: false })
-    start += count
+    const count = Math.min(BANDS_PER_PAGE, remaining - 1);
+    pages.push({ start, count, footer: false });
+    start += count;
   }
-  return pages
+  return pages;
 }
 
-export const yk = (L: SheetLayout, k: number) => L.y0 + L.band * k
+export const yk = (L: SheetLayout, k: number) => L.y0 + L.band * k;

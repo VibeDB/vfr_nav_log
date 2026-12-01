@@ -1,21 +1,21 @@
 /** A waypoint's free-text blocks as printed in the Report / Observations columns. */
 export interface Waypoint {
   /** Multi-line. First line = name (big), next lines = frequencies / navaids. */
-  report: string
+  report: string;
   /** Multi-line free text. */
-  obs: string
+  obs: string;
   /** When true, the first Report line is the airfield name (bold red). */
-  isAirfield: boolean
+  isAirfield: boolean;
 }
 
 /** One leg. `report` / `obs` describe the ARRIVAL waypoint of the leg. */
 export interface Leg extends Waypoint {
-  zVol: string
-  zSecu: string
+  zVol: string;
+  zSecu: string;
   /** Magnetic track (route magnétique), degrees. */
-  rm: string
+  rm: string;
   /** Leg distance, Nm. */
-  dist: string
+  dist: string;
 }
 
 /**
@@ -24,35 +24,35 @@ export interface Leg extends Waypoint {
  */
 export interface Flight {
   /** Departure waypoint (top block of the Report/Observations columns). */
-  start: Waypoint
+  start: Waypoint;
   /** 1..MAX_LEGS legs (the sheet grows and shrinks with this list). */
-  legs: Leg[]
+  legs: Leg[];
   /** Wind direction (FROM), same reference as RM (magnetic). Empty = calm. */
-  windDir: string
+  windDir: string;
   /** Wind speed, always in knots. Empty = calm. */
-  windSpeed: string
+  windSpeed: string;
   /** True airspeed, in `speedUnit`. */
-  tas: string
+  tas: string;
   /**
    * Unit for TAS only. Wind speed is always knots. Calculations convert TAS
    * to knots first (1 kt = 1.852 km/h). Default `kt`.
    */
-  speedUnit: SpeedUnit
+  speedUnit: SpeedUnit;
   /** Fuel flow, L/h. */
-  fuelFlow: string
+  fuelFlow: string;
   /**
    * Contingency as a percentage of trip time (0–100). Stored as typed
    * ("10", "12,5"). Missing values in old files migrate to "10".
    */
-  contingencyPct: string
+  contingencyPct: string;
   /** Fuel plan minutes (Excel: Alt 20, Reserv 30, Extra 15, Next optional). */
-  altMin: string
-  reserveMin: string
-  extraMin: string
-  nextMin: string
+  altMin: string;
+  reserveMin: string;
+  extraMin: string;
+  nextMin: string;
 }
 
-export type SpeedUnit = 'kt' | 'kmh'
+export type SpeedUnit = 'kt' | 'kmh';
 
 /** Soft cap: enough for a long VFR route, still printable on one page. */
-export const MAX_LEGS = 20
+export const MAX_LEGS = 20;
