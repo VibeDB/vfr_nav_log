@@ -175,11 +175,11 @@ export default function App() {
               >
                 {m.print}
               </button>
-              <button type="button" tabIndex={-1} onClick={onExample}>
-                {m.loadExample}
-              </button>
               <button type="button" tabIndex={-1} onClick={onNew}>
                 {m.newFlight}
+              </button>
+              <button type="button" tabIndex={-1} onClick={onExample}>
+                {m.loadExample}
               </button>
               <button type="button" tabIndex={-1} onClick={onExport}>
                 {m.exportJson}
