@@ -17,6 +17,17 @@ describe('dictionaries', () => {
     expect(keys(en).sort()).toEqual(keys(fr).sort());
   });
 
+  it('drops the retired side-by-side checkbox label', () => {
+    expect(fr).not.toHaveProperty('twoUp');
+    expect(en).not.toHaveProperty('twoUp');
+    const copy = [...Object.values(fr), ...Object.values(en)].filter(
+      (value) => typeof value === 'string',
+    );
+    expect(copy.some((text) => /exemplaires|side by side/i.test(text))).toBe(
+      false,
+    );
+  });
+
   it('fills placeholders without touching the other language', () => {
     expect(formatMsg(en.legName, { n: 3 })).toBe('Leg 3');
     expect(formatMsg(fr.imported, { name: 'vol.json' })).toBe(

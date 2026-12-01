@@ -115,9 +115,6 @@ button.primary {
   border-radius: 5px;
   background: #fff;
 }
-.check {
-  gap: 6px;
-}
 .status {
   margin: 4px 0 0;
   font-size: 0.82rem;
@@ -576,15 +573,12 @@ input.c.edit {
     display: block;
   }
   .print-page {
-    display: block;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-  .two-up .print-page {
     display: flex;
     justify-content: center;
     align-items: flex-start;
     gap: 10mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .print-page + .print-page {
     break-before: page;

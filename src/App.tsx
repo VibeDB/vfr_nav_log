@@ -74,7 +74,6 @@ export default function App() {
   const [flight, setFlight] = useState<Flight>(
     () => loadFlight() ?? newFlight(),
   );
-  const [twoUp, setTwoUp] = useState(false);
   const [lang, setLang] = useState<Lang>(loadLang);
   const m = dictionaries[lang];
   const [status, setStatus] = useState('');
@@ -162,7 +161,7 @@ export default function App() {
 
   return (
     <LanguageProvider lang={lang}>
-      <div className={`app ${twoUp ? 'two-up' : ''}`}>
+      <div className="app">
         <header className="topbar screen-only">
           <div className="bar-row">
             <h1>{m.title}</h1>
@@ -266,16 +265,6 @@ export default function App() {
               />
               %
             </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                tabIndex={-1}
-                data-tab-after="top:contingency"
-                checked={twoUp}
-                onChange={(e) => setTwoUp(e.target.checked)}
-              />
-              {m.twoUp}
-            </label>
           </div>
 
           <p className="status" role="status">
@@ -295,27 +284,25 @@ export default function App() {
             <Sheet flight={flight} result={result} actions={actions} />
           </div>
           <div className="print-pages">
-            {(twoUp
-              ? twoUpSheets(paginateLegs(flight.legs.length))
-              : paginateLegs(flight.legs.length).map((page) => ({
-                  left: { kind: 'log' as const, page },
-                  right: null,
-                }))
-            ).map((sheet, i, sheets) => (
-              <div
-                className={`print-page${i === sheets.length - 1 ? ' last' : ''}`}
-                key={i}
-              >
-                <PrintHalf side={sheet.left} flight={flight} result={result} />
-                {sheet.right && (
+            {twoUpSheets(paginateLegs(flight.legs.length)).map(
+              (sheet, i, sheets) => (
+                <div
+                  className={`print-page${i === sheets.length - 1 ? ' last' : ''}`}
+                  key={i}
+                >
+                  <PrintHalf
+                    side={sheet.left}
+                    flight={flight}
+                    result={result}
+                  />
                   <PrintHalf
                     side={sheet.right}
                     flight={flight}
                     result={result}
                   />
-                )}
-              </div>
-            ))}
+                </div>
+              ),
+            )}
           </div>
         </div>
 
