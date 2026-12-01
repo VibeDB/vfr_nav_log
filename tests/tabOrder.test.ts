@@ -61,6 +61,9 @@ describe('edit tab order', () => {
   it('puts the toolbar before the legs and the row buttons after the fuel', () => {
     const order = editTabOrder(1);
     expect(order[0]).toBe('chrome:print');
+    expect(order.indexOf('chrome:lang-en')).toBeLessThan(
+      order.indexOf('chrome:tas'),
+    );
     expect(order.indexOf('chrome:twoup')).toBeLessThan(
       order.indexOf('leg:0:zVol'),
     );

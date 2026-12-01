@@ -43,6 +43,32 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  align-items: center;
+}
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.lang-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 8px;
+  background: #fff;
+}
+.lang-switch button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+.lang-switch svg {
+  width: 18px;
+  height: 12px;
+  display: block;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
 }
 button {
   font: inherit;
@@ -229,6 +255,8 @@ button.primary {
 
 .hdr {
   font-weight: bold;
+  line-height: 1.05;
+  text-align: center;
 }
 .hdr.big {
   font-size: calc(var(--unit) * 14.3);
@@ -239,6 +267,9 @@ button.primary {
 }
 .hdr.tiny {
   font-size: calc(var(--unit) * 12);
+}
+.hdr.micro {
+  font-size: calc(var(--unit) * 9);
 }
 .zvol {
   font-weight: bold;
@@ -336,7 +367,7 @@ button.primary {
   font-family: Calibri, Carlito, 'Liberation Sans', Arial, sans-serif;
   font-style: italic;
   font-weight: bold;
-  font-size: calc(var(--unit) * 19.9);
+  font-size: calc(var(--unit) * 14);
 }
 .sheet .vw-speed {
   gap: calc(var(--unit) * 2);

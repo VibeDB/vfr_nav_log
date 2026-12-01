@@ -229,7 +229,7 @@ describe('edge cases', () => {
     const r = computeFlight(oneLeg('90', '20', '', '15'));
     expect(r.legs[0].gs).toBe(144);
     expect(r.xmax).toBe(0);
-    expect(r.warnings.join(' ')).toMatch(/Direction du vent/);
+    expect(r.warnings).toContainEqual({ code: 'windDir' });
   });
 
   it('crosswind ≥ TAS does not throw', () => {
@@ -242,7 +242,7 @@ describe('edge cases', () => {
     const r = computeFlight(oneLeg('', '10'));
     expect(r.legs[0].heading).toBeNull();
     expect(r.legs[0].tsv).toBe(4.2);
-    expect(r.warnings.join(' ')).toMatch(/RM manquante/);
+    expect(r.warnings).toContainEqual({ code: 'rm', leg: 1 });
   });
 
   it('Next minutes are added to the fuel plan', () => {

@@ -15,6 +15,8 @@ export const CHROME_STOPS = [
   'chrome:new',
   'chrome:export',
   'chrome:import',
+  'chrome:lang-fr',
+  'chrome:lang-en',
   'chrome:tas',
   'chrome:unit',
   'chrome:flow',

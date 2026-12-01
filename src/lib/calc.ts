@@ -94,9 +94,19 @@ export interface FlightResult {
   /** Max drift 60·Vw/TAS in degrees; null when TAS is invalid. */
   xmax: number | null;
   fuel: FuelPlan;
-  /** Human-readable (French) problems found in the inputs. */
-  warnings: string[];
+  /** Problems found in the inputs. The UI translates `code`. */
+  warnings: FlightWarning[];
 }
+
+export type FlightWarning =
+  | { code: 'tas' }
+  | { code: 'windSpeed' }
+  | { code: 'windDir' }
+  | { code: 'flow' }
+  | { code: 'dist'; leg: number }
+  | { code: 'rm'; leg: number }
+  | { code: 'crosswind'; leg: number }
+  | { code: 'gs'; leg: number };
 
 const emptyLegResult = (): LegResult => ({
   active: false,
@@ -111,21 +121,20 @@ const emptyLegResult = (): LegResult => ({
 });
 
 export function computeFlight(f: Flight): FlightResult {
-  const warnings: string[] = [];
+  const warnings: FlightWarning[] = [];
 
   const unit = parseSpeedUnit(f.speedUnit);
   const tasRaw = parseNum(f.tas);
   const tas = tasRaw !== null && tasRaw > 0 ? toKnots(tasRaw, unit) : null;
   const tasOk = tas !== null && tas > 0;
-  if (!tasOk) warnings.push('TAS manquante ou invalide.');
+  if (!tasOk) warnings.push({ code: 'tas' });
 
   const vwIn = parseNum(f.windSpeed);
   const wdirIn = parseNum(f.windDir);
-  if (vwIn !== null && vwIn < 0) warnings.push('Vitesse du vent négative.');
+  if (vwIn !== null && vwIn < 0) warnings.push({ code: 'windSpeed' });
   // Vw is always knots, whatever unit TAS is displayed in.
   const vw = vwIn !== null && vwIn > 0 ? vwIn : 0;
-  if (vw > 0 && wdirIn === null)
-    warnings.push('Direction du vent manquante (vent ignoré).');
+  if (vw > 0 && wdirIn === null) warnings.push({ code: 'windDir' });
   // No direction → treat as calm rather than guess.
   const windSpeed = vw > 0 && wdirIn !== null ? vw : 0;
   const wdir = wdirIn ?? 0;
@@ -145,7 +154,7 @@ export function computeFlight(f: Flight): FlightResult {
     const r = emptyLegResult();
     if (!active[i]) {
       if (leg.rm.trim() !== '' && leg.dist.trim() !== '') {
-        warnings.push(`Branche ${i + 1} : distance invalide.`);
+        warnings.push({ code: 'dist', leg: i + 1 });
       }
       return r;
     }
@@ -159,9 +168,7 @@ export function computeFlight(f: Flight): FlightResult {
     r.rm = rm;
     if (tasOk) r.tsv = roundHalfAway(dist * (60 / (tas as number)), 1);
     if (rm === null) {
-      warnings.push(
-        `Branche ${i + 1} : RM manquante (cap et TE non calculés).`,
-      );
+      warnings.push({ code: 'rm', leg: i + 1 });
       return r;
     }
     if (!tasOk) return r;
@@ -171,14 +178,14 @@ export function computeFlight(f: Flight): FlightResult {
     const cross = windSpeed * Math.sin(theta);
     const head = windSpeed * Math.cos(theta); // > 0 = headwind
     if (Math.abs(cross) >= t) {
-      warnings.push(`Branche ${i + 1} : vent travers ≥ TAS, route impossible.`);
+      warnings.push({ code: 'crosswind', leg: i + 1 });
       return r;
     }
     r.wca = roundHalfAway(deg(Math.asin(cross / t)), 0);
     r.heading = mod360(rm + r.wca);
     const gs = roundHalfAway(Math.sqrt(t * t - cross * cross) - head, 0);
     if (gs <= 0) {
-      warnings.push(`Branche ${i + 1} : vitesse sol ≤ 0, route impossible.`);
+      warnings.push({ code: 'gs', leg: i + 1 });
       return r;
     }
     r.gs = gs;
@@ -202,7 +209,7 @@ export function computeFlight(f: Flight): FlightResult {
   const totalMin = tripMin + contMin + altMin + reserveMin + extraMin + nextMin;
   const ff = parseNum(f.fuelFlow);
   const litres = ff !== null && ff > 0 ? (totalMin * ff) / 60 : null;
-  if (litres === null) warnings.push('Consommation manquante ou invalide.');
+  if (litres === null) warnings.push({ code: 'flow' });
 
   return {
     legs,

@@ -18,6 +18,8 @@
 import { Fragment, useId, type CSSProperties, type ReactNode } from 'react';
 import type { FlightResult } from '../lib/calc';
 import { fuelLineLitres, parseNum } from '../lib/calc';
+import { formatMsg } from '../lib/i18n';
+import { useMessages } from '../lib/i18n-context';
 import {
   fmtAlt,
   fmtDeg,
@@ -142,24 +144,6 @@ function ObsText({ text }: { text: string }) {
   );
 }
 
-const POINT_TOURNANT = [
-  'Top',
-  'Cap / Recalage gyro',
-  'Axe / Altitude',
-  'Météo / Moteur',
-  'Estimée / Essence',
-  'Radio / Radio nav.',
-];
-const DEROUTEMENT = [
-  'Top / Position',
-  'Cap approximatif / Vent',
-  'Axe',
-  'Altitude (MTO, zone, relief)',
-  'Radio / Radio nav.',
-  'Estimée / Essence / CS',
-  'VAC terrain, FPL',
-];
-
 export interface SheetActions {
   patchStart: (p: Partial<Waypoint>) => void;
   patchLeg: (i: number, p: Partial<Leg>) => void;
@@ -183,6 +167,16 @@ export function Sheet({
   slice?: SheetPage;
 }) {
   const ro = !actions;
+  const m = useMessages();
+  const turningPoint = [
+    m.point1,
+    m.point2,
+    m.point3,
+    m.point4,
+    m.point5,
+    m.point6,
+  ];
+  const diversion = [m.div1, m.div2, m.div3, m.div4, m.div5, m.div6, m.div7];
   const act = actions as SheetActions; // only dereferenced when !ro
   const hatchId = 'hatch' + useId().replace(/:/g, '');
 
@@ -535,37 +529,37 @@ export function Sheet({
 
         {/* ───────── header labels ───────── */}
         <Cell x={0} y={0} w={X.z} h={42} cls="hdr">
-          Z vol
+          {m.zVol}
         </Cell>
         <Cell x={0} y={42} w={X.z} h={20} cls="hdr">
-          Z sécu
+          {m.zSecu}
         </Cell>
         <Cell x={X.z} y={0} w={X.dist - X.z} h={42} cls="hdr big">
-          Dist.
+          {m.dist}
         </Cell>
         <Cell x={X.z} y={42} w={X.dist - X.z} h={20} cls="hdr small">
-          Nm Rest.
+          {m.nmRest}
         </Cell>
         <Cell x={X.dist} y={0} w={X.rm - X.dist} h={L.y0} cls="hdr">
-          RM
+          {m.rm}
         </Cell>
         <Cell x={X.rm} y={0} w={X.tsv - X.rm} h={L.y0} cls="hdr big">
-          TSV
+          {m.tsv}
         </Cell>
         <Cell x={X.tsv} y={0} w={X.te - X.tsv} h={L.y0} cls="hdr big">
-          TE
+          {m.te}
         </Cell>
-        <Cell x={X.te} y={0} w={X.he - X.te} h={headerRightH} cls="hdr tiny">
-          HE
+        <Cell x={X.te} y={0} w={X.he - X.te} h={headerRightH} cls="hdr micro">
+          {m.he}
         </Cell>
-        <Cell x={X.he} y={0} w={X.hr - X.he} h={headerRightH} cls="hdr tiny">
-          HR
+        <Cell x={X.he} y={0} w={X.hr - X.he} h={headerRightH} cls="hdr micro">
+          {m.hr}
         </Cell>
         <Cell x={X.hr} y={0} w={X.rep - X.hr} h={headerRightH} cls="hdr tiny">
-          Report
+          {m.report}
         </Cell>
         <Cell x={X.rep} y={0} w={W - X.rep} h={headerRightH} cls="hdr tiny">
-          Observations
+          {m.obs}
         </Cell>
 
         {/* ───────── cells, in reading order: departure, then (leg, arrival waypoint)… ───────── */}
@@ -580,7 +574,8 @@ export function Sheet({
           const h = blockBot(k) - top;
           // Top row of a continuation page is the repeated leg, not the departure.
           const wpLeg = k === 0 ? (carry ?? -1) : b;
-          const wpName = wpLeg < 0 ? 'Départ' : `Branche ${wpLeg + 1}`;
+          const wpName =
+            wpLeg < 0 ? m.departure : formatMsg(m.legName, { n: wpLeg + 1 });
           const wpId = wpLeg < 0 ? 'start' : wpLeg;
           return (
             <Fragment key={k}>
@@ -594,7 +589,7 @@ export function Sheet({
                     w={X.z}
                     h={body}
                     cls="zvol"
-                    label={`${wpName} : Z vol (ft)`}
+                    label={formatMsg(m.ariaZvol, { name: wpName })}
                     value={leg.zVol}
                     display={fmtAlt(leg.zVol)}
                     onChange={(v) => act.patchLeg(b, { zVol: v })}
@@ -608,7 +603,7 @@ export function Sheet({
                     h={body}
                     cls="dist"
                     kind="num"
-                    label={`${wpName} : distance (Nm)`}
+                    label={formatMsg(m.ariaDist, { name: wpName })}
                     value={leg.dist}
                     display={
                       parseNum(leg.dist) != null
@@ -626,7 +621,7 @@ export function Sheet({
                     h={body}
                     cls="rm"
                     kind="num"
-                    label={`${wpName} : RM, route magnétique (°)`}
+                    label={formatMsg(m.ariaRm, { name: wpName })}
                     value={leg.rm}
                     invalid={overMax(leg.rm, 360)}
                     display={
@@ -644,7 +639,7 @@ export function Sheet({
                     w={X.z}
                     h={L.strip}
                     cls="zsecu"
-                    label={`${wpName} : Z sécu (ft)`}
+                    label={formatMsg(m.ariaZsecu, { name: wpName })}
                     value={leg.zSecu}
                     display={fmtAlt(leg.zSecu)}
                     onChange={(v) => act.patchLeg(b, { zSecu: v })}
@@ -676,7 +671,7 @@ export function Sheet({
                         h={L.band}
                         cls="time"
                         tabKey={ro ? undefined : legStop(b, 'tsv')}
-                        ariaLabel={`${wpName} : TSV`}
+                        ariaLabel={formatMsg(m.ariaTsv, { name: wpName })}
                       >
                         {fmtMin(r.tsv)}
                       </Cell>
@@ -705,11 +700,11 @@ export function Sheet({
                     cls="report"
                     editCls="report-edit"
                     kind="multi"
-                    hint="Nom, fréquences…"
+                    hint={m.hintReport}
                     label={
                       wpLeg < 0
-                        ? 'Départ : report (nom, fréquences)'
-                        : `Branche ${wpLeg + 1} : report d'arrivée (nom, fréquences)`
+                        ? m.ariaReportDep
+                        : formatMsg(m.ariaReportArr, { n: wpLeg + 1 })
                     }
                     lineKind={(line, i) =>
                       classifyLine(line, {
@@ -735,13 +730,13 @@ export function Sheet({
                         top: u((top + top + h) / 2 - 11),
                         height: u(22),
                       }}
-                      title="Aérodrome"
+                      title={m.adTitle}
                     >
                       <input
                         type="checkbox"
                         data-tab={wpStop(wpId, 'ad')}
                         checked={wp.isAirfield}
-                        aria-label={`${wpName} : aérodrome`}
+                        aria-label={formatMsg(m.ariaAd, { name: wpName })}
                         onChange={(e) =>
                           wpLeg < 0
                             ? act.patchStart({
@@ -752,7 +747,7 @@ export function Sheet({
                               })
                         }
                       />
-                      <span>AD</span>
+                      <span>{m.ad}</span>
                     </label>
                   )}
                   <EditCell
@@ -764,11 +759,11 @@ export function Sheet({
                     h={h}
                     cls="obs"
                     kind="multi"
-                    hint="Observations…"
+                    hint={m.hintObs}
                     label={
                       wpLeg < 0
-                        ? 'Départ : observations'
-                        : `Branche ${wpLeg + 1} : observations`
+                        ? m.ariaObsDep
+                        : formatMsg(m.ariaObsArr, { n: wpLeg + 1 })
                     }
                     lineKind={(line) => classifyLine(line)}
                     value={wp.obs}
@@ -789,7 +784,7 @@ export function Sheet({
         {showFooter && (
           <>
             <Cell x={0} y={L.footY} w={X.z} h={L.footH} cls="foot-total">
-              Total
+              {m.total}
             </Cell>
             <Cell
               x={X.z}
@@ -810,10 +805,10 @@ export function Sheet({
               {fmtMin(result.totalTe)}
             </Cell>
             <Cell x={236} y={L.footY} w={51} h={L.footH} cls="foot-lbl right">
-              Bloc
+              {m.block}
             </Cell>
             <Cell x={382} y={L.footY} w={39} h={L.footH} cls="foot-lbl">
-              Vw
+              {m.wind}
             </Cell>
             <EditCell
               readOnly={ro}
@@ -824,7 +819,7 @@ export function Sheet({
               h={L.peachH}
               cls="foot-val"
               kind="num"
-              label="Vent : direction (°)"
+              label={m.windDir}
               value={flight.windDir}
               invalid={overMax(flight.windDir, 360)}
               display={windDir != null ? `${fmtNum(windDir, 0)}°` : ''}
@@ -839,7 +834,7 @@ export function Sheet({
               h={L.peachH}
               cls="foot-val vw-speed"
               kind="num"
-              label="Vent : vitesse (kt)"
+              label={m.windSpeed}
               value={flight.windSpeed}
               display={
                 <>
@@ -850,7 +845,7 @@ export function Sheet({
               onChange={(v) => act.patchFlight({ windSpeed: v })}
             />
             <Cell x={510} y={L.footY} w={60} h={L.footH} cls="foot-lbl right">
-              Xmax
+              {m.xmax}
             </Cell>
             <Cell
               x={570}
@@ -864,10 +859,10 @@ export function Sheet({
 
             {/* ───────── bottom boxes ───────── */}
             <Cell x={0} y={L.boxTitleY} w={156} h={20} cls="box-title">
-              Point tournant
+              {m.turningPoint}
             </Cell>
             <Cell x={156} y={L.boxTitleY} w={175} h={20} cls="box-title">
-              Déroutement
+              {m.diversion}
             </Cell>
             <Cell
               x={FUEL_X}
@@ -876,7 +871,7 @@ export function Sheet({
               h={20}
               cls="box-title"
             >
-              Fuel
+              {m.fuel}
             </Cell>
             <Cell
               x={FUEL_R}
@@ -885,10 +880,10 @@ export function Sheet({
               h={20}
               cls="box-title"
             >
-              Commentaires
+              {m.comments}
             </Cell>
 
-            {POINT_TOURNANT.map((t, i) => (
+            {turningPoint.map((t, i) => (
               <Cell
                 key={t}
                 x={4}
@@ -900,7 +895,7 @@ export function Sheet({
                 {t}
               </Cell>
             ))}
-            {DEROUTEMENT.map((t, i) => (
+            {diversion.map((t, i) => (
               <Cell
                 key={t}
                 x={160}
@@ -915,41 +910,41 @@ export function Sheet({
             {(
               [
                 {
-                  label: 'Trip:',
+                  label: m.fuelTrip,
                   minutes: hasTrip ? f.tripMin : 0,
                   val: hasTrip ? min(f.tripMin) : '',
                 },
                 {
-                  label: 'Cont.:',
+                  label: m.fuelCont,
                   minutes: hasTrip ? f.contMin : 0,
                   val: hasTrip ? min(f.contMin) : '',
                 },
                 {
-                  label: 'Alt:',
+                  label: m.fuelAlt,
                   minutes: f.altMin,
                   val: min(f.altMin),
                   key: 'altMin',
                 },
                 {
-                  label: 'Reserv:',
+                  label: m.fuelReserve,
                   minutes: f.reserveMin,
                   val: min(f.reserveMin),
                   key: 'reserveMin',
                 },
                 {
-                  label: 'Extra:',
+                  label: m.fuelExtra,
                   minutes: f.extraMin,
                   val: min(f.extraMin),
                   key: 'extraMin',
                 },
                 {
-                  label: 'Next:',
+                  label: m.fuelNext,
                   minutes: f.nextMin,
                   val: min(f.nextMin),
                   key: 'nextMin',
                 },
                 {
-                  label: 'Sum=',
+                  label: m.fuelSum,
                   minutes: f.totalMin,
                   val: min(f.totalMin),
                   sum: true,
@@ -990,7 +985,9 @@ export function Sheet({
                     h={ROW_H}
                     cls="box-row val"
                     kind="num"
-                    label={`Carburant : ${label.replace(':', '')} (minutes)`}
+                    label={formatMsg(m.fuelMinutes, {
+                      label: label.replace(/[:=]/g, ''),
+                    })}
                     value={flight[key]}
                     display={val}
                     onChange={(v) => act.patchFlight({ [key]: v })}
@@ -1035,8 +1032,8 @@ export function Sheet({
               <button
                 type="button"
                 data-tab={rowStop(start + k, 'insert')}
-                title={`Insérer une branche après la branche ${start + k + 1}`}
-                aria-label={`Insérer une branche après la branche ${start + k + 1}`}
+                title={formatMsg(m.insertAfter, { n: start + k + 1 })}
+                aria-label={formatMsg(m.insertAfter, { n: start + k + 1 })}
                 disabled={nLegs >= MAX_LEGS}
                 onClick={() => act.insertAfter(start + k)}
               >
@@ -1046,8 +1043,8 @@ export function Sheet({
                 type="button"
                 className="del"
                 data-tab={rowStop(start + k, 'remove')}
-                title={`Supprimer la branche ${start + k + 1}`}
-                aria-label={`Supprimer la branche ${start + k + 1}`}
+                title={formatMsg(m.removeLeg, { n: start + k + 1 })}
+                aria-label={formatMsg(m.removeLeg, { n: start + k + 1 })}
                 disabled={nLegs <= 1}
                 onClick={() => act.remove(start + k)}
               >
@@ -1065,7 +1062,7 @@ export function Sheet({
             data-tab="row:append"
             onClick={() => act.append()}
           >
-            + Ajouter une branche ({nLegs}/{MAX_LEGS})
+            {formatMsg(m.addLeg, { n: nLegs, max: MAX_LEGS })}
           </button>
         </div>
       )}
