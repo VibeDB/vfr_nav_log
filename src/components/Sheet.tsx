@@ -1115,17 +1115,6 @@ export function Sheet({
             >
               <button
                 type="button"
-                tabIndex={-1}
-                data-tab-after={legStop(start + k, 'rm')}
-                title={formatMsg(m.insertAfter, { n: start + k + 1 })}
-                aria-label={formatMsg(m.insertAfter, { n: start + k + 1 })}
-                disabled={nLegs >= MAX_LEGS}
-                onClick={() => act.insertAfter(start + k)}
-              >
-                +
-              </button>
-              <button
-                type="button"
                 className="del"
                 tabIndex={-1}
                 data-tab-after={legStop(start + k, 'rm')}
@@ -1135,6 +1124,17 @@ export function Sheet({
                 onClick={() => act.remove(start + k)}
               >
                 ×
+              </button>
+              <button
+                type="button"
+                tabIndex={-1}
+                data-tab-after={legStop(start + k, 'rm')}
+                title={formatMsg(m.insertAfter, { n: start + k + 1 })}
+                aria-label={formatMsg(m.insertAfter, { n: start + k + 1 })}
+                disabled={nLegs >= MAX_LEGS}
+                onClick={() => act.insertAfter(start + k)}
+              >
+                +
               </button>
             </div>
           ))}

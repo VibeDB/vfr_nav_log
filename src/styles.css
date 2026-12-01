@@ -169,7 +169,7 @@ button.primary {
   padding: 6px 14px;
 }
 
-/* band controls (+ / ×), screen only */
+/* band controls (× above +), screen only */
 .band-controls {
   position: absolute;
   left: 0;
