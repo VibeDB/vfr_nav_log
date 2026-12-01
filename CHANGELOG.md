@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This release is **v1.0.0.0**.
 
+## [Unreleased]
+
+### Fixed
+
+- A contingency outside 0–100 warns, instead of silently counting as 0%. The fuel sum still uses 0%.
+- When headwind makes ground speed zero or negative, the heading cell stays blank and the ground-speed warning is shown. Estimated time stays empty.
+- A magnetic track above 360 warns and is not used for heading or estimated time.
+
+### Changed
+
+- Fuel litres in the docs match the sheet: one decimal, trailing zero dropped.
+
 ## [1.0.0.0] - 2026-12-02
 
 ### Added

@@ -1,6 +1,5 @@
 /**
- * Nav-log calculations, ported 1:1 from docs/Log.xlsx (see excel-spec.md),
- * except where noted:
+ * Nav-log calculations, ported from docs/Log.xlsx, except where noted:
  *  - Nm restants = distance remaining at the START of each leg (the Excel's
  *    formula was inconsistent).
  *  - Totals only use the real legs (the Excel also summed a hidden copy).
@@ -18,8 +17,9 @@ export function roundHalfAway(x: number, digits = 0): number {
 }
 
 /**
- * Contingency percentage in [0, 100]. Empty, unparseable, or out of range → null
- * (the fuel sum then uses 0). Comma decimals are accepted.
+ * Contingency percentage in [0, 100]. Empty, unparseable, or out of range → null.
+ * computeFlight then uses 0 and, when the field is not empty, warns. Comma decimals
+ * are accepted.
  */
 export function contingencyPercent(
   raw: string | undefined | null,
@@ -105,8 +105,10 @@ export type FlightWarning =
   | { code: 'flow' }
   | { code: 'dist'; leg: number }
   | { code: 'rm'; leg: number }
+  | { code: 'rmRange'; leg: number }
   | { code: 'crosswind'; leg: number }
-  | { code: 'gs'; leg: number };
+  | { code: 'gs'; leg: number }
+  | { code: 'contingency' };
 
 /** Sum of the per-leg still-air times. Display only; fuel and TE are unchanged. */
 export function totalStillAirMin(legs: { tsv: number | null }[]): number {
@@ -176,6 +178,10 @@ export function computeFlight(f: Flight): FlightResult {
       warnings.push({ code: 'rm', leg: i + 1 });
       return r;
     }
+    if (rm > 360) {
+      warnings.push({ code: 'rmRange', leg: i + 1 });
+      return r;
+    }
     if (!tasOk) return r;
 
     const t = tas as number;
@@ -186,13 +192,14 @@ export function computeFlight(f: Flight): FlightResult {
       warnings.push({ code: 'crosswind', leg: i + 1 });
       return r;
     }
-    r.wca = roundHalfAway(deg(Math.asin(cross / t)), 0);
-    r.heading = mod360(rm + r.wca);
+    const wca = roundHalfAway(deg(Math.asin(cross / t)), 0);
     const gs = roundHalfAway(Math.sqrt(t * t - cross * cross) - head, 0);
     if (gs <= 0) {
       warnings.push({ code: 'gs', leg: i + 1 });
       return r;
     }
+    r.wca = wca;
+    r.heading = mod360(rm + wca);
     r.gs = gs;
     r.te = roundHalfAway((dist / gs) * 60, 1);
     totalTe += r.te;
@@ -206,7 +213,11 @@ export function computeFlight(f: Flight): FlightResult {
     return n !== null && n > 0 ? n : 0;
   };
   const tripMin = totalTe;
-  const contMin = ((contingencyPercent(f.contingencyPct) ?? 0) / 100) * tripMin;
+  const contPct = contingencyPercent(f.contingencyPct);
+  if (contPct === null && (f.contingencyPct ?? '').trim() !== '') {
+    warnings.push({ code: 'contingency' });
+  }
+  const contMin = ((contPct ?? 0) / 100) * tripMin;
   const altMin = min(f.altMin);
   const reserveMin = min(f.reserveMin);
   const extraMin = min(f.extraMin);

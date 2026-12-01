@@ -245,6 +245,37 @@ describe('edge cases', () => {
     expect(r.warnings).toContainEqual({ code: 'rm', leg: 1 });
   });
 
+  it('RM above 360 warns and is not used for heading or TE', () => {
+    const r = computeFlight(oneLeg('400', '10'));
+    expect(r.legs[0].rm).toBe(400);
+    expect(r.legs[0].heading).toBeNull();
+    expect(r.legs[0].te).toBeNull();
+    expect(r.legs[0].tsv).toBe(4.2);
+    expect(r.warnings).toContainEqual({ code: 'rmRange', leg: 1 });
+  });
+
+  it('headwind at or above TAS leaves TE and heading blank and warns', () => {
+    const f = oneLeg('90', '10', '90', '120');
+    f.tas = '100';
+    const r = computeFlight(f);
+    expect(r.legs[0].te).toBeNull();
+    expect(r.legs[0].heading).toBeNull();
+    expect(r.legs[0].gs).toBeNull();
+    expect(r.warnings).toContainEqual({ code: 'gs', leg: 1 });
+  });
+
+  it('an out-of-range contingency warns and counts as 0%', () => {
+    const f = oneLeg('90', '10');
+    f.contingencyPct = '150';
+    const bad = computeFlight(f);
+    expect(bad.fuel.contMin).toBe(0);
+    expect(bad.warnings).toContainEqual({ code: 'contingency' });
+    f.contingencyPct = '';
+    expect(computeFlight(f).warnings).not.toContainEqual({
+      code: 'contingency',
+    });
+  });
+
   it('Next minutes are added to the fuel plan', () => {
     const f = exampleFlight();
     f.nextMin = '10';

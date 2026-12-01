@@ -99,8 +99,9 @@ Nm rest. = total distance − distance of the legs before this one   (remaining 
 Fuel = (ΣTE · (1 + Cont% / 100) + Alt + Réserve + Extra + Next) · L/h / 60
 ```
 
-Times print as whole minutes. Fuel litres are rounded to the nearest litre. Sums use the unrounded
-values. Wind direction uses the same reference as RM. The app does not apply magnetic variation.
+Times print as whole minutes. Each fuel litre figure prints to 1 decimal, with a trailing
+zero dropped. The fuel sum is computed from the unrounded minutes, then shown the same way.
+Wind direction uses the same reference as RM. The app does not apply magnetic variation.
 
 Nm restants follows one rule: remaining distance at the start of the leg. Totals use only the real
 legs.

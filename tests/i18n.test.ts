@@ -55,5 +55,10 @@ describe('dictionaries', () => {
     expect(formatWarning(fr, warning)).toMatch(/Branche 2/);
     expect(formatWarning(en, warning)).toMatch(/Leg 2/);
     expect(formatWarning(en, warning)).not.toMatch(/Branche/);
+    expect(formatWarning(fr, { code: 'rmRange', leg: 1 })).toMatch(/360/);
+    expect(formatWarning(en, { code: 'rmRange', leg: 1 })).toMatch(/360/);
+    expect(formatWarning(fr, { code: 'contingency' })).toMatch(/0 %/);
+    expect(formatWarning(en, { code: 'contingency' })).toMatch(/0%/);
+    expect(formatWarning(en, { code: 'gs', leg: 1 })).toMatch(/groundspeed/i);
   });
 });

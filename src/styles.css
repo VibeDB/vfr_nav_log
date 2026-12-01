@@ -159,9 +159,6 @@ button.primary {
 .print-pages {
   display: none;
 }
-.copy2 {
-  display: none;
-}
 .sheet-frame {
   position: relative;
   padding-left: var(--gutter);

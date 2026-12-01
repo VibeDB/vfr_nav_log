@@ -103,9 +103,11 @@ export const fr = {
   warnWindDir: 'Direction du vent manquante (vent ignoré).',
   warnDist: 'Branche {n} : distance invalide.',
   warnRm: 'Branche {n} : RM manquante (cap et TE non calculés).',
+  warnRmRange: 'Branche {n} : RM supérieur à 360 (cap et TE non calculés).',
   warnCross: 'Branche {n} : vent travers ≥ TAS, route impossible.',
   warnGs: 'Branche {n} : vitesse sol ≤ 0, route impossible.',
   warnFlow: 'Consommation manquante ou invalide.',
+  warnContingency: 'Contingence invalide (0–100) : le calcul utilise 0 %.',
 } as const;
 
 type Shape<T> = T extends string ? string : { [K in keyof T]: Shape<T[K]> };
@@ -196,9 +198,11 @@ export const en: Messages = {
   warnWindDir: 'Wind direction missing (wind ignored).',
   warnDist: 'Leg {n}: invalid distance.',
   warnRm: 'Leg {n}: MT missing (heading and ETE not computed).',
+  warnRmRange: 'Leg {n}: MT above 360 (heading and ETE not computed).',
   warnCross: 'Leg {n}: crosswind ≥ TAS, route impossible.',
   warnGs: 'Leg {n}: groundspeed ≤ 0, route impossible.',
   warnFlow: 'Fuel flow missing or invalid.',
+  warnContingency: 'Contingency invalid (0–100); the calculation uses 0%.',
 };
 
 export const dictionaries: Record<Lang, Messages> = { fr, en };
@@ -244,9 +248,13 @@ export function formatWarning(m: Messages, w: FlightWarning): string {
       return formatMsg(m.warnDist, { n: w.leg });
     case 'rm':
       return formatMsg(m.warnRm, { n: w.leg });
+    case 'rmRange':
+      return formatMsg(m.warnRmRange, { n: w.leg });
     case 'crosswind':
       return formatMsg(m.warnCross, { n: w.leg });
     case 'gs':
       return formatMsg(m.warnGs, { n: w.leg });
+    case 'contingency':
+      return m.warnContingency;
   }
 }

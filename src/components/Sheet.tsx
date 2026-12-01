@@ -221,10 +221,6 @@ export function Sheet({
 
   const blockTop = (k: number) => (k === 0 ? HDR_RIGHT : Y(k) - L.half);
   const blockBot = (k: number) => Math.min(Y(k) + L.half, L.footY);
-  // The arrival arrow above the Total row keeps its upper half only.
-  // Below the point the edge is the TE/HE line, so the Total cell stays a rectangle.
-  const chevBottom = (k: number) =>
-    showLegTotals && k === bandCount ? Y(k) : blockBot(k);
   const headerRightH = HDR_RIGHT;
 
   return (
@@ -339,7 +335,7 @@ export function Sheet({
               showLegTotals && k === bandCount ? null : (
                 <polygon
                   key={`chev${k}`}
-                  points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${chevBottom(k)}`}
+                  points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${blockBot(k)}`}
                   fill="#fff"
                 />
               ),
@@ -413,7 +409,7 @@ export function Sheet({
                 {k > 0 && !(showLegTotals && k === bandCount) && (
                   <polyline
                     strokeWidth="1"
-                    points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${chevBottom(k)}`}
+                    points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${blockBot(k)}`}
                   />
                 )}
               </g>
