@@ -19,7 +19,7 @@ node .cursor/skills/verify-vfr-nav-log/verify.mjs launch
 
 This runs `npm run dev -- --host 127.0.0.1 --port 5199 --strictPort` (override the port with `VERIFY_PORT`). It is ready when `GET /` returns 200 and the HTML contains `id="root"`. The pid and URL are written to `artifacts/verify/instance.json`. The server log is `artifacts/verify/dev.log`.
 
-A fresh page shows the title `Log de nav VFR` and an empty flight with as many blank legs as fit on one printed page. It does not show `LFPN`.
+A fresh page shows the title `Log de nav VFR` and an empty flight with six blank legs. It does not show `LFPN`.
 
 ## Doctor
 

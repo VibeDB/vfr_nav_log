@@ -6,7 +6,7 @@ This directory is the maintained source for verifying the user-facing behavior o
 
 - Launch with `node .cursor/skills/verify-vfr-nav-log/verify.mjs launch` so the app is at `http://127.0.0.1:5199/` (or `VERIFY_PORT`). Run `doctor` and require the recorded pid, port, and a 200 response that contains `id="root"`.
 - Never drive an instance that was not started by this verification run.
-- Start from a new Playwright context with empty storage. French is the default. The sheet is an empty flight with as many blank legs as fit on one printed page and does not contain `LFPN`.
+- Start from a new Playwright context with empty storage. French is the default. The sheet is an empty flight with six blank legs and does not contain `LFPN`.
 
 ## Driving conventions
 

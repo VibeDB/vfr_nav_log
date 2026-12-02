@@ -1,4 +1,3 @@
-import { BANDS_WITH_FOOTER } from './layout';
 import { convertSpeed, parseSpeedUnit } from './units';
 import { MAX_LEGS, type Flight, type Leg, type Waypoint } from './types';
 
@@ -52,7 +51,7 @@ export function blankForm(bands: number): Flight {
 
 export const newFlight = (): Flight => ({
   start: emptyWaypoint(),
-  legs: Array.from({ length: BANDS_WITH_FOOTER }, emptyLeg),
+  legs: Array.from({ length: 6 }, emptyLeg),
   windDir: '',
   windSpeed: '',
   blockOut: '',
