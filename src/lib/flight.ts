@@ -168,6 +168,21 @@ export const insertLegAfter = (f: Flight, i: number): Flight => {
   return { ...f, legs };
 };
 
+/**
+ * Add a blank leg just below `after`. `null` means no current row, so the leg
+ * goes at the end. No-op at MAX_LEGS. `index` is the new leg, for moving focus.
+ */
+export function addLegBelow(
+  f: Flight,
+  after: number | null,
+): { flight: Flight; index: number | null } {
+  if (f.legs.length >= MAX_LEGS) return { flight: f, index: null };
+  if (after != null && after >= 0 && after < f.legs.length) {
+    return { flight: insertLegAfter(f, after), index: after + 1 };
+  }
+  return { flight: appendLeg(f), index: f.legs.length };
+}
+
 /** Remove leg `i` with its arrival waypoint text (no-op when only one leg is left). */
 export const removeLegAt = (f: Flight, i: number): Flight =>
   f.legs.length <= 1 || i < 0 || i >= f.legs.length

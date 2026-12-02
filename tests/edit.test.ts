@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { computeFlight, totalStillAirMin } from '../src/lib/calc';
+import { editTabOrder } from '../src/lib/tabOrder';
 import { exampleFlight } from '../src/lib/example';
 import {
+  addLegBelow,
   appendLeg,
   blankForm,
   insertLegAfter,
@@ -97,6 +99,63 @@ describe('edit operations', () => {
     expect(g.legs[2].dist).toBe('');
     // totals unchanged until the new leg gets a distance
     expect(computeFlight(g).totalDist).toBe(47);
+  });
+
+  it('addLegBelow inserts under the current row and leaves totals unchanged', () => {
+    const f = exampleFlight();
+    const before = computeFlight(f);
+    const mid = addLegBelow(f, 1);
+    expect(mid.index).toBe(2);
+    expect(mid.flight.start).toEqual(f.start);
+    expect(mid.flight.legs.map((l) => l.report)).toEqual([
+      f.legs[0].report,
+      f.legs[1].report,
+      '',
+      f.legs[2].report,
+      f.legs[3].report,
+    ]);
+    const after = computeFlight(mid.flight);
+    expect(after.totalDist).toBe(before.totalDist);
+    expect(after.totalTe).toBe(before.totalTe);
+    expect(after.fuel).toEqual(before.fuel);
+    expect(totalStillAirMin(after.legs)).toBe(totalStillAirMin(before.legs));
+    expect(after.legs.map((l) => l.nmRemaining)).toEqual([
+      before.legs[0].nmRemaining,
+      before.legs[1].nmRemaining,
+      null,
+      before.legs[2].nmRemaining,
+      before.legs[3].nmRemaining,
+    ]);
+    const order = editTabOrder(mid.flight.legs.length);
+    expect(order.indexOf('leg:1:rm') + 1).toBe(order.indexOf('leg:2:zVol'));
+    expect(order.indexOf('leg:2:rm') + 1).toBe(order.indexOf('leg:3:zVol'));
+    expect(order.indexOf('wp:1:report') + 1).toBe(order.indexOf('wp:2:report'));
+    expect(order.indexOf('wp:2:obs') + 1).toBe(order.indexOf('wp:3:obs'));
+  });
+
+  it('addLegBelow appends when there is no current row, including below the last row', () => {
+    const f = exampleFlight();
+    const before = computeFlight(f);
+    const end = addLegBelow(f, null);
+    expect(end.index).toBe(f.legs.length);
+    expect(end.flight.legs.map((l) => l.report.split('\n')[0])).toEqual([
+      'Etangs HOL',
+      'PT SW',
+      'PT W',
+      'LFPT',
+      '',
+    ]);
+    expect(computeFlight(end.flight).totalDist).toBe(before.totalDist);
+    expect(computeFlight(end.flight).fuel).toEqual(before.fuel);
+    const belowLast = addLegBelow(f, f.legs.length - 1);
+    expect(belowLast.index).toBe(f.legs.length);
+    expect(belowLast.flight.legs.at(-1)?.dist).toBe('');
+    expect(belowLast.flight.legs.at(-2)?.report.split('\n')[0]).toBe('LFPT');
+
+    let full = f;
+    while (full.legs.length < MAX_LEGS) full = appendLeg(full);
+    expect(addLegBelow(full, 0)).toEqual({ flight: full, index: null });
+    expect(addLegBelow(full, null)).toEqual({ flight: full, index: null });
   });
 
   it('removeLegAt drops the leg and its arrival waypoint text', () => {
