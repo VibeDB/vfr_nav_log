@@ -48,6 +48,16 @@ h1 {
   margin: 0 auto 8px;
   font-size: 1.4rem;
   text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.app-logo {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  display: block;
 }
 .sidebar {
   grid-column: 1;

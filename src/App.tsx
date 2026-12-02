@@ -290,7 +290,16 @@ export default function App() {
         <p className="print-version">v{APP_VERSION}</p>
         <div className="workspace">
           <div className="sheet-head screen-only">
-            <h1>{m.title}</h1>
+            <h1>
+              <img
+                className="app-logo"
+                src={`${import.meta.env.BASE_URL}icons/icon-128.png`}
+                alt=""
+                width={64}
+                height={64}
+              />
+              {m.title}
+            </h1>
             <p className="status" role="status">
               {status}
             </p>
