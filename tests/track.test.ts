@@ -1,4 +1,10 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { LanguageProvider } from '../src/components/I18n';
+import { RoutePlot } from '../src/components/RoutePlot';
+import { computeFlight } from '../src/lib/calc';
+import { exampleFlight } from '../src/lib/example';
 import {
   computeTrack,
   labelOffset,
@@ -86,6 +92,25 @@ describe('computeTrack', () => {
     const off = labelOffset(0, 0, 0, 10, 5, 5);
     expect(off.x * 0 + off.y * 10).toBeCloseTo(0, 8);
     expect(points).toEqual(before);
+  });
+
+  it('omits Imprimer when a gap makes the route invalid', () => {
+    const flight = exampleFlight();
+    flight.legs[1].dist = '';
+    flight.legs[1].rm = '';
+    const html = renderToStaticMarkup(
+      createElement(LanguageProvider, {
+        lang: 'fr',
+        children: createElement(RoutePlot, {
+          flight,
+          result: computeFlight(flight),
+          onClose: () => undefined,
+        }),
+      }),
+    );
+    expect(html).toContain('Fermer');
+    expect(html).toContain('Branche 2');
+    expect(html).not.toContain('Imprimer');
   });
 
   it('hides the time label only on a very short leg', () => {

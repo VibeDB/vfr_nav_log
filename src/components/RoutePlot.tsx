@@ -115,14 +115,11 @@ export function RoutePlot({
         <div className="route-plot-bar">
           <h2 id="route-plot-title">{m.routePlot}</h2>
           <div className="route-plot-actions">
-            <button
-              type="button"
-              className="primary"
-              onClick={printPlot}
-              disabled={gap}
-            >
-              {m.print}
-            </button>
+            {!gap && (
+              <button type="button" className="primary" onClick={printPlot}>
+                {m.print}
+              </button>
+            )}
             <button type="button" onClick={onClose}>
               {m.close}
             </button>

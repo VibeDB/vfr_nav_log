@@ -26,6 +26,6 @@ Preconditions:
 ## Gotchas
 
 - A leg is drawn only when both the distance and the RM are filled. Blank rows at the start or the end are left out.
-- A blank row between two drawn legs shows an error and no plot. Imprimer in the popup stays disabled.
+- A blank row between two drawn legs shows an error and no plot. The popup then shows Fermer only.
 - A very short leg has a heading label and no time label.
 - There is no zoom, pan, or map background.
