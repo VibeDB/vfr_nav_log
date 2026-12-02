@@ -274,3 +274,6 @@ The following two points appear in earlier working notes, but **could not be con
 
 83. 2026-12-02 15:48 — "for the undo / redo, no buttons, only keyboard shortcuts"
    → Result: The sidebar buttons, their labels, and their styles are removed. Ctrl/Cmd+Z undoes and Ctrl/Cmd+Shift+Z redoes. A focused text field keeps the browser undo. History is still the last 15 in-memory steps. Branch `cursor/undo-redo-0127`; not on `develop` yet.
+
+84. 2026-12-02 15:53 — "remove Ctrl/Cmd+Shift+Z and use Ctrl+Y to redo"
+   → Result: Ctrl/Cmd+Z still undoes. Redo is Ctrl+Y and Cmd+Y. Shift+Z is no longer redo. A focused text field is unchanged. Branch `cursor/undo-redo-0127`; not on `develop` yet.

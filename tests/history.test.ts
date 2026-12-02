@@ -143,7 +143,7 @@ describe('edit history', () => {
         shiftKey: true,
         altKey: false,
       }),
-    ).toBe('redo');
+    ).toBeNull();
     expect(
       historyShortcut({
         key: 'y',
@@ -152,7 +152,16 @@ describe('edit history', () => {
         shiftKey: false,
         altKey: false,
       }),
-    ).toBeNull();
+    ).toBe('redo');
+    expect(
+      historyShortcut({
+        key: 'y',
+        ctrlKey: false,
+        metaKey: true,
+        shiftKey: false,
+        altKey: false,
+      }),
+    ).toBe('redo');
     expect(editingTextField({ tagName: 'textarea', type: '' })).toBe(true);
     expect(editingTextField({ tagName: 'input', type: 'text' })).toBe(true);
     expect(editingTextField({ tagName: 'input', type: 'checkbox' })).toBe(

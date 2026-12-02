@@ -64,7 +64,7 @@ Next, and Commentaires. Sidebar buttons, the language flags, the AD checkboxes, 
 **×** / **+** / add-leg controls are mouse-only. In a multi-line cell, Enter adds a line and
 Ctrl/Cmd+Enter or Tab leaves it. Esc leaves the cell. Leaving a field is one undo step.
 Ctrl/Cmd+Z undoes when focus is not in a text field; while typing, that shortcut stays with the
-field. Ctrl/Cmd+Shift+Z redoes. History keeps 15 steps and is cleared on reload.
+field. Ctrl+Y or Cmd+Y redoes. History keeps 15 steps and is cleared on reload.
 
 The **×** above **+** on each band removes that leg. The **+** inserts a blank row directly under
 that leg's Report name, which stays on the boundary beneath the band. **+ Ajouter une branche**
