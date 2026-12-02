@@ -52,7 +52,8 @@ Dist., Nm left, MT, TAS time, ETE, ETA, and ATA. The title stays **Log de nav VF
 beside it (km/h or kt), fuel flow (default 53 L/h, or US G/h) beside it, and contingency %
 (default 10, range 0–100).
 **Route** holds
-**Nouveau vol**, **Importer**, and **Exporter**. **Navlog** holds **Imprimer**. The FR/EN flags sit
+**Nouveau vol**, **Importer**, and **Exporter**. **Navlog** holds **Annuler**, **Rétablir**, and **Imprimer**.
+The FR/EN flags sit
 at the bottom. **Nouveau vol** clears the legs and keeps the aircraft and fuel settings. **Importer**
 and **Exporter** read and write the flight as JSON. Import and export messages, and calculation
 warnings, sit under the title. The fuel minute boxes stay on the sheet.
@@ -62,7 +63,9 @@ fuel flow, the L/h or G/h unit, contingency, then each leg's Z vol, Z sécu, Dis
 every Observations, then Bloc off, Bloc on, wind direction, wind speed, fuel Alt, Reserv, Extra,
 Next, and Commentaires. Sidebar buttons, the language flags, the AD checkboxes, and the row
 **×** / **+** / add-leg controls are mouse-only. In a multi-line cell, Enter adds a line and
-Ctrl/Cmd+Enter or Tab leaves it. Esc leaves the cell.
+Ctrl/Cmd+Enter or Tab leaves it. Esc leaves the cell. Leaving a field is one undo step.
+Ctrl/Cmd+Z undoes when focus is not in a text field; while typing, that shortcut stays with the
+field. Ctrl/Cmd+Shift+Z and Ctrl+Y redo. History keeps 15 steps and is cleared on reload.
 
 The **×** above **+** on each band removes that leg. The **+** inserts a blank row directly under
 that leg's Report name, which stays on the boundary beneath the band. **+ Ajouter une branche**

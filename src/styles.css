@@ -130,6 +130,23 @@ h1 {
   padding: 4px 8px;
   font-size: 0.78rem;
 }
+.history-btns {
+  display: flex;
+  gap: 6px;
+}
+.history-btns button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: auto;
+  flex: 1;
+  padding: 4px 6px;
+  font-size: 0.72rem;
+}
+.history-btns svg {
+  flex: none;
+}
 .sidebar-foot {
   padding-top: 8px;
   border-top: 1px solid var(--line);
