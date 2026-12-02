@@ -34,7 +34,7 @@ CI runs tests, lint, and build on every pull request. After CI is green, Code Au
 
 ### 5. Ship — Max
 
-Max reviews the green pull request and its preview link, then merges. Working branches merge to `develop`. A merge to `main` publishes `dist` to the root of the `gh-pages` branch. GitHub Pages is served from that branch. Each pull request is previewed by `rossjrw/pr-preview-action` at `pr-preview/pr-N/` on `gh-pages`, and the preview link is posted on the pull request. Closing the pull request removes that folder.
+Max reviews the green pull request, then merges. Working branches merge to `develop`, which publishes a standing preview at https://vibedb.github.io/vfr_nav_log/develop/ (`gh-pages/develop/`). A merge to `main` publishes `dist` to the root of the `gh-pages` branch and does not delete `develop/`. GitHub Pages is served from that branch.
 
 **Handoff:** change is on `main`, and the live site updates from `gh-pages`.
 
@@ -61,5 +61,5 @@ After ship (and after any escalation), write recurring review findings into `AGE
 - Base every working branch on `develop`.
 - Acceptance criteria are checkable "done when" statements, copied from issue to PR.
 - Max is the only merge gate. Check loops without him until the 2-round limit.
-- Production is the `gh-pages` root after a merge to `main`. Previews are `pr-preview/pr-N/`, linked from the pull request.
+- Production is the `gh-pages` root after a merge to `main`. The standing preview of `develop` is https://vibedb.github.io/vfr_nav_log/develop/.
 - A push to `develop` publishes a standing preview at https://vibedb.github.io/vfr_nav_log/develop/ (`gh-pages/develop/`).

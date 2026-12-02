@@ -8,8 +8,7 @@ Closes #
 
 ## How verified
 
-- [ ] Tests (what ran, or why none were added)
-- [ ] Preview: 
+- [ ] Tests (what ran, or why none were added) 
 
 ## Acceptance criteria
 

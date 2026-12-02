@@ -32,11 +32,11 @@ API typescript-eslint can load). Vite's `base` is `./`, so the built files load 
 or from a project path such as GitHub Pages. The working branch is `develop`.
 
 The live app is [https://vibedb.github.io/vfr_nav_log/](https://vibedb.github.io/vfr_nav_log/).
-A push to `main` publishes `dist` to the root of the `gh-pages` branch and leaves `pr-preview/`
-in place. A pull request gets a preview at
-`https://vibedb.github.io/vfr_nav_log/pr-preview/pr-<number>/`, and that folder is removed when
-the pull request closes. Pages has to be set to deploy from the `gh-pages` branch (folder `/`)
-for those URLs to update.
+A push to `develop` publishes the same build to
+[https://vibedb.github.io/vfr_nav_log/develop/](https://vibedb.github.io/vfr_nav_log/develop/).
+A push to `main` publishes `dist` to the root of the `gh-pages` branch and does not delete
+`develop/`. Pages has to be set to deploy from the `gh-pages` branch (folder `/`) for those
+URLs to update.
 
 Icons: `public/favicon.ico`, `public/favicon-32.png`, `public/apple-touch-icon.png`,
 `public/icons/`, and `public/site.webmanifest` (linked from `index.html`).
