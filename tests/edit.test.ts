@@ -101,19 +101,41 @@ describe('edit operations', () => {
     expect(computeFlight(g).totalDist).toBe(47);
   });
 
-  it('addLegBelow inserts under the current row and leaves totals unchanged', () => {
-    const f = exampleFlight();
+  it('inserts the blank row directly under the clicked leg’s Report name', () => {
+    const leg = (report: string, dist: string, zVol: string, rm: string) => ({
+      ...exampleFlight().legs[0],
+      report,
+      obs: '',
+      dist,
+      zVol,
+      rm,
+      isAirfield: false,
+    });
+    const f = {
+      ...exampleFlight(),
+      start: { ...exampleFlight().start, report: 'A', obs: '' },
+      legs: [
+        leg('fqsd', '12', 'fqsdf', '12'),
+        leg('next', '20', '2000', '30'),
+        leg('B', '30', '1500', '40'),
+      ],
+    };
     const before = computeFlight(f);
-    const mid = addLegBelow(f, 1);
-    expect(mid.index).toBe(2);
-    expect(mid.flight.start).toEqual(f.start);
-    expect(mid.flight.legs.map((l) => l.report)).toEqual([
-      f.legs[0].report,
-      f.legs[1].report,
-      '',
-      f.legs[2].report,
-      f.legs[3].report,
-    ]);
+    // Band 0 shows fqsdf / 12 Nm / 12°. "fqsd" is the name on the boundary under it.
+    const mid = addLegBelow(f, 0);
+    expect(mid.index).toBe(1);
+    expect([
+      mid.flight.start.report,
+      ...mid.flight.legs.map((l) => l.report),
+    ]).toEqual(['A', 'fqsd', '', 'next', 'B']);
+    expect(mid.flight.legs[0]).toMatchObject({
+      report: 'fqsd',
+      dist: '12',
+      zVol: 'fqsdf',
+      rm: '12',
+    });
+    expect(mid.flight.legs[1]).toMatchObject({ report: '', dist: '' });
+    expect(mid.flight.legs[2]).toMatchObject({ report: 'next', dist: '20' });
     const after = computeFlight(mid.flight);
     expect(after.totalDist).toBe(before.totalDist);
     expect(after.totalTe).toBe(before.totalTe);
@@ -121,19 +143,17 @@ describe('edit operations', () => {
     expect(totalStillAirMin(after.legs)).toBe(totalStillAirMin(before.legs));
     expect(after.legs.map((l) => l.nmRemaining)).toEqual([
       before.legs[0].nmRemaining,
-      before.legs[1].nmRemaining,
       null,
+      before.legs[1].nmRemaining,
       before.legs[2].nmRemaining,
-      before.legs[3].nmRemaining,
     ]);
     const order = editTabOrder(mid.flight.legs.length);
-    expect(order.indexOf('leg:1:rm') + 1).toBe(order.indexOf('leg:2:zVol'));
-    expect(order.indexOf('leg:2:rm') + 1).toBe(order.indexOf('leg:3:zVol'));
+    expect(order.indexOf('leg:0:rm') + 1).toBe(order.indexOf('leg:1:zVol'));
+    expect(order.indexOf('wp:0:report') + 1).toBe(order.indexOf('wp:1:report'));
     expect(order.indexOf('wp:1:report') + 1).toBe(order.indexOf('wp:2:report'));
-    expect(order.indexOf('wp:2:obs') + 1).toBe(order.indexOf('wp:3:obs'));
   });
 
-  it('addLegBelow appends when there is no current row, including below the last row', () => {
+  it('addLegBelow appends only when there is no current row', () => {
     const f = exampleFlight();
     const before = computeFlight(f);
     const end = addLegBelow(f, null);
@@ -147,10 +167,17 @@ describe('edit operations', () => {
     ]);
     expect(computeFlight(end.flight).totalDist).toBe(before.totalDist);
     expect(computeFlight(end.flight).fuel).toEqual(before.fuel);
-    const belowLast = addLegBelow(f, f.legs.length - 1);
-    expect(belowLast.index).toBe(f.legs.length);
-    expect(belowLast.flight.legs.at(-1)?.dist).toBe('');
-    expect(belowLast.flight.legs.at(-2)?.report.split('\n')[0]).toBe('LFPT');
+    const underFirst = addLegBelow(f, 0);
+    expect(underFirst.index).toBe(1);
+    expect(underFirst.flight.legs[0].report.split('\n')[0]).toBe('Etangs HOL');
+    expect(underFirst.flight.legs[0].dist).toBe(f.legs[0].dist);
+    expect(underFirst.flight.legs[1].report).toBe('');
+    expect(underFirst.flight.legs[2].report.split('\n')[0]).toBe('PT SW');
+    const afterLastName = addLegBelow(f, f.legs.length);
+    expect(afterLastName.index).toBe(f.legs.length);
+    expect(afterLastName.flight.legs.at(-2)?.report.split('\n')[0]).toBe(
+      'LFPT',
+    );
 
     let full = f;
     while (full.legs.length < MAX_LEGS) full = appendLeg(full);

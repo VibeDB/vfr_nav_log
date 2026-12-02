@@ -21,7 +21,7 @@ Preconditions:
 - `doctor` is healthy. Import the sample first through the file input so the sheet shows four legs and the button reads `+ Ajouter une branche (4/20)`. There is no scripted `drive legs-add-remove` yet.
 
 - **Append.** With no leg cell focused, click `button` whose name matches `Ajouter une branche`. The label becomes `(5/20)` and the new empty leg is last. Reload: `localStorage` has five legs.
-- **Insert.** Click `Insérer une branche après la branche 1`. The old second report `PT SW` moves down. The new leg's distance textbox is empty, and focus is on the new row. The same button under the sheet does this when a leg cell is focused.
+- **Insert.** Click `Insérer une branche après la branche 1`, the + on the leg that ends at `Etangs HOL`. A blank report appears directly under `Etangs HOL`. `PT SW` stays on the next leg. The new distance cell is empty, and focus is on the new row. The button under the sheet does the same when that leg is focused.
 - **Remove.** Click `Supprimer la branche 1`. `Etangs HOL` is gone and the count in the append button drops by one.
 - **Proof.** Screenshot the sheet after each action and save the reloaded flight JSON. A longer flight (enough legs to pass one page) is a separate check: under print media, `.print-pages .sheet` count is greater than two.
 

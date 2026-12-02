@@ -64,9 +64,10 @@ Next, and Commentaires. Sidebar buttons, the language flags, the AD checkboxes, 
 **×** / **+** / add-leg controls are mouse-only. In a multi-line cell, Enter adds a line and
 Ctrl/Cmd+Enter or Tab leaves it. Esc leaves the cell.
 
-The **×** above **+** on each band removes that leg or inserts one below it. **+ Ajouter une branche**
-(English: **+ Add a leg**) sits under the sheet: it inserts below the leg being edited, or at the
-end when no leg is current. Focus moves to the new row. A flight has 1 to 20 legs. Each band keeps the Excel
+The **×** above **+** on each band removes that leg. The **+** inserts a blank row directly under
+that leg's Report name, which stays on the boundary beneath the band. **+ Ajouter une branche**
+(English: **+ Add a leg**) does the same for the focused leg, or appends when no leg is current.
+Focus moves to the new row. A flight has 1 to 20 legs. Each band keeps the Excel
 height. The sheet grows on screen. The AD checkbox beside Report marks an airfield. The first Report
 line is then bold red. Any other Report line, and any Observations line, is green when it contains a
 frequency. In Observations, only those frequency lines are bold. Other Observations lines use the

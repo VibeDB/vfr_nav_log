@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   adjacentStop,
   editTabOrder,
+  insertIndexFromStop,
   legIndexFromStop,
   presentStops,
 } from '../src/lib/tabOrder';
@@ -74,6 +75,14 @@ describe('edit tab order', () => {
     expect(order.indexOf('bloc:in') + 1).toBe(order.indexOf('wind:dir'));
     expect(order.indexOf('wind:speed')).toBeLessThan(order.indexOf('fuel:alt'));
     expect(order.at(-1)).toBe('comments');
+  });
+
+  it('inserts under the Report name of the focused leg', () => {
+    expect(insertIndexFromStop('leg:1:dist')).toBe(1);
+    expect(insertIndexFromStop('wp:1:report')).toBe(1);
+    expect(insertIndexFromStop('wp:start:obs')).toBeNull();
+    expect(insertIndexFromStop('top:tas')).toBeNull();
+    expect(insertIndexFromStop(undefined)).toBeNull();
   });
 
   it('reads the current leg from a leg or arrival stop, not from the chrome', () => {

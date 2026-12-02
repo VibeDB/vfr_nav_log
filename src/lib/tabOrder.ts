@@ -43,12 +43,28 @@ export function legIndexFromStop(
   return m ? Number(m[1]) : null;
 }
 
-/** Leg of the focused control, from its tab stop or the stop it sits after. */
-export function legIndexFromElement(el: Element | null): number | null {
+/**
+ * Leg whose end waypoint a focused stop should insert under.
+ * The Report name is drawn on the boundary under that leg's band, so a leg
+ * field and its arrival name are the same row. The departure is not a leg.
+ */
+export function insertIndexFromStop(
+  key: string | null | undefined,
+): number | null {
+  if (!key) return null;
+  const leg = /^leg:(\d+):/.exec(key);
+  if (leg) return Number(leg[1]);
+  const wp = /^wp:(\d+):/.exec(key);
+  if (wp) return Number(wp[1]);
+  return null;
+}
+
+/** Insert index of the focused control, from its tab stop or the stop it sits after. */
+export function insertIndexFromElement(el: Element | null): number | null {
   if (!(el instanceof HTMLElement)) return null;
   const keyed = el.closest<HTMLElement>('[data-tab], [data-tab-after]');
   if (!keyed) return null;
-  return legIndexFromStop(keyed.dataset.tab ?? keyed.dataset.tabAfter);
+  return insertIndexFromStop(keyed.dataset.tab ?? keyed.dataset.tabAfter);
 }
 
 /** Full sequence for `legCount` legs, including stops the sheet may not render. */

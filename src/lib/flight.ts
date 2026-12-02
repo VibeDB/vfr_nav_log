@@ -169,18 +169,22 @@ export const insertLegAfter = (f: Flight, i: number): Flight => {
 };
 
 /**
- * Add a blank leg just below `after`. `null` means no current row, so the leg
- * goes at the end. No-op at MAX_LEGS. `index` is the new leg, for moving focus.
+ * Insert a blank leg directly under leg `at`.
+ *
+ * The Report name is that leg's end waypoint, drawn on the boundary under
+ * its band. The blank row follows that name, so the clicked leg keeps it.
+ * `null`, or an index that is not a leg, appends. No-op at MAX_LEGS.
+ * `index` is the new leg, for moving focus.
  */
 export function addLegBelow(
   f: Flight,
-  after: number | null,
+  at: number | null,
 ): { flight: Flight; index: number | null } {
   if (f.legs.length >= MAX_LEGS) return { flight: f, index: null };
-  if (after != null && after >= 0 && after < f.legs.length) {
-    return { flight: insertLegAfter(f, after), index: after + 1 };
+  if (at == null || at < 0 || at >= f.legs.length) {
+    return { flight: appendLeg(f), index: f.legs.length };
   }
-  return { flight: appendLeg(f), index: f.legs.length };
+  return { flight: insertLegAfter(f, at), index: at + 1 };
 }
 
 /** Remove leg `i` with its arrival waypoint text (no-op when only one leg is left). */
