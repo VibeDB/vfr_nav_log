@@ -44,6 +44,11 @@ import { EditCell } from './EditCell';
 import { pos, u } from './pos';
 
 const W = SHEET_W;
+/**
+ * Outer corner radius in design units. At the usual 1.3px screen scale this
+ * is about 8px, the same as the sidebar's border-radius.
+ */
+const OUTER_R = 6;
 const X = COL_RIGHT;
 const TIP = 207; // x of the chevron tip
 /** First-row hatch: same shape as before, shifted so its right edge is the TE/HE line. */
@@ -184,6 +189,7 @@ export function Sheet({
   ];
   const act = actions as SheetActions; // only dereferenced when !ro
   const hatchId = 'hatch' + useId().replace(/:/g, '');
+  const cornerId = 'corner' + hatchId;
 
   const nLegs = Math.max(1, flight.legs.length);
   const start = slice?.start ?? 0;
@@ -257,312 +263,335 @@ export function Sheet({
                 strokeWidth="1.6"
               />
             </pattern>
+            <clipPath id={cornerId}>
+              <rect
+                x="1"
+                y="1"
+                width={W - 2}
+                height={L.sheetH - 2}
+                rx={OUTER_R - 1}
+                ry={OUTER_R - 1}
+              />
+            </clipPath>
           </defs>
 
-          {/* header */}
-          <rect x="0" y="0" width={W} height={L.y0} fill={COL_HDR} />
-          <rect
-            x={X.te}
-            y="0"
-            width={W - X.te}
-            height={headerRightH}
-            fill={COL_HDR}
-          />
-
-          {/* left bands */}
-          {showLegTotals && (
+          <g clipPath={`url(#${cornerId})`}>
+            {/* header */}
+            <rect x="0" y="0" width={W} height={L.y0} fill={COL_HDR} />
             <rect
-              x="0"
-              y={Y(bandCount)}
-              width={X.te}
-              height={L.half}
-              fill={COL_LIGHT}
+              x={X.te}
+              y="0"
+              width={W - X.te}
+              height={headerRightH}
+              fill={COL_HDR}
             />
-          )}
-          {bands.map((k) => (
-            <g key={k}>
+
+            {/* left bands */}
+            {showLegTotals && (
               <rect
                 x="0"
-                y={Y(k)}
-                width={X.rm}
-                height={L.band}
-                fill={legAt(k) % 2 === 0 ? COL_LIGHT : COL_GREY}
+                y={Y(bandCount)}
+                width={X.te}
+                height={L.half}
+                fill={COL_LIGHT}
               />
+            )}
+            {bands.map((k) => (
+              <g key={k}>
+                <rect
+                  x="0"
+                  y={Y(k)}
+                  width={X.rm}
+                  height={L.band}
+                  fill={legAt(k) % 2 === 0 ? COL_LIGHT : COL_GREY}
+                />
+                <rect
+                  x={X.rm}
+                  y={Y(k)}
+                  width={X.tsv - X.rm}
+                  height={L.band}
+                  fill={COL_GREY}
+                />
+                <rect
+                  x={X.tsv}
+                  y={Y(k)}
+                  width={X.te - X.tsv}
+                  height={L.band}
+                  fill={COL_LIGHT}
+                />
+              </g>
+            ))}
+
+            {/* right: waypoint blocks and mid-leg grey bars */}
+            {bands.map((k) => (
               <rect
-                x={X.rm}
-                y={Y(k)}
-                width={X.tsv - X.rm}
-                height={L.band}
+                key={`bar${k}`}
+                x={X.te}
+                y={Y(k) + L.half}
+                width={W - X.te}
+                height={Math.max(0, L.band - 2 * L.half)}
                 fill={COL_GREY}
               />
+            ))}
+            {wps.map((k) => (
               <rect
-                x={X.tsv}
-                y={Y(k)}
-                width={X.te - X.tsv}
-                height={L.band}
-                fill={COL_LIGHT}
+                key={`blk${k}`}
+                x={X.te}
+                y={blockTop(k)}
+                width={W - X.te}
+                height={blockBot(k) - blockTop(k)}
+                fill="#fff"
               />
-            </g>
-          ))}
+            ))}
 
-          {/* right: waypoint blocks and mid-leg grey bars */}
-          {bands.map((k) => (
-            <rect
-              key={`bar${k}`}
-              x={X.te}
-              y={Y(k) + L.half}
-              width={W - X.te}
-              height={Math.max(0, L.band - 2 * L.half)}
-              fill={COL_GREY}
-            />
-          ))}
-          {wps.map((k) => (
-            <rect
-              key={`blk${k}`}
-              x={X.te}
-              y={blockTop(k)}
-              width={W - X.te}
-              height={blockBot(k) - blockTop(k)}
-              fill="#fff"
-            />
-          ))}
-
-          {/* white chevrons "<" cutting into the TE column (k ≥ 1).
+            {/* white chevrons "<" cutting into the TE column (k ≥ 1).
               The last one stops above the Total row: no white wedge in that cell. */}
-          {wps
-            .slice(1)
-            .map((k) =>
-              showLegTotals && k === bandCount ? null : (
-                <polygon
-                  key={`chev${k}`}
-                  points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${blockBot(k)}`}
-                  fill="#fff"
-                />
-              ),
-            )}
-          {/* First-row HE cell, same hatching as the arrow. */}
-          <rect
-            x={X.te}
-            y={Y(0) - L.half}
-            width={X.he - X.te}
-            height={L.half * 2}
-            fill={`url(#${hatchId})`}
-          />
-          {/* Hatched arrow, right edge on the TE/HE boundary. */}
-          <polygon
-            points={`${X.te},${Y(0) - L.half} ${HATCH_TIP},${Y(0)} ${X.te},${Y(0) + L.half}`}
-            fill={`url(#${hatchId})`}
-            stroke="#000"
-            strokeWidth="1.5"
-          />
-
-          <g stroke="#000" fill="none" strokeWidth="1">
-            {/* column rules, left */}
-            {[X.z, X.rm, X.dist, X.tsv].map((x) => (
-              <line key={x} x1={x} y1={0} x2={x} y2={L.footY} />
-            ))}
-            {/* header sub-row: Z sécu / Nm Rest. */}
-            <line x1="0" y1="42" x2={X.z} y2="42" />
-            <line x1={X.z} y1="42" x2={X.dist} y2="42" />
-            <line x1="0" y1="0" x2="0" y2={L.footY} />
-            {/* Stop where the hatched chevron starts. */}
-            <line x1={X.te} y1="0" x2={X.te} y2={Y(0) - L.half} />
-            <line x1={X.te} y1="0" x2={W - 0.5} y2="0" />
-            {/* header right dividers */}
-            {[X.he, X.hr, X.rep].map((x) => (
-              <line key={x} x1={x} y1={0} x2={x} y2={headerRightH} />
-            ))}
-            <line x1={W - 0.5} y1="0" x2={W - 0.5} y2={L.footY} />
-            {showLegTotals && bandCount > 0 && (
-              <line
-                x1={X.te}
-                y1={Y(bandCount - 1) + L.half}
-                x2={X.te}
-                y2={L.footY}
-              />
-            )}
-
-            {/* bands: thin strip line + thick boundary + chevron edges */}
-            {bands.map((k) => (
-              <line
-                key={`s${k}`}
-                x1="0"
-                y1={Y(k) + L.band - L.strip}
-                x2={X.rm}
-                y2={Y(k) + L.band - L.strip}
-              />
-            ))}
-            {wps.map((k) => (
-              <g key={`b${k}`} strokeWidth="1.8">
-                <line
-                  x1="0"
-                  y1={Y(k)}
-                  x2={
-                    k === 0
-                      ? HATCH_TIP
-                      : showLegTotals && k === bandCount
-                        ? X.te
-                        : TIP
-                  }
-                  y2={Y(k)}
-                />
-                {k > 0 && !(showLegTotals && k === bandCount) && (
-                  <polyline
-                    strokeWidth="1"
+            {wps
+              .slice(1)
+              .map((k) =>
+                showLegTotals && k === bandCount ? null : (
+                  <polygon
+                    key={`chev${k}`}
                     points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${blockBot(k)}`}
-                  />
-                )}
-              </g>
-            ))}
-
-            {/* blocks: top/bottom rules and inner column rules */}
-            {wps.map((k) => (
-              <g key={`r${k}`}>
-                <line x1={X.te} y1={blockTop(k)} x2={W} y2={blockTop(k)} />
-                {blockBot(k) < L.footY - 0.5 && (
-                  <line x1={X.te} y1={blockBot(k)} x2={W} y2={blockBot(k)} />
-                )}
-                {[X.he, X.hr, X.rep].map((x) => (
-                  <line
-                    key={x}
-                    x1={x}
-                    y1={blockTop(k)}
-                    x2={x}
-                    y2={blockBot(k)}
-                  />
-                ))}
-              </g>
-            ))}
-          </g>
-
-          {/* footer + checklists (last page only) */}
-          {showFooter && (
-            <g>
-              <rect
-                x="0"
-                y={L.footY}
-                width={W}
-                height={L.footH}
-                fill={COL_LIGHT}
-                stroke="#000"
-                strokeWidth="1"
-              />
-              <g fill={COL_PEACH} stroke="#000" strokeWidth="2">
-                <rect
-                  x="287"
-                  y={L.footY + L.peachY}
-                  width="44"
-                  height={L.peachH}
-                />
-                <rect
-                  x="331"
-                  y={L.footY + L.peachY}
-                  width="51"
-                  height={L.peachH}
-                />
-                <rect
-                  x="421"
-                  y={L.footY + L.peachY}
-                  width="42"
-                  height={L.peachH}
-                />
-                <rect
-                  x="463"
-                  y={L.footY + L.peachY}
-                  width="44"
-                  height={L.peachH}
-                />
-              </g>
-              {/* Xmax uses the pale band blue, not the fuel green. */}
-              <rect
-                x="570"
-                y={L.footY + L.peachY}
-                width="38"
-                height={L.peachH}
-                fill={COL_LIGHT}
-                stroke="#000"
-                strokeWidth="2"
-              />
-
-              {[
-                [0, POINT_W],
-                [FUEL_X, FUEL_R - FUEL_X],
-                [FUEL_R, W - FUEL_R],
-              ].map(([x, w], i) => (
-                <g key={i}>
-                  <rect
-                    x={x}
-                    y={L.boxTitleY}
-                    width={w}
-                    height="20"
-                    fill={COL_HDR}
-                    stroke="#000"
-                    strokeWidth="1"
-                  />
-                  <rect
-                    x={x + 0.5}
-                    y={L.boxY}
-                    width={w - 1}
-                    height={L.boxH - 0.5}
                     fill="#fff"
-                    stroke="#000"
-                    strokeWidth="1"
                   />
+                ),
+              )}
+            {/* First-row HE cell, same hatching as the arrow. */}
+            <rect
+              x={X.te}
+              y={Y(0) - L.half}
+              width={X.he - X.te}
+              height={L.half * 2}
+              fill={`url(#${hatchId})`}
+            />
+            {/* Hatched arrow, right edge on the TE/HE boundary. */}
+            <polygon
+              points={`${X.te},${Y(0) - L.half} ${HATCH_TIP},${Y(0)} ${X.te},${Y(0) + L.half}`}
+              fill={`url(#${hatchId})`}
+              stroke="#000"
+              strokeWidth="1.5"
+            />
+
+            <g stroke="#000" fill="none" strokeWidth="1">
+              {/* column rules, left */}
+              {[X.z, X.rm, X.dist, X.tsv].map((x) => (
+                <line key={x} x1={x} y1={0} x2={x} y2={L.footY} />
+              ))}
+              {/* header sub-row: Z sécu / Nm Rest. */}
+              <line x1="0" y1="42" x2={X.z} y2="42" />
+              <line x1={X.z} y1="42" x2={X.dist} y2="42" />
+              <line x1="0" y1="0" x2="0" y2={L.footY} />
+              {/* Stop where the hatched chevron starts. */}
+              <line x1={X.te} y1="0" x2={X.te} y2={Y(0) - L.half} />
+              <line x1={X.te} y1="0" x2={W - 0.5} y2="0" />
+              {/* header right dividers */}
+              {[X.he, X.hr, X.rep].map((x) => (
+                <line key={x} x1={x} y1={0} x2={x} y2={headerRightH} />
+              ))}
+              <line x1={W - 0.5} y1="0" x2={W - 0.5} y2={L.footY} />
+              {showLegTotals && bandCount > 0 && (
+                <line
+                  x1={X.te}
+                  y1={Y(bandCount - 1) + L.half}
+                  x2={X.te}
+                  y2={L.footY}
+                />
+              )}
+
+              {/* bands: thin strip line + thick boundary + chevron edges */}
+              {bands.map((k) => (
+                <line
+                  key={`s${k}`}
+                  x1="0"
+                  y1={Y(k) + L.band - L.strip}
+                  x2={X.rm}
+                  y2={Y(k) + L.band - L.strip}
+                />
+              ))}
+              {wps.map((k) => (
+                <g key={`b${k}`} strokeWidth="1.8">
+                  <line
+                    x1="0"
+                    y1={Y(k)}
+                    x2={
+                      k === 0
+                        ? HATCH_TIP
+                        : showLegTotals && k === bandCount
+                          ? X.te
+                          : TIP
+                    }
+                    y2={Y(k)}
+                  />
+                  {k > 0 && !(showLegTotals && k === bandCount) && (
+                    <polyline
+                      strokeWidth="1"
+                      points={`${X.te},${Y(k) - L.half} ${TIP},${Y(k)} ${X.te},${blockBot(k)}`}
+                    />
+                  )}
                 </g>
               ))}
-              {/* Trip / Cont. / Sum values, and the Next: label. */}
+
+              {/* blocks: top/bottom rules and inner column rules */}
+              {wps.map((k) => (
+                <g key={`r${k}`}>
+                  <line x1={X.te} y1={blockTop(k)} x2={W} y2={blockTop(k)} />
+                  {blockBot(k) < L.footY - 0.5 && (
+                    <line x1={X.te} y1={blockBot(k)} x2={W} y2={blockBot(k)} />
+                  )}
+                  {[X.he, X.hr, X.rep].map((x) => (
+                    <line
+                      key={x}
+                      x1={x}
+                      y1={blockTop(k)}
+                      x2={x}
+                      y2={blockBot(k)}
+                    />
+                  ))}
+                </g>
+              ))}
+            </g>
+
+            {/* footer + checklists (last page only) */}
+            {showFooter && (
               <g>
-                {[0, 1, 6].map((i) => (
-                  <rect
-                    key={i}
-                    x={FUEL_MIN_X}
-                    y={L.boxY + i * ROW_H}
-                    width={FUEL_MIN_W}
-                    height={ROW_H}
-                    fill={COL_GREEN}
-                  />
-                ))}
                 <rect
-                  x={FUEL_LABEL_X}
-                  y={L.boxY + 5 * ROW_H}
-                  width={FUEL_LABEL_W + 1}
-                  height={ROW_H}
-                  fill={COL_NEXT}
+                  x="0"
+                  y={L.footY}
+                  width={W}
+                  height={L.footH}
+                  fill={COL_LIGHT}
+                  stroke="#000"
+                  strokeWidth="1"
                 />
-              </g>
-              <g stroke="#9a9a9a" strokeWidth="0.7">
-                {Array.from({ length: 7 }, (_, i) => (
+                <g fill={COL_PEACH} stroke="#000" strokeWidth="2">
+                  <rect
+                    x="287"
+                    y={L.footY + L.peachY}
+                    width="44"
+                    height={L.peachH}
+                  />
+                  <rect
+                    x="331"
+                    y={L.footY + L.peachY}
+                    width="51"
+                    height={L.peachH}
+                  />
+                  <rect
+                    x="421"
+                    y={L.footY + L.peachY}
+                    width="42"
+                    height={L.peachH}
+                  />
+                  <rect
+                    x="463"
+                    y={L.footY + L.peachY}
+                    width="44"
+                    height={L.peachH}
+                  />
+                </g>
+                {/* Xmax uses the pale band blue, not the fuel green. */}
+                <rect
+                  x="570"
+                  y={L.footY + L.peachY}
+                  width="38"
+                  height={L.peachH}
+                  fill={COL_LIGHT}
+                  stroke="#000"
+                  strokeWidth="2"
+                />
+
+                {[
+                  [0, POINT_W],
+                  [FUEL_X, FUEL_R - FUEL_X],
+                  [FUEL_R, W - FUEL_R],
+                ].map(([x, w], i) => (
                   <g key={i}>
-                    {i > 0 && (
-                      <line
-                        x1="1"
-                        y1={L.boxY + i * ROW_H}
-                        x2={POINT_W - 1}
-                        y2={L.boxY + i * ROW_H}
-                      />
-                    )}
-                    {i > 0 && (
-                      <line
-                        x1={FUEL_X + 1}
-                        y1={L.boxY + i * ROW_H}
-                        x2={FUEL_R}
-                        y2={L.boxY + i * ROW_H}
-                      />
-                    )}
+                    <rect
+                      x={x}
+                      y={L.boxTitleY}
+                      width={w}
+                      height="20"
+                      fill={COL_HDR}
+                      stroke="#000"
+                      strokeWidth="1"
+                    />
+                    <rect
+                      x={x + 0.5}
+                      y={L.boxY}
+                      width={w - 1}
+                      height={L.boxH - 0.5}
+                      fill="#fff"
+                      stroke="#000"
+                      strokeWidth="1"
+                    />
                   </g>
                 ))}
+                {/* Trip / Cont. / Sum values, and the Next: label. */}
+                <g>
+                  {[0, 1, 6].map((i) => (
+                    <rect
+                      key={i}
+                      x={FUEL_MIN_X}
+                      y={L.boxY + i * ROW_H}
+                      width={FUEL_MIN_W}
+                      height={ROW_H}
+                      fill={COL_GREEN}
+                    />
+                  ))}
+                  <rect
+                    x={FUEL_LABEL_X}
+                    y={L.boxY + 5 * ROW_H}
+                    width={FUEL_LABEL_W + 1}
+                    height={ROW_H}
+                    fill={COL_NEXT}
+                  />
+                </g>
+                <g stroke="#9a9a9a" strokeWidth="0.7">
+                  {Array.from({ length: 7 }, (_, i) => (
+                    <g key={i}>
+                      {i > 0 && (
+                        <line
+                          x1="1"
+                          y1={L.boxY + i * ROW_H}
+                          x2={POINT_W - 1}
+                          y2={L.boxY + i * ROW_H}
+                        />
+                      )}
+                      {i > 0 && (
+                        <line
+                          x1={FUEL_X + 1}
+                          y1={L.boxY + i * ROW_H}
+                          x2={FUEL_R}
+                          y2={L.boxY + i * ROW_H}
+                        />
+                      )}
+                    </g>
+                  ))}
+                </g>
+                <g stroke="#000" strokeWidth="1">
+                  <line
+                    x1={FUEL_MIN_X}
+                    y1={L.boxY}
+                    x2={FUEL_MIN_X}
+                    y2={L.sheetH}
+                  />
+                  <line x1={FUEL_L_X} y1={L.boxY} x2={FUEL_L_X} y2={L.sheetH} />
+                </g>
               </g>
-              <g stroke="#000" strokeWidth="1">
-                <line
-                  x1={FUEL_MIN_X}
-                  y1={L.boxY}
-                  x2={FUEL_MIN_X}
-                  y2={L.sheetH}
-                />
-                <line x1={FUEL_L_X} y1={L.boxY} x2={FUEL_L_X} y2={L.sheetH} />
-              </g>
-            </g>
-          )}
+            )}
+          </g>
+          <rect
+            x="0.5"
+            y="0.5"
+            width={W - 1}
+            height={L.sheetH - 1}
+            rx={OUTER_R - 0.5}
+            ry={OUTER_R - 0.5}
+            fill="none"
+            stroke="#000"
+            strokeWidth="1"
+          />
         </svg>
 
         {/* ───────── header labels ───────── */}

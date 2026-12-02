@@ -236,3 +236,8 @@ The following two points appear in earlier working notes, but **could not be con
 - **Position 271** (2026-12-01 23:02, the help-paragraph removal) is truncated in the extract, ending at "Échap : qu…". It is marked `[quote truncated]` and kept as-is.
 - Where a message depended on a screenshot, the bracketed description is taken from the assistant's reply, not from the image file.
 - Some assistant replies used for Results were truncated in the extract. In those cases a commit hash is given only when the git history at that time matches the change; that is noted in the Result line when the hash was not in the reply text itself.
+
+## Requests after v1.0.0.0
+
+73. 2026-12-02 12:50 — "give the nav log sheet's external border rounded corners, with a radius similar to the left sidebar column's. It must render correctly on screen and in print (two-up print included), with no clipped table content, no gaps or double lines at the corners, and inner grid lines meeting the rounded frame cleanly. Change nothing else in the printed layout."
+   → Result: The outer frame is one rounded stroke of radius 6 design units, about 8px on screen at the usual scale, the same as the sidebar. Branch `cursor/rounded-border-0127`; not on `develop` yet.
