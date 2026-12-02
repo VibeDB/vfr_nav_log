@@ -44,6 +44,7 @@ Before a task is done: `make test`, `make lint`, `npm run typecheck`, and `npm r
 - Feature branch off `develop`. One GitHub issue per pull request. One pull request per issue.
 - Fill in the pull request template. CI (`ci`) is green before review. Max merges.
 - A release is `develop` merged to `main`. A push to `main` publishes `dist` to the `gh-pages` root and does not delete `pr-preview/`.
+- A push to `develop` publishes the same build to `gh-pages/develop/` at https://vibedb.github.io/vfr_nav_log/develop/. Production and PR-preview cleanup leave that folder in place.
 - Do not commit `node_modules`, `dist`, or secrets.
 
 ## Lessons

@@ -62,3 +62,4 @@ After ship (and after any escalation), write recurring review findings into `AGE
 - Acceptance criteria are checkable "done when" statements, copied from issue to PR.
 - Max is the only merge gate. Check loops without him until the 2-round limit.
 - Production is the `gh-pages` root after a merge to `main`. Previews are `pr-preview/pr-N/`, linked from the pull request.
+- A push to `develop` publishes a standing preview at https://vibedb.github.io/vfr_nav_log/develop/ (`gh-pages/develop/`).
