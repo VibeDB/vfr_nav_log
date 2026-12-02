@@ -241,3 +241,6 @@ The following two points appear in earlier working notes, but **could not be con
 
 73. 2026-12-02 12:50 — "give the nav log sheet's external border rounded corners, with a radius similar to the left sidebar column's. It must render correctly on screen and in print (two-up print included), with no clipped table content, no gaps or double lines at the corners, and inner grid lines meeting the rounded frame cleanly. Change nothing else in the printed layout."
    → Result: The outer frame is one rounded stroke of radius 6 design units, about 8px on screen at the usual scale, the same as the sidebar. Branch `cursor/rounded-border-0127`; not on `develop` yet.
+
+74. 2026-12-02 13:01 — "the default state of an empty nav log (first load and Nouveau vol) should have the maximum number of route rows that fit on one printed page, so one sheet of the two-up print is filled with no overflow onto a second page."
+   → Result: An empty flight has 7 legs. Sheet height is 968 design units, inside the 1023-unit page; 8 legs would be 1062 and start a second page. Saved flights are left as stored. Branch `cursor/default-rows-0127`; not on `develop` yet.

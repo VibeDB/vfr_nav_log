@@ -69,9 +69,10 @@ describe('edit operations', () => {
   });
 
   it('append / insert / remove respect 1..MAX_LEGS legs (cap 20)', () => {
-    let f = newFlight(); // 3 legs
+    let f = newFlight();
+    const start = f.legs.length;
     f = appendLeg(f);
-    expect(f.legs).toHaveLength(4);
+    expect(f.legs).toHaveLength(start + 1);
     while (f.legs.length < MAX_LEGS) f = appendLeg(f);
     expect(appendLeg(f)).toBe(f);
     expect(insertLegAfter(f, 0)).toBe(f);
