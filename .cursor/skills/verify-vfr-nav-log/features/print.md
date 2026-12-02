@@ -6,7 +6,7 @@ Printing always places two sheets on each landscape page: the log on the left an
 
 - `print-one-page` shows the sample on the left and a blank form on the right.
 - `print-multi-page` pairs later pages and repeats the previous page's last band as the hatched first row.
-- `print-screen-hidden` keeps the toolbar off the printed page.
+- `print-screen-hidden` keeps the sidebar and the other screen controls off the printed page.
 
 ## How to get to it (user POV)
 

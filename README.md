@@ -44,19 +44,21 @@ Icons: `public/favicon.ico`, `public/favicon-32.png`, `public/apple-touch-icon.p
 ## What it does
 
 The on-screen log is the editor, in the same layout as the printed page. French is the default.
-A flag switch in the toolbar selects English. The choice is stored in `localStorage` and sets
-`<html lang>`. Entered text is never translated. In English the column titles are Alt, MSA, Dist.,
-Nm left, MT, TAS time, ETE, ETA, and ATA.
+A flag switch at the bottom of the sidebar selects English. The choice is stored in `localStorage`
+and sets `<html lang>`. Entered text is never translated. In English the column titles are Alt, MSA,
+Dist., Nm left, MT, TAS time, ETE, ETA, and ATA. The title stays **Log de nav VFR** above the sheet.
 
-**Toolbar** (screen only, centered on the sheet): **Imprimer**, **Nouveau vol**, **Importer**,
-**Exporter**, and the FR/EN flags. **Nouveau vol** clears the legs and keeps the aircraft and fuel
-settings. **Importer** and **Exporter** read and write the flight as JSON. Above the sheet: TAS
-(default 144 kt), TAS unit, fuel flow (default 53 L/h), and contingency % (default 10, range 0–100).
+**Sidebar** (screen only, left of the sheet): **Avion** holds TAS (default 144 kt), the TAS unit,
+fuel flow (default 53 L/h), and contingency % (default 10, range 0–100). **Route** holds
+**Nouveau vol**, **Importer**, and **Exporter**. **Navlog** holds **Imprimer**. The FR/EN flags sit
+at the bottom. **Nouveau vol** clears the legs and keeps the aircraft and fuel settings. **Importer**
+and **Exporter** read and write the flight as JSON. Import and export messages, and calculation
+warnings, sit under the title. The fuel minute boxes stay on the sheet.
 
 **Editing.** Click a cell to type. **Tab / Shift+Tab** and **Enter** move through: TAS, TAS unit,
 fuel flow, contingency, then each leg's Z vol, Z sécu, Dist., and RM, then every TSV, every Report,
 every Observations, then Bloc off, Bloc on, wind direction, wind speed, fuel Alt, Reserv, Extra,
-Next, and Commentaires. Toolbar buttons, the language flags, the AD checkboxes, and the row
+Next, and Commentaires. Sidebar buttons, the language flags, the AD checkboxes, and the row
 **×** / **+** / add-leg controls are mouse-only. In a multi-line cell, Enter adds a line and
 Ctrl/Cmd+Enter or Tab leaves it. Esc leaves the cell.
 

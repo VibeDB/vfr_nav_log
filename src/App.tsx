@@ -158,18 +158,101 @@ export default function App() {
   return (
     <LanguageProvider lang={lang}>
       <div className="app">
-        <header className="topbar screen-only">
-          <div className="bar-row">
+        <div className="workspace">
+          <div className="sheet-head screen-only">
             <h1>{m.title}</h1>
-            <div className="actions">
-              <button
-                type="button"
-                className="primary"
-                tabIndex={-1}
-                onClick={() => window.print()}
-              >
-                {m.print}
-              </button>
+            <p className="status" role="status">
+              {status}
+            </p>
+            {result.warnings.length > 0 && (
+              <ul className="warnings">
+                {result.warnings.map((w, i) => (
+                  <li key={i}>{formatWarning(m, w)}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <aside className="sidebar screen-only" aria-label={m.sidebarLabel}>
+            <section>
+              <h2>{m.sectionAircraft}</h2>
+              <label>
+                <span>{m.tas}</span>
+                <span className="side-value">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    data-tab="top:tas"
+                    value={flight.tas}
+                    onChange={(e) =>
+                      setFlight({
+                        ...flight,
+                        tas: sanitizeNumber(e.target.value),
+                      })
+                    }
+                  />
+                  {speedUnitLabel(flight.speedUnit)}
+                </span>
+              </label>
+              <label>
+                <span>{m.tasUnit}</span>
+                <select
+                  aria-label={m.tasUnitLabel}
+                  data-tab="top:unit"
+                  value={flight.speedUnit}
+                  onChange={(e) =>
+                    setFlight(setSpeedUnit(flight, e.target.value as SpeedUnit))
+                  }
+                >
+                  <option value="kt">kt</option>
+                  <option value="kmh">km/h</option>
+                </select>
+              </label>
+              <label>
+                <span>{m.flow}</span>
+                <span className="side-value">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    data-tab="top:flow"
+                    value={flight.fuelFlow}
+                    onChange={(e) =>
+                      setFlight({
+                        ...flight,
+                        fuelFlow: sanitizeNumber(e.target.value),
+                      })
+                    }
+                  />
+                  L/h
+                </span>
+              </label>
+              <label>
+                <span>{m.cont}</span>
+                <span className="side-value">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    aria-label={m.contLabel}
+                    data-tab="top:contingency"
+                    value={flight.contingencyPct}
+                    className={
+                      overMax(flight.contingencyPct, 100)
+                        ? 'invalid'
+                        : undefined
+                    }
+                    onChange={(e) =>
+                      setFlight({
+                        ...flight,
+                        contingencyPct: sanitizeNumber(e.target.value),
+                      })
+                    }
+                  />
+                  %
+                </span>
+              </label>
+            </section>
+
+            <section>
+              <h2>{m.sectionRoute}</h2>
               <button type="button" tabIndex={-1} onClick={onNew}>
                 {m.newFlight}
               </button>
@@ -183,7 +266,6 @@ export default function App() {
               <button type="button" tabIndex={-1} onClick={onExport}>
                 {m.exportJson}
               </button>
-              <LanguageSwitch lang={lang} onChange={setLang} />
               <input
                 ref={fileRef}
                 type="file"
@@ -191,115 +273,56 @@ export default function App() {
                 hidden
                 onChange={(e) => onImport(e.target.files?.[0])}
               />
-            </div>
-          </div>
+            </section>
 
-          <div className="bar-row settings">
-            <label>
-              {m.tas}
-              <input
-                type="text"
-                inputMode="decimal"
-                data-tab="top:tas"
-                value={flight.tas}
-                onChange={(e) =>
-                  setFlight({ ...flight, tas: sanitizeNumber(e.target.value) })
-                }
-              />
-              {speedUnitLabel(flight.speedUnit)}
-            </label>
-            <label>
-              {m.tasUnit}
-              <select
-                aria-label={m.tasUnitLabel}
-                data-tab="top:unit"
-                value={flight.speedUnit}
-                onChange={(e) =>
-                  setFlight(setSpeedUnit(flight, e.target.value as SpeedUnit))
-                }
+            <section>
+              <h2>{m.sectionNavlog}</h2>
+              <button
+                type="button"
+                className="primary"
+                tabIndex={-1}
+                onClick={() => window.print()}
               >
-                <option value="kt">kt</option>
-                <option value="kmh">km/h</option>
-              </select>
-            </label>
-            <label>
-              {m.flow}
-              <input
-                type="text"
-                inputMode="decimal"
-                data-tab="top:flow"
-                value={flight.fuelFlow}
-                onChange={(e) =>
-                  setFlight({
-                    ...flight,
-                    fuelFlow: sanitizeNumber(e.target.value),
-                  })
-                }
-              />
-              L/h
-            </label>
-            <label>
-              {m.cont}
-              <input
-                type="text"
-                inputMode="decimal"
-                aria-label={m.contLabel}
-                data-tab="top:contingency"
-                value={flight.contingencyPct}
-                className={
-                  overMax(flight.contingencyPct, 100) ? 'invalid' : undefined
-                }
-                onChange={(e) =>
-                  setFlight({
-                    ...flight,
-                    contingencyPct: sanitizeNumber(e.target.value),
-                  })
-                }
-              />
-              %
-            </label>
-          </div>
+                {m.print}
+              </button>
+            </section>
 
-          <p className="status" role="status">
-            {status}
-          </p>
-          {result.warnings.length > 0 && (
-            <ul className="warnings">
-              {result.warnings.map((w, i) => (
-                <li key={i}>{formatWarning(m, w)}</li>
-              ))}
-            </ul>
-          )}
-        </header>
+            <div className="sidebar-foot">
+              <LanguageSwitch lang={lang} onChange={setLang} />
+            </div>
+          </aside>
 
-        <div className="print-root">
-          <div className="screen-sheet">
-            <Sheet flight={flight} result={result} actions={actions} />
-          </div>
-          <div className="print-pages">
-            {twoUpSheets(paginateLegs(flight.legs.length)).map(
-              (sheet, i, sheets) => (
-                <div
-                  className={`print-page${i === sheets.length - 1 ? ' last' : ''}`}
-                  key={i}
-                >
-                  <PrintHalf
-                    side={sheet.left}
-                    flight={flight}
-                    result={result}
-                  />
-                  <PrintHalf
-                    side={sheet.right}
-                    flight={flight}
-                    result={result}
-                  />
-                </div>
-              ),
-            )}
+          <div className="stage">
+            <div className="print-root">
+              <div className="screen-sheet">
+                <Sheet flight={flight} result={result} actions={actions} />
+              </div>
+              <div className="print-pages">
+                {twoUpSheets(paginateLegs(flight.legs.length)).map(
+                  (sheet, i, sheets) => (
+                    <div
+                      className={`print-page${i === sheets.length - 1 ? ' last' : ''}`}
+                      key={i}
+                    >
+                      <PrintHalf
+                        side={sheet.left}
+                        flight={flight}
+                        result={result}
+                      />
+                      <PrintHalf
+                        side={sheet.right}
+                        flight={flight}
+                        result={result}
+                      />
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
+
+            <footer className="disclaimer screen-only">{m.disclaimer}</footer>
           </div>
         </div>
-
-        <footer className="disclaimer screen-only">{m.disclaimer}</footer>
       </div>
     </LanguageProvider>
   );
