@@ -20,7 +20,7 @@ How the work is done is in [LOOP.md](LOOP.md). A new feature starts from [brief-
 - `make lint` — ESLint, Prettier check, and `tsc --noEmit`
 - `npm run typecheck` — `tsc --noEmit`
 - `npm run dev` — http://localhost:5173/
-- `npm run build` — `tsc --noEmit`, then Vite. `base` is `./`, so the build works at https://vibedb.github.io/vfr_nav_log/ and under `pr-preview/pr-<number>/`
+- `npm run build` — `tsc --noEmit`, then Vite. `base` is `./`, so the build works at https://vibedb.github.io/vfr_nav_log/ and at https://vibedb.github.io/vfr_nav_log/develop/
 - `npm run format` — Prettier write
 
 ## Verification
@@ -37,14 +37,14 @@ Before a task is done: `make test`, `make lint`, `npm run typecheck`, and `npm r
 - Do not bring back a Déroutement column or a sample-flight toolbar button.
 - Fuel litres print to one decimal, with a trailing zero dropped.
 - A contingency outside 0–100 warns and counts as 0%. A track above 360 is not used for heading or estimated time. A headwind that makes ground speed zero or negative leaves the heading blank.
-- `localStorage` is shared by the whole `vibedb.github.io` origin, so the live site and a PR preview see the same saved flight.
+- `localStorage` is shared by the whole `vibedb.github.io` origin, so the live site and the develop preview see the same saved flight.
 
 ## Branches and pull requests
 
 - Feature branch off `develop`. One GitHub issue per pull request. One pull request per issue.
 - Fill in the pull request template. CI (`ci`) is green before review. Max merges.
-- A release is `develop` merged to `main`. A push to `main` publishes `dist` to the `gh-pages` root and does not delete `pr-preview/`.
-- A push to `develop` publishes the same build to `gh-pages/develop/` at https://vibedb.github.io/vfr_nav_log/develop/. Production and PR-preview cleanup leave that folder in place.
+- A release is `develop` merged to `main`. A push to `main` publishes `dist` to the `gh-pages` root and does not delete `develop/`.
+- A push to `develop` publishes the same build to `gh-pages/develop/` at https://vibedb.github.io/vfr_nav_log/develop/.
 - Do not commit `node_modules`, `dist`, or secrets.
 
 ## Lessons
