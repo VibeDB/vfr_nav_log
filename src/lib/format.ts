@@ -23,13 +23,13 @@ export const fmtDeg = (x: number | null | undefined): string =>
 export const fmtLitres = (x: number | null | undefined): string =>
   x == null ? '' : `${roundHalfAway(x, 0)} L`;
 
-/** Per-line fuel: 1 decimal, trailing zero dropped (17.4 L, 4.7 G, 2 L). */
+/** Per-line fuel: always 1 decimal (7.0 G, 4.7 G, 17.7 L). */
 export function fmtFuelAmount(
   x: number | null | undefined,
   unit: 'lh' | 'gph' = 'lh',
 ): string {
   if (x == null || !(x > 0)) return '';
-  return `${fmtNum(x, 1)} ${unit === 'gph' ? 'G' : 'L'}`;
+  return `${roundHalfAway(x, 1).toFixed(1)} ${unit === 'gph' ? 'G' : 'L'}`;
 }
 
 export const fmtFuelLitres = (x: number | null | undefined): string =>

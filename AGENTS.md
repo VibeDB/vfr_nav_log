@@ -35,7 +35,7 @@ Before a task is done: `make test`, `make lint`, `npm run typecheck`, and `npm r
 - UI copy goes in `src/lib/i18n.ts`. French and English have the same keys. Do not translate text the pilot typed. French is the default. Do not put a help paragraph in the UI.
 - Do not change the printed layout, band geometry, or print CSS unless the task asks for it. Bands stay at the Excel height and are never compressed. A flight has 1 to 20 legs. Print is always two-up. Do not add a checkbox for it.
 - Do not bring back a Déroutement column or a sample-flight toolbar button.
-- Fuel litres print to one decimal, with a trailing zero dropped.
+- Fuel quantities print to one decimal, including a trailing zero (7.0 L, 4.7 G).
 - A contingency outside 0–100 warns and counts as 0%. A track above 360 is not used for heading or estimated time. A headwind that makes ground speed zero or negative leaves the heading blank.
 - `localStorage` is shared by the whole `vibedb.github.io` origin, so the live site and the develop preview see the same saved flight.
 
