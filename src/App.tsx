@@ -407,7 +407,20 @@ export default function App() {
 
             <div className="sidebar-foot">
               <LanguageSwitch lang={lang} onChange={setLang} />
-              <p className="app-version">v{APP_VERSION}</p>
+              <div className="version-row">
+                <a
+                  className="x-link"
+                  href="https://x.com/mx_ld_ld"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={m.xLink}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </a>
+                <p className="app-version">v{APP_VERSION}</p>
+              </div>
             </div>
           </aside>
 
