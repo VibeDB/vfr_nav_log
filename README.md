@@ -4,7 +4,7 @@ A web version of a French VFR navigation log ("log de nav"), meant to be **print
 kneeboard**. It follows the Excel sheet in `docs/Log.xlsx`: you type the legs, the app does the wind
 triangle, times and fuel, and prints that page layout.
 
-Release **v1.0.0.0** (package version `1.0.0`). See [CHANGELOG.md](CHANGELOG.md).
+Release **v0.1.0** (package version `0.1.0`). See [CHANGELOG.md](CHANGELOG.md).
 
 > **Planning aid only. Not a certified navigation tool.** Cross-check every figure with an E6B /
 > dead reckoning and with your instructor.
@@ -27,8 +27,8 @@ npm run preview   # serve that build (http://localhost:4173/)
 
 `npm run format` rewrites sources with Prettier. `make` lists the Make targets.
 
-`tsc` and ESLint use the `typescript` package, which is `@typescript/typescript6` (the TypeScript
-API typescript-eslint can load). Vite's `base` is `./`, so the built files load from the site root
+The scripts' `tsc` is TypeScript 7 from `@typescript/native`. TypeScript 6 (`typescript`) is only
+what typescript-eslint loads. Vite's `base` is `./`, so the built files load from the site root
 or from a project path such as GitHub Pages. The working branch is `develop`.
 
 The live app is [https://vibedb.github.io/vfr_nav_log/](https://vibedb.github.io/vfr_nav_log/).
@@ -58,7 +58,7 @@ and **Exporter** read and write the flight as JSON. Import and export messages, 
 warnings, sit under the title. The fuel minute boxes stay on the sheet.
 
 **Editing.** Click a cell to type. **Tab / Shift+Tab** and **Enter** move through: TAS, TAS unit,
-fuel flow, contingency, then each leg's Z vol, Z sécu, Dist., and RM, then every TSV, every Report,
+fuel flow, the L/h or G/h unit, contingency, then each leg's Z vol, Z sécu, Dist., and RM, then every TSV, every Report,
 every Observations, then Bloc off, Bloc on, wind direction, wind speed, fuel Alt, Reserv, Extra,
 Next, and Commentaires. Sidebar buttons, the language flags, the AD checkboxes, and the row
 **×** / **+** / add-leg controls are mouse-only. In a multi-line cell, Enter adds a line and

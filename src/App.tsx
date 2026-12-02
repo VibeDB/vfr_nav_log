@@ -36,6 +36,7 @@ import {
   saveFlight,
   toFileContent,
 } from './lib/storage';
+import { APP_VERSION } from './lib/version';
 import type { Flight } from './lib/types';
 
 const isPristine = (f: Flight) =>
@@ -201,6 +202,7 @@ export default function App() {
   return (
     <LanguageProvider lang={lang}>
       <div className="app">
+        <p className="print-version">v{APP_VERSION}</p>
         <div className="workspace">
           <div className="sheet-head screen-only">
             <h1>{m.title}</h1>
@@ -329,6 +331,7 @@ export default function App() {
 
             <div className="sidebar-foot">
               <LanguageSwitch lang={lang} onChange={setLang} />
+              <p className="app-version">v{APP_VERSION}</p>
             </div>
           </aside>
 
