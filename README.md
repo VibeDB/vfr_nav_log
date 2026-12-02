@@ -149,4 +149,4 @@ public/               favicon, icons, web manifest
 docs/                 original Excel and a layout screenshot
 ```
 
-Inputs log: docs/INPUTS.md
+Specification: [docs/SPEC.md](docs/SPEC.md).

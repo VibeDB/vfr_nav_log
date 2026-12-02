@@ -65,7 +65,7 @@ This release is **v0.1.0**.
 
 - `make install`, `make test`, and `make lint`.
 - ESLint, Prettier, and Vitest.
-- Admin's inputs are logged in `docs/INPUTS.md`.
+- The app specification is `docs/SPEC.md`.
 - GitHub Pages deploy from `main`: [https://vibedb.github.io/vfr_nav_log/](https://vibedb.github.io/vfr_nav_log/).
 - The version is read from `package.json` and shown in the sidebar footer, and in print as a small light mark in the page corner.
 
