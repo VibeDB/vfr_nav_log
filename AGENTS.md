@@ -41,16 +41,16 @@ Before a task is done: `make test`, `make lint`, `npm run typecheck`, and `npm r
 
 ## Branches and pull requests
 
-- Feature branch off `develop`. One GitHub issue per pull request. One pull request per issue. Open the pull request only after admin validates during In Progress.
-- Fill in the pull request template. CI (`ci`) is green before Code Auditor reviews. Admin merges.
+- Feature branch off `develop`. One GitHub issue per pull request. One pull request per issue. Open the pull request only after the Admin validates the work in In progress.
+- Fill in the pull request template. CI (`ci`) is green before Code Auditor reviews. The Admin merges.
 - A release is `develop` merged to `main`. A push to `main` publishes `dist` to the `gh-pages` root and does not delete `develop/`.
 - A push to `develop` publishes the same build to `gh-pages/develop/` at https://vibedb.github.io/vfr_nav_log/develop/.
 - Do not commit `node_modules`, `dist`, or secrets.
 
 ## Project board
 
-NavLog RoadMap is https://github.com/orgs/VibeDB/projects/2. Statuses are Backlog, Ready, In progress, Local Review, In review, and Done. Issues and pull requests are auto-added. A closed issue or a merged pull request moves to Done. The orchestrating bot (VFR Nav Log App) moves the other cards with a project token. Cloud agents have no project access and do not move cards.
+NavLog RoadMap is https://github.com/orgs/VibeDB/projects/2. Statuses are Backlog, Ready, In progress, In review, and Done. Issues and pull requests are auto-added. A closed issue or a merged pull request moves to Done. The orchestrating bot (VFR Nav Log App) moves the other cards with a project token. Cloud agents have no project access and do not move cards.
 
-Pick up a card from Ready, then set In progress when the feature branch off `develop` is pushed. When the work looks finished, set Local Review: push the branch, report screenshots and verification to Max, and do not open a pull request. Fixes stay on that branch. After Max validates, set In review, open the pull request into `develop`, get CI green, and run the Code Auditor review. Max merges.
+Pick up a card from Ready, then set In progress when the feature branch off `develop` is pushed. While it is In progress, the branch stays pushed, screenshots and verification are reported to the Admin, and no pull request is opened. Fixes stay on that branch. After the Admin validates, set In review, open the pull request into `develop`, get CI green, and run the Code Auditor review. The Admin merges, which moves the card to Done.
 
 ## Lessons

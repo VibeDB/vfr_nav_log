@@ -20,13 +20,13 @@ Split the brief into small GitHub issues, one issue = one pull request. Each iss
 
 ### 3. Build — VFR Nav Log App (Design Studio first if needed)
 
-If the issue says design is needed, Design Studio delivers mockups and links them on the issue before coding starts. VFR Nav Log App picks the card up from Ready, branches off `develop`, pushes, and sets In progress. When the build looks finished, the card goes to Local Review: the branch is pushed, screenshots and verification are reported to Max, and no pull request is opened. Further fixes stay on that branch.
+If the issue says design is needed, Design Studio delivers mockups and links them on the issue before coding starts. VFR Nav Log App picks the card up from Ready, branches off `develop`, pushes, and sets In progress. While it is In progress, the branch stays pushed, screenshots and verification are reported to the Admin, and no pull request is opened. Further fixes stay on that branch.
 
-**Handoff:** Local Review. Max has the screenshots and the verification. No pull request yet.
+**Handoff:** In progress. The Admin has the screenshots and the verification. No pull request yet.
 
 ### 4. Check — CI, then Code Auditor
 
-After admin validates during In Progress, the card goes to In review and the pull request into `develop` is opened with the PR template. CI runs tests, lint, and build. After CI is green, Code Auditor reviews the diff. A CI failure or a blocking Code Auditor finding goes back to **Build**, not to Max.
+After the Admin validates, the card goes to In review and the pull request into `develop` is opened with the PR template. CI runs tests, lint, and build. After CI is green, Code Auditor reviews the diff. A CI failure or a blocking Code Auditor finding goes back to **Build**, not to the Admin.
 
 **Self-correction:** VFR Nav Log App fixes the PR and Code Auditor (and CI) re-check. Maximum **2** rounds. If it is still blocked after 2 rounds, stop and escalate to the Admin with the remaining findings. Do not start a third silent loop.
 
@@ -34,7 +34,7 @@ After admin validates during In Progress, the card goes to In review and the pul
 
 ### 5. Ship — Admin
 
-Admin reviews the green pull request, then merges. The merged pull request moves to Done. Working branches merge to `develop`, which publishes a standing preview at https://vibedb.github.io/vfr_nav_log/develop/ (`gh-pages/develop/`). A merge to `main` publishes `dist` to the root of the `gh-pages` branch and does not delete `develop/`. GitHub Pages is served from that branch.
+The Admin reviews the green pull request, then merges. The merged pull request moves to Done. Working branches merge to `develop`, which publishes a standing preview at https://vibedb.github.io/vfr_nav_log/develop/ (`gh-pages/develop/`). A merge to `main` publishes `dist` to the root of the `gh-pages` branch and does not delete `develop/`. GitHub Pages is served from that branch.
 
 **Handoff:** change is on `main`, and the live site updates from `gh-pages`.
 
@@ -48,11 +48,11 @@ After ship (and after any escalation), write recurring review findings into `AGE
 
 | Role | Owns |
 | --- | --- |
-| Max (`mxdbld`) | Ideas, brief approvals when asked, In Progress validation, merge, deploy, escalation after 2 failed Check rounds |
+| Admin (`mxdbld`) | Ideas, brief approvals when asked, the In progress pre-check, merge, deploy, escalation after 2 failed Check rounds |
 | AI chief of staff | Brief, Plan, and the Learn write-back to `AGENTS.md` |
 | Tech Advisor | Architecture and stack questions during Brief (and on request mid-build) |
 | Design Studio | Mockups, before Build, when the issue says design is needed |
-| VFR Nav Log App | Board cards (project token), feature branches off `develop`, Local Review report, the pull request after Max validates, self-correction fixes |
+| VFR Nav Log App | Board cards (project token), feature branches off `develop`, the In progress report, the pull request after the Admin validates, self-correction fixes |
 | Code Auditor | PR diff review after CI; flags recurring findings for Learn |
 
 ## Quick rules
@@ -63,4 +63,4 @@ After ship (and after any escalation), write recurring review findings into `AGE
 - The Admin is the only merge gate. Check loops without the Admin until the 2-round limit.
 - Production is the `gh-pages` root after a merge to `main`. The standing preview of `develop` is https://vibedb.github.io/vfr_nav_log/develop/.
 - A push to `develop` publishes a standing preview at https://vibedb.github.io/vfr_nav_log/develop/ (`gh-pages/develop/`).
-- Board: NavLog RoadMap, https://github.com/orgs/VibeDB/projects/2. Statuses: Backlog, Ready, In progress, Local Review, In review, Done. Issues and pull requests are auto-added. Closed or merged items move to Done. The orchestrating bot moves cards with a project token. Cloud agents have no project access and do not move cards. Pick up from Ready, then In progress when the branch is pushed. Local Review means the branch, screenshots, and verification are with Max and no pull request exists yet. After Max validates: In review, open the pull request, CI green, Code Auditor. Max merges.
+- Board: NavLog RoadMap, https://github.com/orgs/VibeDB/projects/2. Statuses: Backlog, Ready, In progress, In review, Done. Issues and pull requests are auto-added. Closed or merged items move to Done. The orchestrating bot moves cards with a project token. Cloud agents have no project access and do not move cards. Pick up from Ready, then In progress when the branch is pushed. In progress means the branch, screenshots, and verification are with the Admin and no pull request exists yet. After the Admin validates: In review, open the pull request, CI green, Code Auditor. The Admin merges.
