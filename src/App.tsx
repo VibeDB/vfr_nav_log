@@ -1,5 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { moveFocus } from './lib/tabOrder';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { legIndexFromElement, legStop, moveFocus } from './lib/tabOrder';
 import { LanguageProvider, LanguageSwitch } from './components/I18n';
 import { Sheet, type SheetActions } from './components/Sheet';
 import { paginateLegs, twoUpSheets, type TwoUpSide } from './lib/layout';
@@ -13,9 +20,8 @@ import {
   type Lang,
 } from './lib/i18n';
 import {
-  appendLeg,
+  addLegBelow,
   blankForm,
-  insertLegAfter,
   newFlight,
   patchLeg,
   patchStart,
@@ -77,6 +83,8 @@ export default function App() {
   const m = dictionaries[lang];
   const [status, setStatus] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const currentLeg = useRef<number | null>(null);
+  const pendingFocus = useRef<number | null>(null);
   const tasId = useId();
   const flowId = useId();
   const contId = useId();
@@ -88,6 +96,29 @@ export default function App() {
     document.documentElement.lang = lang;
     document.title = m.title;
   }, [lang, m.title]);
+
+  useEffect(() => {
+    const onFocus = (e: FocusEvent) => {
+      const t = e.target;
+      if (!(t instanceof HTMLElement) || !t.closest('.app')) return;
+      // The button under the sheet takes focus on click. Keep the row it came from.
+      if (t.closest('.add-band')) return;
+      currentLeg.current = legIndexFromElement(t);
+    };
+    document.addEventListener('focusin', onFocus);
+    return () => document.removeEventListener('focusin', onFocus);
+  }, []);
+
+  useEffect(() => {
+    const index = pendingFocus.current;
+    if (index == null) return;
+    pendingFocus.current = null;
+    document
+      .querySelector<HTMLElement>(
+        `.screen-sheet [data-tab="${legStop(index, 'zVol')}"]`,
+      )
+      ?.focus();
+  }, [flight.legs.length]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -103,16 +134,24 @@ export default function App() {
     return () => document.removeEventListener('keydown', onKey, true);
   }, []);
 
+  const placeLeg = useCallback((after: number | null) => {
+    setFlight((f) => {
+      const next = addLegBelow(f, after);
+      pendingFocus.current = next.index;
+      return next.flight;
+    });
+  }, []);
+
   const actions = useMemo<SheetActions>(
     () => ({
       patchStart: (p) => setFlight((f) => patchStart(f, p)),
       patchLeg: (i, p) => setFlight((f) => patchLeg(f, i, p)),
       patchFlight: (p) => setFlight((f) => ({ ...f, ...p })),
-      insertAfter: (i) => setFlight((f) => insertLegAfter(f, i)),
+      insertAfter: (i) => placeLeg(i),
       remove: (i) => setFlight((f) => removeLegAt(f, i)),
-      append: () => setFlight((f) => appendLeg(f)),
+      append: () => placeLeg(currentLeg.current),
     }),
-    [],
+    [placeLeg],
   );
 
   const confirmReplace = () =>

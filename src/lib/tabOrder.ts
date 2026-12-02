@@ -34,6 +34,23 @@ export const legStop = (
 export const wpStop = (id: number | 'start', field: 'report' | 'obs') =>
   `wp:${id}:${field}`;
 
+/** Leg a tab stop belongs to. Departure and the chrome are not a leg row. */
+export function legIndexFromStop(
+  key: string | null | undefined,
+): number | null {
+  if (!key) return null;
+  const m = /^(?:leg|wp):(\d+):/.exec(key);
+  return m ? Number(m[1]) : null;
+}
+
+/** Leg of the focused control, from its tab stop or the stop it sits after. */
+export function legIndexFromElement(el: Element | null): number | null {
+  if (!(el instanceof HTMLElement)) return null;
+  const keyed = el.closest<HTMLElement>('[data-tab], [data-tab-after]');
+  if (!keyed) return null;
+  return legIndexFromStop(keyed.dataset.tab ?? keyed.dataset.tabAfter);
+}
+
 /** Full sequence for `legCount` legs, including stops the sheet may not render. */
 export function editTabOrder(legCount: number): string[] {
   const n = Math.max(0, legCount);
