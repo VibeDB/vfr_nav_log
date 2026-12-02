@@ -77,10 +77,10 @@ describe('edit tab order', () => {
     expect(order.at(-1)).toBe('comments');
   });
 
-  it('inserts under the waypoint above a leg, and just after an arrival name', () => {
+  it('inserts under the Report name of the focused leg', () => {
     expect(insertIndexFromStop('leg:1:dist')).toBe(1);
-    expect(insertIndexFromStop('wp:0:report')).toBe(1);
-    expect(insertIndexFromStop('wp:start:obs')).toBe(0);
+    expect(insertIndexFromStop('wp:1:report')).toBe(1);
+    expect(insertIndexFromStop('wp:start:obs')).toBeNull();
     expect(insertIndexFromStop('top:tas')).toBeNull();
     expect(insertIndexFromStop(undefined)).toBeNull();
   });
