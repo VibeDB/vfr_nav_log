@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Contributor and agent notes for the VFR nav log. Read this before editing. History is in [CHANGELOG.md](CHANGELOG.md). Admin's requests are logged in [docs/INPUTS.md](docs/INPUTS.md): add a new section there for each version, and do not rewrite older sections.
+Contributor and agent notes for the VFR nav log. Read this before editing. History is in [CHANGELOG.md](CHANGELOG.md). Behaviour and layout are specified in [docs/SPEC.md](docs/SPEC.md): update it in the same PR for any behaviour or layout change.
 
 A client-only app. Vite, React, and TypeScript. No backend and no accounts. The flight is stored in `localStorage` (`vfr_nav_log:flight:v1`). The thing a pilot uses is the on-screen SVG sheet, printed two-up on A4 landscape. It is a planning aid, not a certified navigation tool.
 

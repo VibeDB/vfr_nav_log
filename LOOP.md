@@ -20,7 +20,7 @@ Split the brief into small GitHub issues, one issue = one pull request. Each iss
 
 ### 3. Build — VFR Nav Log App (Design Studio first if needed)
 
-If the issue says design is needed, Design Studio delivers mockups and links them on the issue before coding starts. VFR Nav Log App picks up a Ready card, or a request the Admin made directly, branches off `develop`, pushes, and sets In progress. While it is In progress, the branch stays pushed, screenshots and verification are reported to the Admin, and no pull request is opened. Further fixes stay on that branch.
+If the issue says design is needed, Design Studio delivers mockups and links them on the issue before coding starts. VFR Nav Log App picks up a Ready card, or a request the Admin made directly, branches off `develop`, pushes, and sets In progress. While it is In progress, the branch stays pushed, screenshots and verification are reported to the Admin, and no pull request is opened. Further fixes stay on that branch. Update `docs/SPEC.md` in the same PR for any behaviour or layout change.
 
 **Handoff:** In progress. The Admin has the screenshots and the verification. No pull request yet.
 
@@ -51,7 +51,7 @@ A merge to `main` publishes `dist` to the root of the `gh-pages` branch and does
 
 ### 6. Learn — AI chief of staff, with Code Auditor
 
-After ship (and after any escalation), write recurring review findings into `AGENTS.md` so the next Build avoids them. Record Admin's decisions in project memory and, if they change how work is done, in `AGENTS.md` too. One-off nits do not need a rule.
+After ship (and after any escalation), write recurring review findings into `AGENTS.md` so the next Build avoids them. Record Admin's decisions in project memory and, if they change how work is done, in `AGENTS.md` too. Update `docs/SPEC.md` in the same PR for any behaviour or layout change. One-off nits do not need a rule.
 
 **Handoff:** `AGENTS.md` (and memory) updated; the next issue starts at Build, or a new idea starts at Brief.
 
@@ -69,6 +69,7 @@ After ship (and after any escalation), write recurring review findings into `AGE
 ## Quick rules
 
 - One brief can yield many issues; one issue yields one PR.
+- Update `docs/SPEC.md` in the same PR for any behaviour or layout change.
 - Base every working branch on `develop`.
 - Acceptance criteria are checkable "done when" statements, copied from issue to PR.
 - The Admin is the only merge gate. Check loops without the Admin until the 2-round limit.
