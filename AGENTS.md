@@ -47,4 +47,8 @@ Before a task is done: `make test`, `make lint`, `npm run typecheck`, and `npm r
 - A push to `develop` publishes the same build to `gh-pages/develop/` at https://vibedb.github.io/vfr_nav_log/develop/.
 - Do not commit `node_modules`, `dist`, or secrets.
 
+## Project board
+
+The board is https://github.com/orgs/VibeDB/projects/2. Issues and pull requests in this repo are added automatically. A new item lands in Todo. Closing an issue or merging a pull request moves that card to Done. Max moves cards to In Progress and In Review by hand. Agents have no project access, so they do not move cards.
+
 ## Lessons

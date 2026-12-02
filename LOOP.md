@@ -16,7 +16,7 @@ Max brings an idea. The AI chief of staff writes a one-page brief (goal, user/pr
 
 Split the brief into small GitHub issues, one issue = one pull request. Each issue has a "done when" checklist, an owner bot, a size (S or M), and whether Design Studio must go first. Anything larger than M is split again.
 
-**Handoff:** issues opened on `VibeDB/vfr_nav_log`, ready to build (or ready for mockups).
+**Handoff:** issues opened on `VibeDB/vfr_nav_log`, ready to build (or ready for mockups). The board https://github.com/orgs/VibeDB/projects/2 adds them in Todo.
 
 ### 3. Build — VFR Nav Log App (Design Studio first if needed)
 
@@ -48,7 +48,7 @@ After ship (and after any escalation), write recurring review findings into `AGE
 
 | Role | Owns |
 | --- | --- |
-| Max (`mxdbld`) | Ideas, brief approvals when asked, merge, deploy, escalation after 2 failed Check rounds |
+| Max (`mxdbld`) | Ideas, brief approvals when asked, merge, deploy, board status, escalation after 2 failed Check rounds |
 | AI chief of staff | Brief, Plan, and the Learn write-back to `AGENTS.md` |
 | Tech Advisor | Architecture and stack questions during Brief (and on request mid-build) |
 | Design Studio | Mockups, before Build, when the issue says design is needed |
@@ -63,3 +63,4 @@ After ship (and after any escalation), write recurring review findings into `AGE
 - Max is the only merge gate. Check loops without him until the 2-round limit.
 - Production is the `gh-pages` root after a merge to `main`. The standing preview of `develop` is https://vibedb.github.io/vfr_nav_log/develop/.
 - A push to `develop` publishes a standing preview at https://vibedb.github.io/vfr_nav_log/develop/ (`gh-pages/develop/`).
+- Board: https://github.com/orgs/VibeDB/projects/2. Issues and pull requests are auto-added and land in Todo. A closed issue or a merged pull request moves to Done. Max sets In Progress and In Review by hand. Agents have no project access.
