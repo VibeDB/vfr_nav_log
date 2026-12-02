@@ -14,6 +14,13 @@ import {
   removeLegAt,
 } from '../src/lib/flight';
 import { overMax, sanitizeNumber } from '../src/lib/input';
+import {
+  emptyHistory,
+  record,
+  redo,
+  sameFlight,
+  undo,
+} from '../src/lib/history';
 import { parseFileContent, toFileContent } from '../src/lib/storage';
 import { exampleFlightWithLegs } from '../src/lib/example';
 import {
@@ -26,7 +33,7 @@ import {
   showsLegTotalRow,
   twoUpSheets,
 } from '../src/lib/layout';
-import { MAX_LEGS } from '../src/lib/types';
+import { MAX_LEGS, type Flight } from '../src/lib/types';
 import {
   convertSpeed,
   formatSpeed,
@@ -149,8 +156,16 @@ describe('edit operations', () => {
     ]);
     const order = editTabOrder(mid.flight.legs.length);
     expect(order.indexOf('leg:0:rm') + 1).toBe(order.indexOf('leg:1:zVol'));
-    expect(order.indexOf('wp:0:report') + 1).toBe(order.indexOf('wp:1:report'));
-    expect(order.indexOf('wp:1:report') + 1).toBe(order.indexOf('wp:2:report'));
+    expect(order.indexOf('wp:0:report') + 1).toBe(order.indexOf('wp:0:ad'));
+    expect(order.indexOf('wp:0:report')).toBeLessThan(
+      order.indexOf('wp:1:report'),
+    );
+    expect(order.indexOf('wp:1:report')).toBeLessThan(
+      order.indexOf('wp:2:report'),
+    );
+    expect(order.indexOf('wp:2:more')).toBeLessThan(
+      order.indexOf('wp:start:obs'),
+    );
   });
 
   it('addLegBelow appends only when there is no current row', () => {
@@ -237,7 +252,12 @@ describe('isAirfield model and migration', () => {
       },
     };
     const f = normalizeFlight(legacy);
-    expect(f.start).toEqual({ report: 'LFPN', obs: 'ATIS', isAirfield: false });
+    expect(f.start).toEqual({
+      report: 'LFPN',
+      obs: 'ATIS',
+      isAirfield: false,
+      isControlled: false,
+    });
     expect(f.legs[0].isAirfield).toBe(false);
     expect(f.legs[0].report).toBe('LFPT');
     expect(f.tas).toBe('144');
@@ -293,6 +313,62 @@ describe('isAirfield model and migration', () => {
     const h = patchLeg(g, 0, { isAirfield: true });
     expect(h.legs[0].isAirfield).toBe(true);
     expect(h.legs[0].report).toBe('Etangs HOL');
+  });
+});
+
+describe('isControlled model and migration', () => {
+  it('defaults to false on new flights, blank legs, and files that omit it', () => {
+    const f = newFlight();
+    expect(f.start.isControlled).toBe(false);
+    expect(f.legs.every((l) => l.isControlled === false)).toBe(true);
+    expect(appendLeg(f).legs.at(-1)?.isControlled).toBe(false);
+    const legacy = normalizeFlight({
+      start: { report: 'LFPN', obs: 'ATIS', isAirfield: true },
+      legs: [{ report: 'LFPT', dist: '11', isAirfield: true }],
+    });
+    expect(legacy.start.isControlled).toBe(false);
+    expect(legacy.start.isAirfield).toBe(true);
+    expect(legacy.legs[0].isControlled).toBe(false);
+    expect(
+      normalizeFlight({
+        start: { isControlled: 'true' },
+        legs: [{ isControlled: 1 }],
+      }).start.isControlled,
+    ).toBe(false);
+    expect(
+      normalizeFlight({
+        start: { isControlled: 'true' },
+        legs: [{ isControlled: 1 }],
+      }).legs[0].isControlled,
+    ).toBe(false);
+  });
+
+  it('persists both flags through export and import, and through undo', () => {
+    const before = exampleFlight();
+    const marked = patchLeg(patchStart(before, { isControlled: true }), 3, {
+      isControlled: true,
+      isAirfield: true,
+    });
+    const back = parseFileContent(toFileContent(marked));
+    expect(back.start.isAirfield).toBe(true);
+    expect(back.start.isControlled).toBe(true);
+    expect(back.legs.map((l) => [l.isAirfield, l.isControlled])).toEqual([
+      [false, false],
+      [false, false],
+      [false, false],
+      [true, true],
+    ]);
+    expect(back.start.report).toBe(before.start.report);
+
+    const step = record(emptyHistory<Flight>(), before, marked, sameFlight);
+    const undone = undo(step, marked);
+    expect(undone).not.toBeNull();
+    expect(undone!.value.start.isControlled).toBe(false);
+    expect(undone!.value.legs[3].isControlled).toBe(false);
+    expect(undone!.value.legs[3].isAirfield).toBe(true);
+    const redone = redo(undone!.history, undone!.value);
+    expect(redone!.value.start.isControlled).toBe(true);
+    expect(redone!.value.legs[3].isControlled).toBe(true);
   });
 });
 

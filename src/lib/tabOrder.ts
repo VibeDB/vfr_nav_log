@@ -2,7 +2,7 @@
  * Keyboard order for the edit view.
  *
  * The aircraft fields come first (TAS, its unit, fuel flow, its unit, contingency).
- * Sidebar buttons, the language flags, AD, and the row
+ * Sidebar buttons, the language flags, and the row
  * + / × / add-leg controls are mouse-only. Then each leg's Z vol, Z sécu, Dist
  * and RM, every TSV, every Report, every Observations cell, the two Bloc
  * boxes, wind direction and speed, the fuel minute inputs, and Commentaires.
@@ -33,6 +33,12 @@ export const legStop = (
 
 export const wpStop = (id: number | 'start', field: 'report' | 'obs') =>
   `wp:${id}:${field}`;
+
+/** AD, CTR, and the overflow button sit after that waypoint's Report. */
+export const wpToolStop = (
+  id: number | 'start',
+  action: 'ad' | 'ctr' | 'more',
+) => `wp:${id}:${action}`;
 
 /** Leg a tab stop belongs to. Departure and the chrome are not a leg row. */
 export function legIndexFromStop(
@@ -76,7 +82,12 @@ export function editTabOrder(legCount: number): string[] {
     ...TOP_STOPS,
     ...legs.flatMap((i) => LEG_FIELDS.map((field) => legStop(i, field))),
     ...legs.map((i) => legStop(i, 'tsv')),
-    ...waypoints.map((id) => wpStop(id, 'report')),
+    ...waypoints.flatMap((id) => [
+      wpStop(id, 'report'),
+      wpToolStop(id, 'ad'),
+      wpToolStop(id, 'ctr'),
+      wpToolStop(id, 'more'),
+    ]),
     ...waypoints.map((id) => wpStop(id, 'obs')),
     'bloc:out',
     'bloc:in',
@@ -142,7 +153,7 @@ export function moveFocus(dir: 1 | -1): boolean {
   const i = stops.findIndex(
     (el) => el === active || (active instanceof Node && el.contains(active)),
   );
-  // A mouse-focused AD checkbox sits just after its Report in this sequence.
+  // A control that only says which stop it follows (row buttons) sits after that stop.
   const after =
     i < 0 && active instanceof HTMLElement
       ? active.dataset.tabAfter

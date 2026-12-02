@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyLine } from '../src/lib/lines';
+import { classifyLine, reportLineClass } from '../src/lib/lines';
 
 describe('classifyLine', () => {
   it('treats a radio frequency as green: 3 digits, a dot, 1–3 digits', () => {
@@ -86,5 +86,31 @@ describe('classifyLine', () => {
     expect(classifyLine('120.755')).toBe('freq');
     expect(classifyLine('120.755')).toBe('freq');
     expect(classifyLine('LFPT')).toBe('text');
+  });
+});
+
+describe('reportLineClass', () => {
+  const off = { isAirfield: false, isControlled: false };
+  const ad = { isAirfield: true, isControlled: false };
+  const ctr = { isAirfield: false, isControlled: true };
+  const both = { isAirfield: true, isControlled: true };
+
+  it('keeps an airfield name red and underlines only controlled frequencies', () => {
+    expect(reportLineClass('LFPN', 0, both)).toBe('wp-name airfield');
+    expect(reportLineClass('120.755', 1, both)).toBe('wp-sub freq controlled');
+    expect(reportLineClass('Chevreuse 119.305', 2, both)).toBe(
+      'wp-sub freq controlled',
+    );
+    expect(reportLineClass('parking', 3, both)).toBe('wp-sub');
+    expect(reportLineClass('PT SW', 0, ctr)).toBe('wp-name');
+    expect(reportLineClass('Le Bourget 118.805', 1, ctr)).toBe(
+      'wp-sub freq controlled',
+    );
+    expect(reportLineClass('Le Bourget 118.805', 1, off)).toBe('wp-sub freq');
+    expect(reportLineClass('LFPN', 0, ad)).toBe('wp-name airfield');
+    expect(reportLineClass('120.755', 1, ad)).toBe('wp-sub freq');
+    expect(reportLineClass('VOR 115.5', 0, ctr)).toBe(
+      'wp-name freq controlled',
+    );
   });
 });

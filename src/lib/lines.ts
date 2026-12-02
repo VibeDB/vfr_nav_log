@@ -17,3 +17,26 @@ export function classifyLine(
   if (opts?.isFirstReportLine && opts.isAirfield) return 'airfield';
   return FREQ.test(line) ? 'freq' : 'text';
 }
+
+/** Classes for one displayed Report line. Controlled frequencies are underlined. */
+export function reportLineClass(
+  line: string,
+  index: number,
+  flags: { isAirfield: boolean; isControlled: boolean },
+): string {
+  const kind = classifyLine(line, {
+    isAirfield: flags.isAirfield,
+    isFirstReportLine: index === 0,
+  });
+  const base =
+    index === 0
+      ? kind === 'airfield'
+        ? 'wp-name airfield'
+        : kind === 'freq'
+          ? 'wp-name freq'
+          : 'wp-name'
+      : kind === 'freq'
+        ? 'wp-sub freq'
+        : 'wp-sub';
+  return kind === 'freq' && flags.isControlled ? `${base} controlled` : base;
+}

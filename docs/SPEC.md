@@ -32,23 +32,24 @@ Figures: [screen](spec/screen.png) (sidebar and the LFPN → LFPT sample), [prin
 
 Calculations and flight edits live in `src/lib`. The sheet markup only draws. UI copy is only in `src/lib/i18n.ts`. Do not put a help paragraph in the UI.
 
-| Path                           | Role                                      |
-| ------------------------------ | ----------------------------------------- |
-| `src/lib/calc.ts`              | Wind triangle, times, fuel, warnings      |
-| `src/lib/format.ts`            | Display rounding                          |
-| `src/lib/units.ts`             | kt ↔ km/h, L/h ↔ G/h                      |
-| `src/lib/flight.ts`            | Defaults, import normalisation, leg edits |
-| `src/lib/storage.ts`           | `localStorage` and the JSON file          |
-| `src/lib/layout.ts`            | Band height, pages, two-up                |
-| `src/lib/lines.ts`             | Frequency and airfield colours            |
-| `src/lib/tabOrder.ts`          | Tab order                                 |
-| `src/lib/history.ts`           | Undo stack                                |
-| `src/lib/track.ts`             | Route sketch from RM and distance         |
-| `src/lib/i18n.ts`              | French and English                        |
-| `src/components/Sheet.tsx`     | The sheet                                 |
-| `src/components/RoutePlot.tsx` | Route-plot dialog                         |
-| `src/App.tsx`                  | Sidebar, print pages, history, route plot |
-| `public/`                      | Favicon, icons, manifest                  |
+| Path                               | Role                                                 |
+| ---------------------------------- | ---------------------------------------------------- |
+| `src/lib/calc.ts`                  | Wind triangle, times, fuel, warnings                 |
+| `src/lib/format.ts`                | Display rounding                                     |
+| `src/lib/units.ts`                 | kt ↔ km/h, L/h ↔ G/h                                 |
+| `src/lib/flight.ts`                | Defaults, import normalisation, leg edits            |
+| `src/lib/storage.ts`               | `localStorage` and the JSON file                     |
+| `src/lib/layout.ts`                | Band height, pages, two-up                           |
+| `src/lib/lines.ts`                 | Frequency, airfield, and controlled-airspace colours |
+| `src/lib/tabOrder.ts`              | Tab order                                            |
+| `src/lib/history.ts`               | Undo stack                                           |
+| `src/lib/track.ts`                 | Route sketch from RM and distance                    |
+| `src/lib/i18n.ts`                  | French and English                                   |
+| `src/components/Sheet.tsx`         | The sheet                                            |
+| `src/components/ReportToolbar.tsx` | Report-cell toolbar (AD, CTR)                        |
+| `src/components/RoutePlot.tsx`     | Route-plot dialog                                    |
+| `src/App.tsx`                      | Sidebar, print pages, history, route plot            |
+| `public/`                          | Favicon, icons, manifest                             |
 
 Icons (kneeboard mark): `public/favicon.ico`, `public/favicon-32.png`, `public/apple-touch-icon.png`, `public/icons/icon-{16,32,48,64,128,192,256,512}.png`, `public/icons/icon-maskable-512.png`. `public/site.webmanifest`: name "Log de nav VFR", short name "Nav log", `display: standalone`, `start_url: "."`, `theme_color` and the HTML `theme-color` are `#0b2a5b`, background `#ffffff`. No service worker.
 
@@ -63,17 +64,18 @@ Both deploys run `npm ci`, `make test`, and `npm run build` on Node 22 before pu
 
 ## Data model and storage
 
-Every typed value is a string, so an empty cell and `"118,8"` survive. Parsing happens at calculation time. A leg's `report`, `obs`, and `isAirfield` are the **arrival** waypoint, drawn on the boundary under that leg. `start` is the departure waypoint.
+Every typed value is a string, so an empty cell and `"118,8"` survive. Parsing happens at calculation time. A leg's `report`, `obs`, `isAirfield`, and `isControlled` are the **arrival** waypoint, drawn on the boundary under that leg. `start` is the departure waypoint.
 
 | Field                                         | Meaning                                        | Default of a new flight      |
 | --------------------------------------------- | ---------------------------------------------- | ---------------------------- |
-| `start`                                       | `{ report, obs, isAirfield }`                  | empty, not an airfield       |
+| `start`                                       | `{ report, obs, isAirfield, isControlled }`    | empty, neither flag          |
 | `legs`                                        | 1 to 20 legs                                   | 6 empty legs                 |
 | `legs[].zVol`, `zSecu`                        | Altitude, free text                            | `""`                         |
 | `legs[].dist`                                 | Distance, Nm                                   | `""`                         |
 | `legs[].rm`                                   | Magnetic track, degrees                        | `""`                         |
 | `legs[].report`, `obs`                        | Arrival text, multi-line                       | `""`                         |
 | `legs[].isAirfield`                           | First report line is an airfield name          | `false`                      |
+| `legs[].isControlled`                         | That report's frequency lines are controlled   | `false`                      |
 | `tas`                                         | True airspeed, in `speedUnit`                  | `"144"`                      |
 | `speedUnit`                                   | `kt` or `kmh`                                  | `kt`                         |
 | `windDir`                                     | Wind FROM, same reference as RM. Empty = calm  | `""`                         |
@@ -85,7 +87,7 @@ Every typed value is a string, so an empty cell and `"118,8"` survive. Parsing h
 | `blockOut`, `blockIn`                         | Block times, free text, not calculated         | `""`                         |
 | `comments`                                    | Free text                                      | `""`                         |
 
-`MAX_LEGS` is 20. A missing `localStorage` entry or **Nouveau vol** uses the table above. Normalising a file is different: omitted legs become **one** empty leg, not six; omitted aircraft fields use the defaults; a numeric JSON value is stringified; `isAirfield` is true only when the JSON value is boolean `true`.
+`MAX_LEGS` is 20. A missing `localStorage` entry or **Nouveau vol** uses the table above. Normalising a file is different: omitted legs become **one** empty leg, not six; omitted aircraft fields use the defaults; a numeric JSON value is stringified; `isAirfield` is true only when the JSON value is boolean `true`. `isControlled` is true only when the JSON value is boolean `true`. A missing `isControlled` is false, so an older saved flight still loads.
 
 | Key                     | Value                                                     |
 | ----------------------- | --------------------------------------------------------- |
@@ -253,14 +255,37 @@ Same route, wind 270/20. `TSV` is unchanged. `WCA` 3, −8, −7, −2. Heading 
 
 ### Line colour
 
-A line is a frequency when it matches `\b\d{3}\.\d{1,3}\b` (`120.755`, `118.8`, `111.6`). A comma is not a frequency (`120,755`). The first report line of an airfield is red even when it contains a frequency. Later lines of that cell are tested normally.
+A line is a frequency when it matches `\b\d{3}\.\d{1,3}\b` (`120.755`, `118.8`, `111.6`). A comma is not a frequency (`120,755`). The first report line of an airfield is red even when it contains a frequency. Later lines of that cell are tested normally. A controlled report paints its frequency lines `#1f5fae` with a 1px underline (`text-underline-offset: 2px`). Observations stay on the frequency green. The underline and the inks print. The toolbar does not.
 
 | Text                          | Colour                              | Weight                                                                    |
 | ----------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
 | Report, first line, airfield  | `#ff0000`                           | bold, 19.9 units                                                          |
-| Report, first line, otherwise | `#000`, or `#00b050` if a frequency | bold, 19.9                                                                |
-| Report, later lines           | `#000`, or `#00b050` if a frequency | bold, 14.3                                                                |
-| Observations                  | `#000`, or `#00b050` if a frequency | normal, except frequency lines bold. 14.3, same face as a report sub-line |
+| Report, first line, otherwise | `#000`, or `#007a38` if a frequency | bold, 19.9. Controlled frequency: `#1f5fae`, underlined                   |
+| Report, later lines           | `#000`, or `#007a38` if a frequency | bold, 14.3. Controlled frequency: `#1f5fae`, underlined                   |
+| Observations                  | `#000`, or `#007a38` if a frequency | normal, except frequency lines bold. 14.3, same face as a report sub-line |
+
+## Report toolbar
+
+Screen only. Focusing a Report cell opens one bar, `.report-toolbar.screen-only`, `role="toolbar"`, label `reportActions`. It replaces the gutter AD checkbox. There is no `.ad-flag`.
+
+The bar is 36px tall, padding 4px, gap 4px, white, 1px `#d0d7de`, radius 8px, shadow `0 2px 8px rgba(0, 0, 0, 0.12)`, UI font 11px weight 600. It is `position: absolute` on `.sheet-frame`, `z-index: 10`. It sits 6px to the right of the cell's border box and 4px below the cell's top. If that would pass the viewport or the `.print-root` scrollport, it sits 6px to the left of the cell. It does not move the grid.
+
+**AD** (`ad`, `adTitle`, `ariaAd`) and **CTR** (`ctr`, `ctrTitle`, `ariaCtr`) are toggles, `aria-pressed`, 28px tall, horizontal padding 8px, radius 6px, a 16px icon then the label. AD's icon is a control tower. CTR's icon is a shield. Both are inline SVG in `currentColor`.
+
+| State                | Fill                              | Border    | Glyph     |
+| -------------------- | --------------------------------- | --------- | --------- |
+| Off                  | `#fff`                            | `#d0d7de` | `#6a737d` |
+| Hover or active, off | `#f3f5f8`                         | `#1f5fae` | `#1b1f24` |
+| AD on                | `#d92d20`                         | `#d92d20` | `#fff`    |
+| CTR on               | `#1f5fae`                         | `#1f5fae` | `#fff`    |
+| Hover, on            | 8% darker fill                    | same      | `#fff`    |
+| `:focus-visible`     | 2px `#1f5fae` outline, offset 2px |           |           |     |
+
+`mousedown` on the bar calls `preventDefault`, so the editor does not blur before the toggle. The bar closes when the cell blurs, when the pointer goes down outside the cell and the bar, or on Escape. Escape also leaves the cell. The flags stay on the waypoint. Toggling records a history step immediately.
+
+Tab from the report editor moves to AD, then CTR, then the overflow button when it is present, then the next sheet stop. Shift+Tab reverses. Space or Enter flips the focused toggle. Left and Right move between the bar's buttons. Focus is not trapped.
+
+Further actions are 28×28 icon-only buttons. A 1×16px `#d0d7de` divider, horizontal margin 2px, separates groups. AD and CTR stay in the first group. After five actions, the rest sit in a menu on a 28×28 `…` button (`aria-haspopup="menu"`, `moreActions`). The menu uses the same chrome and opens downward. This pass has only AD and CTR, so the menu is not shown. Design notes are in [docs/design/report-toolbar/spec.md](design/report-toolbar/spec.md).
 
 Report is centred and top-aligned. Observations are left-aligned and top-aligned. Both have 4 units of top padding. Displayed report lines are trimmed and empty lines are dropped. Observations keep empty lines. While a report cell is being edited, every line is drawn at 14.3 units.
 
@@ -287,7 +312,7 @@ The arrival name is drawn under the band, so the blank row appears under that na
 
 ## Printed layout
 
-Design grid: width **609**, one A4 content height **1023**. On screen, one unit is `min(1.3px, (100vw − 120px) / 609)`. In print, one unit is `199mm / 1023`. `--gutter` is 38px on screen (the `×` / `+` / AD controls) and 0 in print.
+Design grid: width **609**, one A4 content height **1023**. On screen, one unit is `min(1.3px, (100vw − 120px) / 609)`. In print, one unit is `199mm / 1023`. `--gutter` is 38px on screen (the `×` / `+` controls) and 0 in print.
 
 The sheet face is Times New Roman, Liberation Serif, Times, serif, black. Footer labels and the three bottom boxes use Calibri, Carlito, Liberation Sans, Arial, sans-serif. Footer labels are bold italic.
 
@@ -404,7 +429,7 @@ Every printed page repeats the column header and the footer. The footer fuel fig
 
 ### Two-up print and the version mark
 
-`@page` is A4 landscape, margin 5mm. `print-color-adjust: exact`. The sidebar, title, header logo, warnings, disclaimer, gutters, AD flags, and row buttons are not printed. Each physical sheet is a flex row, centred, gap 10mm, and the next sheet starts a new page.
+`@page` is A4 landscape, margin 5mm. `print-color-adjust: exact`. The sidebar, title, header logo, warnings, disclaimer, gutters, the report toolbar, and row buttons are not printed. Airfield red, frequency green `#007a38`, controlled-airspace blue `#1f5fae`, and the frequency underline do print. Each physical sheet is a flex row, centred, gap 10mm, and the next sheet starts a new page.
 
 Pages are paired: 1 beside 2, 3 beside 4. A one-page log, or an odd last page, has a blank form on the right with the same number of bands as the left page (the carry band counts). The blank form is an empty flight: no TAS, no flow, no altitudes, no contingency. It still draws the frame, the labels, the hatch, `kt`, the Total label, the green minute cells, and the orange Next label. It does not draw the aircraft defaults.
 
@@ -549,6 +574,11 @@ Both dictionaries have the same keys. `{name}`, `{n}`, `{label}`, `{max}`, and `
 | `ad`              | AD                                                                                                                                                                                     | AD                                                                                                                                    |
 | `adTitle`         | Aérodrome                                                                                                                                                                              | Aerodrome                                                                                                                             |
 | `ariaAd`          | {name} : aérodrome                                                                                                                                                                     | {name}: aerodrome                                                                                                                     |
+| `ctr`             | CTR                                                                                                                                                                                    | CTR                                                                                                                                   |
+| `ctrTitle`        | Espace aérien contrôlé                                                                                                                                                                 | Controlled airspace                                                                                                                   |
+| `ariaCtr`         | {name} : espace aérien contrôlé                                                                                                                                                        | {name}: controlled airspace                                                                                                           |
+| `reportActions`   | Actions du report                                                                                                                                                                      | Report actions                                                                                                                        |
+| `moreActions`     | Plus d'actions                                                                                                                                                                         | More actions                                                                                                                          |
 | `windDir`         | Vent : direction (°)                                                                                                                                                                   | Wind: direction (°)                                                                                                                   |
 | `windSpeed`       | Vent : vitesse (kt)                                                                                                                                                                    | Wind: speed (kt)                                                                                                                      |
 | `blocOut`         | Bloc : départ                                                                                                                                                                          | Block: off                                                                                                                            |
@@ -574,18 +604,18 @@ Both dictionaries have the same keys. `{name}`, `{n}`, `{label}`, `{max}`, and `
 
 ## Keyboard
 
-Tab and Shift+Tab walk this order. Stops that are not on screen (an inactive TSV) are skipped. Sidebar buttons, the flags, AD, `×`, `+`, and the add-leg button are mouse-only (`tabIndex = -1`).
+Tab and Shift+Tab walk this order. Stops that are not on screen (an inactive TSV, or a report toolbar that is closed) are skipped. Sidebar buttons, the flags, `×`, `+`, and the add-leg button are mouse-only (`tabIndex = -1`). The open report toolbar is in the order: AD, then CTR, then `…` when that button is shown.
 
 1. TAS, TAS unit, fuel flow, fuel unit, contingency.
 2. Each leg: Z vol, Z sécu, Dist., RM. Then the next leg.
 3. Each TSV (read-only).
-4. Each report, departure first, then each leg's arrival.
+4. Each report, departure first, then each leg's arrival. An open toolbar's AD, CTR, and `…` follow that report.
 5. Each observations cell, in that same order.
 6. Block off, block on, wind direction, wind speed.
 7. Fuel Alt, Reserv, Extra, Next.
 8. Commentaires.
 
-Enter on a single-line editor moves the same way (Shift+Enter backward) and then blurs into the next stop. Enter on a multi-line cell inserts a line. Ctrl+Enter or Cmd+Enter leaves it. Escape blurs the editor. Escape while the route plot is open also closes that dialog. A focused TSV cell does not handle Enter; Tab leaves it.
+Enter on a single-line editor moves the same way (Shift+Enter backward) and then blurs into the next stop. Enter on a multi-line cell inserts a line. Ctrl+Enter or Cmd+Enter leaves it. Escape blurs the editor and closes the report toolbar. Escape on a toolbar button does the same: one Escape, and the cell is left. Escape while the route plot is open also closes that dialog. A focused TSV cell does not handle Enter; Tab leaves it. Space or Enter on a focused AD or CTR toggle flips it.
 
 Focus paints the cell `#fff4b3` at 75% opacity with a 2px `#1f5fae` outline. A number cell selects its text on focus. A multi-line cell puts the caret at the end. An empty multi-line cell shows its hint on hover.
 
@@ -595,7 +625,7 @@ Focus paints the cell `#fff4b3` at 75% opacity with a 2px `#1f5fae` outline. A n
 | Ctrl+Y or Cmd+Y | Redo. Shift+Z is not redo                                           |
 | Ctrl+P or Cmd+P | The browser's print                                                 |
 
-Alt or Shift on Z or Y is ignored. A focused `<input type="text">` or `<textarea>` keeps the browser's own undo for that field. A step is recorded on blur, one per field edit, only if the value changed. Number fields store the sanitised text. The unit dropdowns, AD, row buttons, **Nouveau vol**, and import record immediately. A new step clears the redo stack. The past and the future each keep at most 15 snapshots. Reload clears both.
+Alt or Shift on Z or Y is ignored. A focused `<input type="text">` or `<textarea>` keeps the browser's own undo for that field. A step is recorded on blur, one per field edit, only if the value changed. Number fields store the sanitised text. The unit dropdowns, the AD and CTR toggles, row buttons, **Nouveau vol**, and import record immediately. Undo and redo restore both flags with the flight. A new step clears the redo stack. The past and the future each keep at most 15 snapshots. Reload clears both.
 
 ## Import and export
 

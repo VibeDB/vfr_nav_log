@@ -26,8 +26,17 @@ describe('edit tab order', () => {
       'leg:0:tsv',
       'leg:1:tsv',
       'wp:start:report',
+      'wp:start:ad',
+      'wp:start:ctr',
+      'wp:start:more',
       'wp:0:report',
+      'wp:0:ad',
+      'wp:0:ctr',
+      'wp:0:more',
       'wp:1:report',
+      'wp:1:ad',
+      'wp:1:ctr',
+      'wp:1:more',
       'wp:start:obs',
       'wp:0:obs',
       'wp:1:obs',
@@ -57,11 +66,12 @@ describe('edit tab order', () => {
     expect(two.indexOf('leg:1:tsv')).toBeLessThan(
       two.indexOf('wp:start:report'),
     );
-    expect(
-      two.filter((key) => key.includes(':ad') || key.startsWith('row:')),
-    ).toEqual([]);
+    expect(two.filter((key) => key.startsWith('row:'))).toEqual([]);
     expect(two.filter((key) => key.startsWith('chrome:'))).toEqual([]);
-    expect(two.indexOf('wp:1:report') + 1).toBe(two.indexOf('wp:start:obs'));
+    expect(two.indexOf('wp:1:report') + 1).toBe(two.indexOf('wp:1:ad'));
+    expect(two.indexOf('wp:1:ad') + 1).toBe(two.indexOf('wp:1:ctr'));
+    expect(two.indexOf('wp:1:ctr') + 1).toBe(two.indexOf('wp:1:more'));
+    expect(two.indexOf('wp:1:more') + 1).toBe(two.indexOf('wp:start:obs'));
     expect(one).not.toContain('leg:1:zVol');
   });
 

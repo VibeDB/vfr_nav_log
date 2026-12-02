@@ -3,6 +3,9 @@
   --muted: #6a737d;
   --line: #d0d7de;
   --accent: #1f5fae;
+  --freq: #007a38;
+  --airfield: #ff0000;
+  --ad-ui: #d92d20;
   font-family:
     system-ui,
     -apple-system,
@@ -410,7 +413,7 @@ button.primary {
 .cap {
   font-weight: bold;
   font-size: calc(var(--unit) * 16 * var(--band-scale));
-  color: #ff0000;
+  color: var(--airfield);
 }
 .dist {
   font-size: calc(var(--unit) * 15.9 * var(--band-scale));
@@ -423,7 +426,7 @@ button.primary {
   font-size: calc(var(--unit) * 20 * var(--band-scale));
 }
 .time.te {
-  color: #ff0000;
+  color: var(--airfield);
 }
 
 .sheet .c.report {
@@ -439,10 +442,10 @@ button.primary {
   color: #000;
 }
 .wp-name.airfield {
-  color: #ff0000;
+  color: var(--airfield);
 }
 .wp-name.freq {
-  color: #00b050;
+  color: var(--freq);
 }
 .wp-sub {
   font-weight: bold;
@@ -451,7 +454,13 @@ button.primary {
   line-height: 1.05;
 }
 .wp-sub.freq {
-  color: #00b050;
+  color: var(--freq);
+}
+.wp-name.freq.controlled,
+.wp-sub.freq.controlled {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .sheet .c.comments {
   justify-content: flex-start;
@@ -478,7 +487,7 @@ button.primary {
   min-height: 1.05em;
 }
 .obs-line.freq {
-  color: #00b050;
+  color: var(--freq);
   font-weight: bold;
 }
 
@@ -612,10 +621,15 @@ input.c.edit {
   color: transparent;
 }
 .sheet .edit-stack .mk-freq {
-  color: #00b050;
+  color: var(--freq);
+}
+.sheet .edit-stack .mk-freq.controlled {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .sheet .edit-stack .mk-airfield {
-  color: #ff0000;
+  color: var(--airfield);
 }
 .sheet .edit-stack .mk-text {
   color: #000;
@@ -641,34 +655,123 @@ input.c.edit {
   font-weight: bold;
 }
 
-/* Airfield flag (right gutter, screen only) */
-.ad-flag {
+/* Report cell toolbar (screen only). Inks live on the sheet and do print. */
+.report-toolbar {
   position: absolute;
-  display: flex;
+  z-index: 10;
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
-  width: calc(var(--gutter) - 6px);
-  margin: 0;
-  padding: 0 2px;
+  gap: 4px;
+  height: 36px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   font-family:
     system-ui,
     -apple-system,
     'Segoe UI',
+    Roboto,
     sans-serif;
   font-size: 11px;
   font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.report-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
   color: var(--muted);
-  cursor: pointer;
-  user-select: none;
-  z-index: 3;
+  font: inherit;
+  line-height: 1;
 }
-.ad-flag input {
-  margin: 0;
-  accent-color: #d92d20;
-  cursor: pointer;
+.report-toolbar button.icon-only {
+  width: 28px;
+  padding: 0;
 }
-.ad-flag:has(input:checked) {
-  color: #d92d20;
+.report-toolbar button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.report-toolbar button svg .solid {
+  fill: currentColor;
+  stroke: none;
+}
+.report-toolbar button:hover:not(:disabled),
+.report-toolbar button:active:not(:disabled):not([aria-pressed='true']) {
+  background: #f3f5f8;
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.report-toolbar button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.report-toolbar button[aria-pressed='true'][data-action='ad'] {
+  background: var(--ad-ui);
+  border-color: var(--ad-ui);
+  color: #fff;
+}
+.report-toolbar
+  button[aria-pressed='true'][data-action='ad']:hover:not(:disabled),
+.report-toolbar
+  button[aria-pressed='true'][data-action='ad']:active:not(:disabled) {
+  background: color-mix(in srgb, var(--ad-ui) 92%, #000);
+  border-color: color-mix(in srgb, var(--ad-ui) 92%, #000);
+  color: #fff;
+}
+.report-toolbar button[aria-pressed='true'][data-action='ctr'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.report-toolbar
+  button[aria-pressed='true'][data-action='ctr']:hover:not(:disabled),
+.report-toolbar
+  button[aria-pressed='true'][data-action='ctr']:active:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 92%, #000);
+  border-color: color-mix(in srgb, var(--accent) 92%, #000);
+  color: #fff;
+}
+.report-toolbar .tb-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--line);
+  flex: none;
+}
+.report-toolbar-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+.report-toolbar-menu .tb-divider {
+  width: 100%;
+  height: 1px;
+  margin: 2px 0;
 }
 
 .route-plot {
@@ -820,7 +923,7 @@ input.c.edit {
     box-shadow: none;
     overflow: hidden;
   }
-  .ad-flag {
+  .report-toolbar {
     display: none !important;
   }
   .band-controls {
