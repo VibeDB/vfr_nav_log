@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { insertIndexFromElement, legStop, moveFocus } from './lib/tabOrder';
 import { LanguageProvider, LanguageSwitch } from './components/I18n';
+import { RoutePlot } from './components/RoutePlot';
 import { Sheet, type SheetActions } from './components/Sheet';
 import { paginateLegs, twoUpSheets, type TwoUpSide } from './lib/layout';
 import { computeFlight } from './lib/calc';
@@ -125,6 +126,7 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(loadLang);
   const m = dictionaries[lang];
   const [status, setStatus] = useState('');
+  const [plotOpen, setPlotOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const currentLeg = useRef<number | null>(null);
   const pendingFocus = useRef<number | null>(null);
@@ -388,6 +390,13 @@ export default function App() {
               <h2>{m.sectionNavlog}</h2>
               <button
                 type="button"
+                tabIndex={-1}
+                onClick={() => setPlotOpen(true)}
+              >
+                {m.routePlot}
+              </button>
+              <button
+                type="button"
                 className="primary"
                 tabIndex={-1}
                 onClick={() => window.print()}
@@ -433,6 +442,13 @@ export default function App() {
             <footer className="disclaimer screen-only">{m.disclaimer}</footer>
           </div>
         </div>
+        {plotOpen && (
+          <RoutePlot
+            flight={flight}
+            result={result}
+            onClose={() => setPlotOpen(false)}
+          />
+        )}
       </div>
     </LanguageProvider>
   );

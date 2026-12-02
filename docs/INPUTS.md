@@ -277,3 +277,6 @@ The following two points appear in earlier working notes, but **could not be con
 
 84. 2026-12-02 15:53 — "remove Ctrl/Cmd+Shift+Z and use Ctrl+Y to redo"
    → Result: Ctrl/Cmd+Z still undoes. Redo is Ctrl+Y and Cmd+Y. Shift+Z is no longer redo. A focused text field is unchanged. Branch `cursor/undo-redo-0127`; not on `develop` yet.
+
+85. 2026-12-02 16:04 — "A new Route plot button in the Navlog section of the sidebar opens a popup (modal) with a plot of the route. The plot is built from each leg's true track, ground speed and time: distance = GS × time, and each leg starts where the previous one ends. It's a dead-reckoning sketch, not a map."
+   → Result: Tracé de route opens an inline SVG. The track maths is `computeTrack`. The popup prints on its own page; Imprimer still prints the nav log. Branch `cursor/route-plot-0127`; not on `develop` yet.

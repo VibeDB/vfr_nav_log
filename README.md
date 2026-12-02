@@ -52,8 +52,8 @@ Dist., Nm left, MT, TAS time, ETE, ETA, and ATA. The title stays **Log de nav VF
 beside it (km/h or kt), fuel flow (default 53 L/h, or US G/h) beside it, and contingency %
 (default 10, range 0–100).
 **Route** holds
-**Nouveau vol**, **Importer**, and **Exporter**. **Navlog** holds **Imprimer**. The FR/EN flags sit
-at the bottom. **Nouveau vol** clears the legs and keeps the aircraft and fuel settings. **Importer**
+**Nouveau vol**, **Importer**, and **Exporter**. **Navlog** holds **Tracé de route** and **Imprimer**.
+The FR/EN flags sit at the bottom. **Nouveau vol** clears the legs and keeps the aircraft and fuel settings. **Importer**
 and **Exporter** read and write the flight as JSON. Import and export messages, and calculation
 warnings, sit under the title. The fuel minute boxes stay on the sheet.
 
