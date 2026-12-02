@@ -11,7 +11,7 @@ How the work is done is in [LOOP.md](LOOP.md). A new feature starts from [brief-
 - Vite, React 19, TypeScript (`strict` in `tsconfig.json`)
 - Vitest (`tests/**/*.test.ts`)
 - ESLint flat config (`eslint.config.js`) and Prettier
-- `tsc` comes from the `typescript` package, which is `@typescript/typescript6`
+- The scripts' `tsc` is TypeScript 7 from `@typescript/native`. TypeScript 6 (`typescript`) is only what typescript-eslint loads.
 
 ## Commands
 
