@@ -18,7 +18,20 @@ export function classifyLine(
   return FREQ.test(line) ? 'freq' : 'text';
 }
 
-/** Classes for one displayed Report line. Controlled frequencies are blue, not underlined. */
+/**
+ * Blue `#1f5fae` line. CTR colours the first line and every frequency.
+ * An airfield name stays red, so AD wins on that line.
+ */
+export function controlledLine(
+  kind: LineKind,
+  index: number,
+  isControlled: boolean,
+): boolean {
+  if (!isControlled || kind === 'airfield') return false;
+  return index === 0 || kind === 'freq';
+}
+
+/** Classes for one displayed Report line. Controlled lines are blue, not underlined. */
 export function reportLineClass(
   line: string,
   index: number,
@@ -38,5 +51,7 @@ export function reportLineClass(
       : kind === 'freq'
         ? 'wp-sub freq'
         : 'wp-sub';
-  return kind === 'freq' && flags.isControlled ? `${base} controlled` : base;
+  return controlledLine(kind, index, flags.isControlled)
+    ? `${base} controlled`
+    : base;
 }

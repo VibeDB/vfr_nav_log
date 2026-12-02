@@ -18,7 +18,7 @@ import {
   type ReactNode,
 } from 'react';
 import { sanitizeNumber } from '../lib/input';
-import type { LineKind } from '../lib/lines';
+import { controlledLine, type LineKind } from '../lib/lines';
 import { moveFocus } from '../lib/tabOrder';
 import { pos } from './pos';
 
@@ -46,7 +46,7 @@ export interface EditCellProps {
   hint?: string;
   /** Colour of each line while a multi-line cell is being edited. */
   lineKind?: (line: string, index: number) => LineKind;
-  /** Colour frequency lines blue. Report only, when the waypoint is controlled. */
+  /** Colour the first line and frequencies blue. Report only, when controlled. */
   markControlled?: boolean;
   invalid?: boolean;
   /** Place in the edit tab order. Omitted on the printed copy. */
@@ -171,8 +171,9 @@ function MultiEdit({
       <div className="edit-mirror" aria-hidden>
         {lines.map((line, i) => {
           const kind = lineKind?.(line, i) ?? 'text';
-          const controlled =
-            markControlled && kind === 'freq' ? ' controlled' : '';
+          const controlled = controlledLine(kind, i, markControlled === true)
+            ? ' controlled'
+            : '';
           return (
             <span key={i} className={`mk mk-${kind}${controlled}`}>
               {line}

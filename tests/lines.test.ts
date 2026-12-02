@@ -95,22 +95,25 @@ describe('reportLineClass', () => {
   const ctr = { isAirfield: false, isControlled: true };
   const both = { isAirfield: true, isControlled: true };
 
-  it('keeps an airfield name red and marks only controlled frequencies', () => {
+  it('colours a CTR-only first line blue, and lets AD win when both are on', () => {
+    expect(reportLineClass('PT SW', 0, ctr)).toBe('wp-name controlled');
+    expect(reportLineClass('VOR 115.5', 0, ctr)).toBe(
+      'wp-name freq controlled',
+    );
+    expect(reportLineClass('Le Bourget 118.805', 1, ctr)).toBe(
+      'wp-sub freq controlled',
+    );
+    expect(reportLineClass('parking', 1, ctr)).toBe('wp-sub');
     expect(reportLineClass('LFPN', 0, both)).toBe('wp-name airfield');
+    expect(reportLineClass('LFPN 120.755', 0, both)).toBe('wp-name airfield');
     expect(reportLineClass('120.755', 1, both)).toBe('wp-sub freq controlled');
     expect(reportLineClass('Chevreuse 119.305', 2, both)).toBe(
       'wp-sub freq controlled',
     );
     expect(reportLineClass('parking', 3, both)).toBe('wp-sub');
-    expect(reportLineClass('PT SW', 0, ctr)).toBe('wp-name');
-    expect(reportLineClass('Le Bourget 118.805', 1, ctr)).toBe(
-      'wp-sub freq controlled',
-    );
-    expect(reportLineClass('Le Bourget 118.805', 1, off)).toBe('wp-sub freq');
     expect(reportLineClass('LFPN', 0, ad)).toBe('wp-name airfield');
     expect(reportLineClass('120.755', 1, ad)).toBe('wp-sub freq');
-    expect(reportLineClass('VOR 115.5', 0, ctr)).toBe(
-      'wp-name freq controlled',
-    );
+    expect(reportLineClass('Le Bourget 118.805', 1, off)).toBe('wp-sub freq');
+    expect(reportLineClass('PT SW', 0, off)).toBe('wp-name');
   });
 });

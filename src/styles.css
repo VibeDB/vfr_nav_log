@@ -456,7 +456,7 @@ button.primary {
 .wp-sub.freq {
   color: var(--freq);
 }
-.wp-name.freq.controlled,
+.wp-name.controlled,
 .wp-sub.freq.controlled {
   color: var(--accent);
   text-decoration: none;
@@ -622,6 +622,7 @@ input.c.edit {
 .sheet .edit-stack .mk-freq {
   color: var(--freq);
 }
+.sheet .edit-stack .mk-text.controlled,
 .sheet .edit-stack .mk-freq.controlled {
   color: var(--accent);
   text-decoration: none;
@@ -658,9 +659,9 @@ input.c.edit {
   position: absolute;
   z-index: 10;
   display: inline-flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 4px;
-  height: 36px;
   padding: 4px;
   background: #fff;
   border: 1px solid var(--line);
@@ -746,9 +747,9 @@ input.c.edit {
   color: #fff;
 }
 .report-toolbar .tb-divider {
-  width: 1px;
-  height: 16px;
-  margin: 0 2px;
+  width: 100%;
+  height: 1px;
+  margin: 2px 0;
   background: var(--line);
   flex: none;
 }

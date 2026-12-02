@@ -164,13 +164,15 @@ export function ReportToolbar({
       field?.blur();
       return;
     }
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const down = e.key === 'ArrowDown' || e.key === 'ArrowRight';
+    const up = e.key === 'ArrowUp' || e.key === 'ArrowLeft';
+    if (!down && !up) return;
     const buttons = [
       ...e.currentTarget.querySelectorAll<HTMLButtonElement>(':scope > button'),
     ];
     const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0) return;
-    const next = buttons[i + (e.key === 'ArrowRight' ? 1 : -1)];
+    const next = buttons[i + (down ? 1 : -1)];
     if (!next) return;
     e.preventDefault();
     next.focus();

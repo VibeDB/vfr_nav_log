@@ -255,12 +255,12 @@ Same route, wind 270/20. `TSV` is unchanged. `WCA` 3, −8, −7, −2. Heading 
 
 ### Line colour
 
-A line is a frequency when it matches `\b\d{3}\.\d{1,3}\b` (`120.755`, `118.8`, `111.6`). A comma is not a frequency (`120,755`). The first report line of an airfield is red even when it contains a frequency. Later lines of that cell are tested normally. A controlled report paints its frequency lines `#1f5fae` and does not underline them, on screen or in print. Observations stay on the frequency green. The inks print. The toolbar does not.
+A line is a frequency when it matches `\b\d{3}\.\d{1,3}\b` (`120.755`, `118.8`, `111.6`). A comma is not a frequency (`120,755`). The first report line of an airfield is red even when it contains a frequency. Later lines of that cell are tested normally. A controlled report paints its first line and its frequency lines `#1f5fae`, with no underline, on screen and in print. If that waypoint is also an airfield, the first line stays `#ff0000` (AD wins) and the later frequencies stay `#1f5fae`. Observations stay on the frequency green. The inks print. The toolbar does not.
 
 | Text                          | Colour                              | Weight                                                                    |
 | ----------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
-| Report, first line, airfield  | `#ff0000`                           | bold, 19.9 units                                                          |
-| Report, first line, otherwise | `#000`, or `#007a38` if a frequency | bold, 19.9. Controlled frequency: `#1f5fae`, no underline                 |
+| Report, first line, airfield  | `#ff0000`                           | bold, 19.9. AD wins over CTR                                              |
+| Report, first line, otherwise | `#000`, or `#007a38` if a frequency | bold, 19.9. Controlled: `#1f5fae`, no underline                           |
 | Report, later lines           | `#000`, or `#007a38` if a frequency | bold, 14.3. Controlled frequency: `#1f5fae`, no underline                 |
 | Observations                  | `#000`, or `#007a38` if a frequency | normal, except frequency lines bold. 14.3, same face as a report sub-line |
 
@@ -268,9 +268,9 @@ A line is a frequency when it matches `\b\d{3}\.\d{1,3}\b` (`120.755`, `118.8`, 
 
 Screen only. Focusing a Report cell opens one bar, `.report-toolbar.screen-only`, `role="toolbar"`, label `reportActions`. It replaces the gutter AD checkbox. There is no `.ad-flag`.
 
-The bar is 36px tall, padding 4px, gap 4px, white, 1px `#d0d7de`, radius 8px, shadow `0 2px 8px rgba(0, 0, 0, 0.12)`, UI font 11px weight 600. It is `position: absolute` on `.sheet-frame`, `z-index: 10`. It sits 6px to the right of the cell's border box and 4px below the cell's top. If that would pass the viewport or the `.print-root` scrollport, it sits 6px to the left of the cell. It does not move the grid.
+The bar is a vertical stack, padding 4px, gap 4px, white, 1px `#d0d7de`, radius 8px, shadow `0 2px 8px rgba(0, 0, 0, 0.12)`, UI font 11px weight 600. It is `position: absolute` on `.sheet-frame`, `z-index: 10`. It sits 6px to the right of the cell's border box and 4px below the cell's top. If that would pass the viewport or the `.print-root` scrollport, it sits 6px to the left of the cell. It does not move the grid.
 
-**AD** (`ad`, `adTitle`, `ariaAd`) and **CTR** (`ctr`, `ctrTitle`, `ariaCtr`) are toggles, `aria-pressed`, 28px tall, horizontal padding 8px, radius 6px, a 16px icon then the label. AD's icon is a control tower. CTR's icon is a shield. Both are inline SVG in `currentColor`.
+**AD** (`ad`, `adTitle`, `ariaAd`) is the top button. **CTR** (`ctr`, `ctrTitle`, `ariaCtr`) is the button below it. Both are toggles, `aria-pressed`, 28px tall, horizontal padding 8px, radius 6px, a 16px icon then the label. AD's icon is a control tower. CTR's icon is a shield. Both are inline SVG in `currentColor`.
 
 | State                | Fill                              | Border    | Glyph     |
 | -------------------- | --------------------------------- | --------- | --------- |
@@ -283,7 +283,7 @@ The bar is 36px tall, padding 4px, gap 4px, white, 1px `#d0d7de`, radius 8px, sh
 
 `mousedown` on the bar calls `preventDefault`, so the editor does not blur before the toggle. The bar closes when the cell blurs, when the pointer goes down outside the cell and the bar, or on Escape. Escape also leaves the cell. The flags stay on the waypoint. Toggling records a history step immediately.
 
-Tab from the report editor moves to AD, then CTR, then the overflow button when it is present, then the next sheet stop. Shift+Tab reverses. Space or Enter flips the focused toggle. Left and Right move between the bar's buttons. Focus is not trapped.
+Tab from the report editor moves to AD, then CTR, then the overflow button when it is present, then the next sheet stop. That is the visual order, top to bottom. Shift+Tab reverses. Space or Enter flips the focused toggle. Up and Down move between the bar's buttons in that same order. Focus is not trapped.
 
 Further actions are 28×28 icon-only buttons. A 1×16px `#d0d7de` divider, horizontal margin 2px, separates groups. AD and CTR stay in the first group. After five actions, the rest sit in a menu on a 28×28 `…` button (`aria-haspopup="menu"`, `moreActions`). The menu uses the same chrome and opens downward. This pass has only AD and CTR, so the menu is not shown. Design notes are in [docs/design/report-toolbar/spec.md](design/report-toolbar/spec.md).
 

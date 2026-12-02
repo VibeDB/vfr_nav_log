@@ -137,9 +137,28 @@ describe('sheet flags', () => {
     const printed = renderToStaticMarkup(
       createElement(Sheet, { flight, result }),
     );
+    expect(printed).toContain('class="wp-name airfield"');
+    expect(printed).not.toContain('wp-name airfield controlled');
     expect(printed).toContain('wp-sub freq controlled');
     expect(printed).not.toContain('report-toolbar');
     expect(printed).not.toContain('ad-flag');
+  });
+
+  it('paints a CTR-only first line blue in the screen sheet and the print copy', () => {
+    const flight = newFlight();
+    flight.legs[0] = {
+      ...flight.legs[0],
+      report: 'PT SW\nLe Bourget 118.805',
+      isAirfield: false,
+      isControlled: true,
+    };
+    const result = computeFlight(flight);
+    const printed = renderToStaticMarkup(
+      createElement(Sheet, { flight, result }),
+    );
+    expect(printed).toContain('class="wp-name controlled"');
+    expect(printed).toContain('wp-sub freq controlled');
+    expect(printed).not.toContain('wp-name airfield');
   });
 
   it('does not render an AD checkbox on the app', () => {
