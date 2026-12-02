@@ -268,3 +268,12 @@ The following two points appear in earlier working notes, but **could not be con
 
 81. 2026-12-02 15:43 — "From now on, when you create an issue or as a dev bot to create it, it should stay in the backlog until I confirm and move it to Ready. When I speak directly to a dev bot, they can start working on it directly, as it will be smaller subjects"
    → Result: Issues from the coordinator bot stay in Backlog until the Admin moves them to Ready. A direct request to a dev bot starts in In progress. Syncs and releases between `develop` and `main` use a merge commit; a feature pull request into `develop` can be squashed. Branch `cursor/backlog-rule-docs-0127`; not on `develop` yet.
+
+82. 2026-12-02 15:34 — "Undo and Redo buttons in the Navlog section of the sidebar, next to Print. They are greyed out when there is nothing to undo or redo. Shortcuts: Ctrl+Z (Cmd+Z on Mac) undoes. Ctrl+Shift+Z or Ctrl+Y redoes. Undo covers every change to the nav log and the aircraft values. Typing in a field is one undo step per field edit, not one per keystroke. History holds the last 15 steps and resets on page reload. While you are still typing in a text field, the browser's own undo keeps working for that field."
+   → Result: Superseded by entry 83. The first build put Annuler and Rétablir next to Imprimer.
+
+83. 2026-12-02 15:48 — "for the undo / redo, no buttons, only keyboard shortcuts"
+   → Result: The sidebar buttons, their labels, and their styles are removed. Ctrl/Cmd+Z undoes and Ctrl/Cmd+Shift+Z redoes. A focused text field keeps the browser undo. History is still the last 15 in-memory steps. Branch `cursor/undo-redo-0127`; not on `develop` yet.
+
+84. 2026-12-02 15:53 — "remove Ctrl/Cmd+Shift+Z and use Ctrl+Y to redo"
+   → Result: Ctrl/Cmd+Z still undoes. Redo is Ctrl+Y and Cmd+Y. Shift+Z is no longer redo. A focused text field is unchanged. Branch `cursor/undo-redo-0127`; not on `develop` yet.

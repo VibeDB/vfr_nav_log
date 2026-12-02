@@ -187,6 +187,16 @@ export function addLegBelow(
   return { flight: insertLegAfter(f, at), index: at + 1 };
 }
 
+/** Move leg `from` to index `to`. The leg keeps its end waypoint. */
+export function reorderLeg(f: Flight, from: number, to: number): Flight {
+  const n = f.legs.length;
+  if (from === to || from < 0 || to < 0 || from >= n || to >= n) return f;
+  const legs = [...f.legs];
+  const [moved] = legs.splice(from, 1);
+  legs.splice(to, 0, moved);
+  return { ...f, legs };
+}
+
 /** Remove leg `i` with its arrival waypoint text (no-op when only one leg is left). */
 export const removeLegAt = (f: Flight, i: number): Flight =>
   f.legs.length <= 1 || i < 0 || i >= f.legs.length

@@ -5,12 +5,23 @@ import {
   useMemo,
   useRef,
   useState,
+  type InputHTMLAttributes,
 } from 'react';
 import { insertIndexFromElement, legStop, moveFocus } from './lib/tabOrder';
 import { LanguageProvider, LanguageSwitch } from './components/I18n';
 import { Sheet, type SheetActions } from './components/Sheet';
 import { paginateLegs, twoUpSheets, type TwoUpSide } from './lib/layout';
 import { computeFlight } from './lib/calc';
+import {
+  emptyHistory,
+  editingTextField,
+  historyShortcut,
+  record,
+  redo as redoHistory,
+  sameFlight,
+  undo as undoHistory,
+  type History,
+} from './lib/history';
 import {
   dictionaries,
   formatMsg,
@@ -27,6 +38,7 @@ import {
   patchStart,
   removeLegAt,
 } from './lib/flight';
+import type { Flight } from './lib/types';
 import { overMax, sanitizeNumber } from './lib/input';
 import type { FuelUnit, SpeedUnit } from './lib/types';
 import { setFuelUnit, setSpeedUnit } from './lib/units';
@@ -37,10 +49,33 @@ import {
   toFileContent,
 } from './lib/storage';
 import { APP_VERSION } from './lib/version';
-import type { Flight } from './lib/types';
 
 const isPristine = (f: Flight) =>
   JSON.stringify(f) === JSON.stringify(newFlight());
+
+function CommitText({
+  value,
+  onCommit,
+  ...rest
+}: {
+  value: string;
+  onCommit: (v: string) => void;
+} & Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'value' | 'defaultValue' | 'onChange' | 'onBlur'
+>) {
+  return (
+    <input
+      {...rest}
+      key={value}
+      defaultValue={value}
+      onBlur={(e) => {
+        const next = sanitizeNumber(e.currentTarget.value);
+        if (next !== value) onCommit(next);
+      }}
+    />
+  );
+}
 
 function exportName(f: Flight): string {
   const first = (t: string) =>
@@ -76,10 +111,17 @@ function PrintHalf({
   return <Sheet flight={flight} result={result} slice={side.page} />;
 }
 
+interface Editor {
+  flight: Flight;
+  history: History<Flight>;
+}
+
 export default function App() {
-  const [flight, setFlight] = useState<Flight>(
-    () => loadFlight() ?? newFlight(),
-  );
+  const [editor, setEditor] = useState<Editor>(() => ({
+    flight: loadFlight() ?? newFlight(),
+    history: emptyHistory(),
+  }));
+  const flight = editor.flight;
   const [lang, setLang] = useState<Lang>(loadLang);
   const m = dictionaries[lang];
   const [status, setStatus] = useState('');
@@ -135,24 +177,65 @@ export default function App() {
     return () => document.removeEventListener('keydown', onKey, true);
   }, []);
 
-  const placeLeg = useCallback((after: number | null) => {
-    setFlight((f) => {
-      const next = addLegBelow(f, after);
-      pendingFocus.current = next.index;
-      return next.flight;
+  const commit = useCallback((update: (f: Flight) => Flight) => {
+    setEditor((ed) => {
+      const after = update(ed.flight);
+      const history = record(ed.history, ed.flight, after, sameFlight);
+      if (history === ed.history) return ed;
+      return { flight: after, history };
     });
   }, []);
 
+  const onUndo = useCallback(() => {
+    setEditor((ed) => {
+      const step = undoHistory(ed.history, ed.flight);
+      if (!step) return ed;
+      return { flight: step.value, history: step.history };
+    });
+  }, []);
+
+  const onRedo = useCallback(() => {
+    setEditor((ed) => {
+      const step = redoHistory(ed.history, ed.flight);
+      if (!step) return ed;
+      return { flight: step.value, history: step.history };
+    });
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const action = historyShortcut(e);
+      if (!action) return;
+      if (editingTextField(e.target)) return;
+      e.preventDefault();
+      if (action === 'undo') onUndo();
+      else onRedo();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onUndo, onRedo]);
+
+  const placeLeg = useCallback(
+    (after: number | null) => {
+      commit((f) => {
+        const next = addLegBelow(f, after);
+        pendingFocus.current = next.index;
+        return next.flight;
+      });
+    },
+    [commit],
+  );
+
   const actions = useMemo<SheetActions>(
     () => ({
-      patchStart: (p) => setFlight((f) => patchStart(f, p)),
-      patchLeg: (i, p) => setFlight((f) => patchLeg(f, i, p)),
-      patchFlight: (p) => setFlight((f) => ({ ...f, ...p })),
+      patchStart: (p) => commit((f) => patchStart(f, p)),
+      patchLeg: (i, p) => commit((f) => patchLeg(f, i, p)),
+      patchFlight: (p) => commit((f) => ({ ...f, ...p })),
       insertAfter: (i) => placeLeg(i),
-      remove: (i) => setFlight((f) => removeLegAt(f, i)),
+      remove: (i) => commit((f) => removeLegAt(f, i)),
       append: () => placeLeg(currentLeg.current),
     }),
-    [placeLeg],
+    [commit, placeLeg],
   );
 
   const confirmReplace = () =>
@@ -160,18 +243,18 @@ export default function App() {
 
   const onNew = () => {
     if (!window.confirm(m.confirmNew)) return;
-    setFlight({
+    commit((f) => ({
       ...newFlight(),
-      tas: flight.tas,
-      speedUnit: flight.speedUnit,
-      fuelFlow: flight.fuelFlow,
-      fuelUnit: flight.fuelUnit,
-      contingencyPct: flight.contingencyPct,
-      altMin: flight.altMin,
-      reserveMin: flight.reserveMin,
-      extraMin: flight.extraMin,
-      nextMin: flight.nextMin,
-    });
+      tas: f.tas,
+      speedUnit: f.speedUnit,
+      fuelFlow: f.fuelFlow,
+      fuelUnit: f.fuelUnit,
+      contingencyPct: f.contingencyPct,
+      altMin: f.altMin,
+      reserveMin: f.reserveMin,
+      extraMin: f.extraMin,
+      nextMin: f.nextMin,
+    }));
   };
   const onExport = () => {
     const url = URL.createObjectURL(
@@ -189,7 +272,7 @@ export default function App() {
     try {
       const f = parseFileContent(await file.text());
       if (confirmReplace()) {
-        setFlight(f);
+        commit(() => f);
         setStatus(formatMsg(m.imported, { name: file.name }));
       }
     } catch {
@@ -222,59 +305,46 @@ export default function App() {
               <h2>{m.sectionAircraft}</h2>
               <div className="side-fields">
                 <label htmlFor={tasId}>{m.tas}</label>
-                <input
+                <CommitText
                   id={tasId}
-                  type="text"
                   inputMode="decimal"
                   data-tab="top:tas"
                   value={flight.tas}
-                  onChange={(e) =>
-                    setFlight({
-                      ...flight,
-                      tas: sanitizeNumber(e.target.value),
-                    })
-                  }
+                  onCommit={(tas) => commit((f) => ({ ...f, tas }))}
                 />
                 <select
                   aria-label={m.tasUnitLabel}
                   data-tab="top:unit"
                   value={flight.speedUnit}
                   onChange={(e) =>
-                    setFlight(setSpeedUnit(flight, e.target.value as SpeedUnit))
+                    commit((f) => setSpeedUnit(f, e.target.value as SpeedUnit))
                   }
                 >
                   <option value="kmh">km/h</option>
                   <option value="kt">kt</option>
                 </select>
                 <label htmlFor={flowId}>{m.flow}</label>
-                <input
+                <CommitText
                   id={flowId}
-                  type="text"
                   inputMode="decimal"
                   data-tab="top:flow"
                   value={flight.fuelFlow}
-                  onChange={(e) =>
-                    setFlight({
-                      ...flight,
-                      fuelFlow: sanitizeNumber(e.target.value),
-                    })
-                  }
+                  onCommit={(fuelFlow) => commit((f) => ({ ...f, fuelFlow }))}
                 />
                 <select
                   aria-label={m.flowUnitLabel}
                   data-tab="top:flowUnit"
                   value={flight.fuelUnit}
                   onChange={(e) =>
-                    setFlight(setFuelUnit(flight, e.target.value as FuelUnit))
+                    commit((f) => setFuelUnit(f, e.target.value as FuelUnit))
                   }
                 >
                   <option value="lh">L/h</option>
                   <option value="gph">G/h</option>
                 </select>
                 <label htmlFor={contId}>{m.cont}</label>
-                <input
+                <CommitText
                   id={contId}
-                  type="text"
                   inputMode="decimal"
                   aria-label={m.contLabel}
                   data-tab="top:contingency"
@@ -282,11 +352,8 @@ export default function App() {
                   className={
                     overMax(flight.contingencyPct, 100) ? 'invalid' : undefined
                   }
-                  onChange={(e) =>
-                    setFlight({
-                      ...flight,
-                      contingencyPct: sanitizeNumber(e.target.value),
-                    })
+                  onCommit={(contingencyPct) =>
+                    commit((f) => ({ ...f, contingencyPct }))
                   }
                 />
                 <span className="side-unit">%</span>

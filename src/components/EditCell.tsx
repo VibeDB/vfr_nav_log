@@ -11,7 +11,12 @@
  *    (multi-line cells: Ctrl/Cmd+Enter; plain Enter = new line)
  *  - Escape: leave the cell
  */
-import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { sanitizeNumber } from '../lib/input';
 import type { LineKind } from '../lib/lines';
 import { moveFocus } from '../lib/tabOrder';
@@ -82,48 +87,23 @@ export function EditCell(p: EditCellProps) {
 
   const className = `c edit ${p.editCls ?? p.cls ?? ''} ${p.invalid ? 'invalid' : ''}`;
   const done = () => setEditing(false);
+  const commit = (raw: string) => {
+    const v = kind === 'num' ? sanitizeNumber(raw) : raw;
+    if (v !== p.value) p.onChange(v);
+  };
 
   if (kind === 'multi') {
-    const lines = p.value.split('\n');
     return (
-      <div
-        className={`${className} edit-stack`}
+      <MultiEdit
+        className={className}
         style={style}
-        data-tab={p.tabKey}
-      >
-        <div className="edit-mirror" aria-hidden>
-          {lines.map((line, i) => (
-            <span
-              key={i}
-              className={`mk mk-${p.lineKind?.(line, i) ?? 'text'}`}
-            >
-              {line}
-              {i < lines.length - 1 ? '\n' : null}
-            </span>
-          ))}
-        </div>
-        <textarea
-          className="edit-field"
-          data-cell=""
-          data-tab={p.tabKey}
-          aria-label={p.label}
-          value={p.value}
-          autoFocus
-          spellCheck={false}
-          onFocus={(e) =>
-            e.currentTarget.setSelectionRange(p.value.length, p.value.length)
-          }
-          onChange={(e) => p.onChange(e.target.value)}
-          onBlur={done}
-          onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement>) => {
-            if (e.key === 'Escape') e.currentTarget.blur();
-            else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-              e.preventDefault();
-              stepFocus(e.shiftKey ? -1 : 1, e.currentTarget);
-            }
-          }}
-        />
-      </div>
+        tabKey={p.tabKey}
+        label={p.label}
+        value={p.value}
+        lineKind={p.lineKind}
+        commit={commit}
+        done={done}
+      />
     );
   }
 
@@ -136,17 +116,20 @@ export function EditCell(p: EditCellProps) {
       aria-label={p.label}
       type="text"
       inputMode={kind === 'num' ? 'decimal' : 'text'}
-      value={p.value}
+      defaultValue={p.value}
       autoFocus
       autoComplete="off"
       spellCheck={false}
       onFocus={(e) => e.currentTarget.select()}
-      onChange={(e) =>
-        p.onChange(
-          kind === 'num' ? sanitizeNumber(e.target.value) : e.target.value,
-        )
-      }
-      onBlur={done}
+      onInput={(e) => {
+        if (kind !== 'num') return;
+        const next = sanitizeNumber(e.currentTarget.value);
+        if (next !== e.currentTarget.value) e.currentTarget.value = next;
+      }}
+      onBlur={(e) => {
+        commit(e.currentTarget.value);
+        done();
+      }}
       onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -154,5 +137,64 @@ export function EditCell(p: EditCellProps) {
         } else if (e.key === 'Escape') e.currentTarget.blur();
       }}
     />
+  );
+}
+
+function MultiEdit({
+  className,
+  style,
+  tabKey,
+  label,
+  value,
+  lineKind,
+  commit,
+  done,
+}: {
+  className: string;
+  style: CSSProperties;
+  tabKey?: string;
+  label: string;
+  value: string;
+  lineKind?: (line: string, index: number) => LineKind;
+  commit: (raw: string) => void;
+  done: () => void;
+}) {
+  const [text, setText] = useState(value);
+  const lines = text.split('\n');
+  return (
+    <div className={`${className} edit-stack`} style={style} data-tab={tabKey}>
+      <div className="edit-mirror" aria-hidden>
+        {lines.map((line, i) => (
+          <span key={i} className={`mk mk-${lineKind?.(line, i) ?? 'text'}`}>
+            {line}
+            {i < lines.length - 1 ? '\n' : null}
+          </span>
+        ))}
+      </div>
+      <textarea
+        className="edit-field"
+        data-cell=""
+        data-tab={tabKey}
+        aria-label={label}
+        defaultValue={value}
+        autoFocus
+        spellCheck={false}
+        onFocus={(e) =>
+          e.currentTarget.setSelectionRange(value.length, value.length)
+        }
+        onInput={(e) => setText(e.currentTarget.value)}
+        onBlur={(e) => {
+          commit(e.currentTarget.value);
+          done();
+        }}
+        onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement>) => {
+          if (e.key === 'Escape') e.currentTarget.blur();
+          else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            stepFocus(e.shiftKey ? -1 : 1, e.currentTarget);
+          }
+        }}
+      />
+    </div>
   );
 }
