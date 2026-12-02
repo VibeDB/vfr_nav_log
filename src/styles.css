@@ -83,7 +83,7 @@ h1 {
 }
 .sidebar .side-fields {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) 3.4rem;
+  grid-template-columns: max-content minmax(0, 1fr) 4.1rem;
   column-gap: 6px;
   row-gap: 6px;
   align-items: center;
@@ -94,6 +94,11 @@ h1 {
 .sidebar .side-fields input[type='text'] {
   width: 100%;
   min-width: 0;
+}
+.sidebar .side-unit,
+.sidebar .side-fields select {
+  font-size: 0.7rem;
+  line-height: 1.1;
 }
 .sidebar .side-unit {
   font-variant-numeric: tabular-nums;
@@ -113,8 +118,9 @@ h1 {
 .sidebar select {
   width: 100%;
   max-width: none;
-  font: inherit;
-  padding: 3px 2px;
+  font-family: inherit;
+  font-size: 0.7rem;
+  padding: 4px 0 4px 4px;
   border: 1px solid var(--line);
   border-radius: 5px;
   background: #fff;
