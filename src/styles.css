@@ -3,7 +3,8 @@
   --muted: #6a737d;
   --line: #d0d7de;
   --accent: #1f5fae;
-  --freq: #007a38;
+  /* Trip, Cont., and Sum minute cells, and default frequency text. */
+  --fuel: #92d050;
   --airfield: #ff0000;
   --ad-ui: #d92d20;
   font-family:
@@ -445,7 +446,7 @@ button.primary {
   color: var(--airfield);
 }
 .wp-name.freq {
-  color: var(--freq);
+  color: var(--fuel);
 }
 .wp-sub {
   font-weight: bold;
@@ -454,7 +455,7 @@ button.primary {
   line-height: 1.05;
 }
 .wp-sub.freq {
-  color: var(--freq);
+  color: var(--fuel);
 }
 .wp-name.controlled,
 .wp-sub.freq.controlled {
@@ -486,7 +487,7 @@ button.primary {
   min-height: 1.05em;
 }
 .obs-line.freq {
-  color: var(--freq);
+  color: var(--fuel);
   font-weight: bold;
 }
 
@@ -620,7 +621,7 @@ input.c.edit {
   color: transparent;
 }
 .sheet .edit-stack .mk-freq {
-  color: var(--freq);
+  color: var(--fuel);
 }
 .sheet .edit-stack .mk-text.controlled,
 .sheet .edit-stack .mk-freq.controlled {

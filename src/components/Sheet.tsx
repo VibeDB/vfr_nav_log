@@ -84,8 +84,6 @@ const COL_HDR = '#b8cce4';
 const COL_LIGHT = '#dbe5f1';
 const COL_GREY = '#d9d9d9';
 const COL_PEACH = '#fbd4b4';
-/** Excel NavLog!J48 / J49: computed Trip and Cont. values. */
-const COL_GREEN = '#92d050';
 /** Next: label only. */
 const COL_NEXT = '#ff7b00';
 
@@ -632,7 +630,7 @@ export function Sheet({
                       y={L.boxY + i * ROW_H}
                       width={FUEL_MIN_W}
                       height={ROW_H}
-                      fill={COL_GREEN}
+                      fill="var(--fuel)"
                     />
                   ))}
                   <rect
