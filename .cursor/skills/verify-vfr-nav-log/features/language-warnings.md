@@ -11,7 +11,7 @@ The flag switch changes the interface language. Invalid contingency, a track abo
 
 ## How to get to it (user POV)
 
-- Choose **EN** or **FR** in the toolbar.
+- Choose **EN** or **FR** at the bottom of the sidebar.
 - Type in **Cont.**, or in a leg's RM cell.
 
 ## Driving it with verify.mjs

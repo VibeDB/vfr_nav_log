@@ -54,6 +54,7 @@ export const exampleFlight = (): Flight => ({
   fuelFlow: '53',
   contingencyPct: '10',
   speedUnit: 'kt',
+  fuelUnit: 'lh',
   altMin: '20',
   reserveMin: '30',
   extraMin: '15',

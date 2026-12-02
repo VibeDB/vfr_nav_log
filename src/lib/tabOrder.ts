@@ -1,8 +1,8 @@
 /**
  * Keyboard order for the edit view.
  *
- * The top-strip text fields come first (TAS, its unit, fuel flow, contingency).
- * Toolbar buttons, the language flags, AD, and the row
+ * The aircraft fields come first (TAS, its unit, fuel flow, its unit, contingency).
+ * Sidebar buttons, the language flags, AD, and the row
  * + / × / add-leg controls are mouse-only. Then each leg's Z vol, Z sécu, Dist
  * and RM, every TSV, every Report, every Observations cell, the two Bloc
  * boxes, wind direction and speed, the fuel minute inputs, and Commentaires.
@@ -14,6 +14,7 @@ export const TOP_STOPS = [
   'top:tas',
   'top:unit',
   'top:flow',
+  'top:flowUnit',
   'top:contingency',
 ] as const;
 
@@ -32,6 +33,39 @@ export const legStop = (
 
 export const wpStop = (id: number | 'start', field: 'report' | 'obs') =>
   `wp:${id}:${field}`;
+
+/** Leg a tab stop belongs to. Departure and the chrome are not a leg row. */
+export function legIndexFromStop(
+  key: string | null | undefined,
+): number | null {
+  if (!key) return null;
+  const m = /^(?:leg|wp):(\d+):/.exec(key);
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * Leg whose end waypoint a focused stop should insert under.
+ * The Report name is drawn on the boundary under that leg's band, so a leg
+ * field and its arrival name are the same row. The departure is not a leg.
+ */
+export function insertIndexFromStop(
+  key: string | null | undefined,
+): number | null {
+  if (!key) return null;
+  const leg = /^leg:(\d+):/.exec(key);
+  if (leg) return Number(leg[1]);
+  const wp = /^wp:(\d+):/.exec(key);
+  if (wp) return Number(wp[1]);
+  return null;
+}
+
+/** Insert index of the focused control, from its tab stop or the stop it sits after. */
+export function insertIndexFromElement(el: Element | null): number | null {
+  if (!(el instanceof HTMLElement)) return null;
+  const keyed = el.closest<HTMLElement>('[data-tab], [data-tab-after]');
+  if (!keyed) return null;
+  return insertIndexFromStop(keyed.dataset.tab ?? keyed.dataset.tabAfter);
+}
 
 /** Full sequence for `legCount` legs, including stops the sheet may not render. */
 export function editTabOrder(legCount: number): string[] {

@@ -1,4 +1,4 @@
-import { convertSpeed, parseSpeedUnit } from './units';
+import { convertSpeed, parseFuelUnit, parseSpeedUnit } from './units';
 import { MAX_LEGS, type Flight, type Leg, type Waypoint } from './types';
 
 export const emptyWaypoint = (): Waypoint => ({
@@ -21,6 +21,7 @@ export const DEFAULT_PROFILE = {
   fuelFlow: '53',
   contingencyPct: '10',
   speedUnit: 'kt' as const,
+  fuelUnit: 'lh' as const,
   altMin: '20',
   reserveMin: '30',
   extraMin: '15',
@@ -42,6 +43,7 @@ export function blankForm(bands: number): Flight {
     fuelFlow: '',
     contingencyPct: '',
     speedUnit: 'kt',
+    fuelUnit: 'lh',
     altMin: '',
     reserveMin: '',
     extraMin: '',
@@ -51,7 +53,7 @@ export function blankForm(bands: number): Flight {
 
 export const newFlight = (): Flight => ({
   start: emptyWaypoint(),
-  legs: [emptyLeg(), emptyLeg(), emptyLeg()],
+  legs: Array.from({ length: 6 }, emptyLeg),
   windDir: '',
   windSpeed: '',
   blockOut: '',
@@ -129,6 +131,7 @@ export function normalizeFlight(input: unknown): Flight {
     comments: str(raw.comments),
     tas: str(raw.tas, DEFAULT_PROFILE.tas),
     fuelFlow: str(raw.fuelFlow, DEFAULT_PROFILE.fuelFlow),
+    fuelUnit: parseFuelUnit(raw.fuelUnit),
     contingencyPct: str(raw.contingencyPct, DEFAULT_PROFILE.contingencyPct),
     speedUnit,
     altMin: str(raw.altMin, DEFAULT_PROFILE.altMin),
@@ -164,6 +167,25 @@ export const insertLegAfter = (f: Flight, i: number): Flight => {
   legs.splice(i + 1, 0, emptyLeg());
   return { ...f, legs };
 };
+
+/**
+ * Insert a blank leg directly under leg `at`.
+ *
+ * The Report name is that leg's end waypoint, drawn on the boundary under
+ * its band. The blank row follows that name, so the clicked leg keeps it.
+ * `null`, or an index that is not a leg, appends. No-op at MAX_LEGS.
+ * `index` is the new leg, for moving focus.
+ */
+export function addLegBelow(
+  f: Flight,
+  at: number | null,
+): { flight: Flight; index: number | null } {
+  if (f.legs.length >= MAX_LEGS) return { flight: f, index: null };
+  if (at == null || at < 0 || at >= f.legs.length) {
+    return { flight: appendLeg(f), index: f.legs.length };
+  }
+  return { flight: insertLegAfter(f, at), index: at + 1 };
+}
 
 /** Remove leg `i` with its arrival waypoint text (no-op when only one leg is left). */
 export const removeLegAt = (f: Flight, i: number): Flight =>

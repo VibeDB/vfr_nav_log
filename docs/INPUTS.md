@@ -1,20 +1,20 @@
 # Inputs log — VFR Nav Log App
 
-**Purpose.** This file keeps track of Max's inputs (requests, decisions, corrections, answers and questions) for the VFR nav log web app (https://github.com/VibeDB/vfr_nav_log, branch `develop`), version by version.
+**Purpose.** This file keeps track of Admin's inputs (requests, decisions, corrections, answers and questions) for the VFR nav log web app (https://github.com/VibeDB/vfr_nav_log, branch `develop`), version by version.
 
 **How it is maintained.** One section is added per version, **appended at the bottom in chronological order** (oldest version first). Existing sections are not rewritten, except to add a "Superseded by" note when a later input replaces an earlier one. Entry numbers (#n) are global and keep counting across versions.
 
 **Conventions.**
-- Each numbered entry is Max's typed message, **verbatim**, in its original language (French or English). Spelling is his.
+- Each numbered entry is Admin's typed message, **verbatim**, in its original language (French or English). Spelling is the Admin's.
 - The timestamp is the message time in Europe/Paris, as `YYYY-MM-DD HH:MM`.
 - `→ Result:` says what was done. Commit hashes are short hashes on `develop`. "Superseded by" marks an entry later replaced. If a result cannot be tied to a commit, that is stated.
-- Text in square brackets is a factual note added when writing this log, not Max's words.
+- Text in square brackets is a factual note added when writing this log, not Admin's words.
 
 **Source.** The typed messages come from the full chat history of this app's conversation (extracted with their timestamps). Results come from the assistant replies in that history and, where a truncated reply omitted a hash, from the matching commit on `origin/develop` after `git fetch`.
 
 ## v1.0.0.0 — 2026-12-01 19:51 to 2026-12-02 00:21
 
-Version declared by Max on 2026-12-02 00:15 (changelog `ed0a16e`). 72 typed entries are listed below, in thematic groups, numbered in chronological order.
+Version declared by the Admin on 2026-12-02 00:15 (changelog `ed0a16e`). 72 typed entries are listed below, in thematic groups, numbered in chronological order.
 
 ### Scope & product decisions
 
@@ -197,7 +197,7 @@ Version declared by Max on 2026-12-02 00:15 (changelog `ed0a16e`). 72 typed entr
 ### Documentation & release
 
 40. 2026-12-01 22:54 — "When the first version of the app is finished, I want to do a changelog, and summarize all the relevant inputs I made in a document. Can you do it or is it better to have a dedicated bot for this ? I'll tell you when"  
-   → Result: The bot answered that it would do both itself, with no dedicated bot, when Max said v1 was ready. Done as #70 and #71.
+   → Result: The bot answered that it would do both itself, with no dedicated bot, when the Admin said v1 was ready. Done as #70 and #71.
 70. 2026-12-02 00:15 — "Make the Changelog for the V1.0.0.0."  
    → Result: `CHANGELOG.md` for v1.0.0.0 was pushed to `develop` (`ed0a16e`). `package.json` was set to 1.0.0 (semver allows three parts). No git tag was created.
 71. 2026-12-02 00:18 — "write the summary document of all your inputs next. Know that it will be updated at each new versions, with the new inputs. This is to keep track. Be factual and precise"  
@@ -214,25 +214,54 @@ These decisions were given by choosing an option on a question card. They are no
 - 2026-12-01 20:10 — "How will you mainly use the nav log on the day of the flight?" → **"Printed on paper, kneeboard style"**. The printable A4 landscape sheet is the core output. (An earlier asking of this card at 19:50 was interrupted by the git-repo discussion.)
 - 2026-12-01 20:20 — "On each leg band, what should “Nm restants” show?" → **"Remaining at the start of the leg (47, 36, 20, 11)"**. Implemented in the first version.
 - 2026-12-01 20:31 — "Should I set up the GitHub Pages deploy now…?" → **"Later, local is fine for now"**. The deploy commit was kept unpushed. Still not done at v1.0.0.0.
-- 2026-12-01 20:10 — "Good to scaffold this in vfr_nav_log on develop?" was **skipped**; Max pointed at the Excel on `dev` instead.
+- 2026-12-01 20:10 — "Good to scaffold this in vfr_nav_log on develop?" was **skipped**; the Admin pointed at the Excel on `dev` instead.
 - 2026-12-01 21:17 — "Je lance l'agent Cursor sur VibeDB/vfr_nav_log pour inverser Dist/RM et corriger la dernière branche coupée ?" → **"Oui, lance-le"**.
 
 ### Open items at v1.0.0.0
 
-Verified against Max's typed messages and the assistant replies:
+Verified against Admin's typed messages and the assistant replies:
 
-1. **Git tag.** After the changelog (2026-12-02 00:17) the bot said it had not created a git tag and offered to tag `v1.0.0.0`. Max did not answer. No tag exists. `package.json` reads 1.0.0.
+1. **Git tag.** After the changelog (2026-12-02 00:17) the bot said it had not created a git tag and offered to tag `v1.0.0.0`. The Admin did not answer. No tag exists. `package.json` reads 1.0.0.
 2. **GitHub Pages.** Deferred on the 20:31 card ("Later, local is fine for now"). Still not done.
 
-The following two points appear in earlier working notes, but **could not be confirmed as questions Max was asked**, because the assistant lines are truncated and Max never wrote about them:
+The following two points appear in earlier working notes, but **could not be confirmed as questions the Admin was asked**, because the assistant lines are truncated and the Admin never wrote about them:
 
-- **TSV English label.** The English label in the repo is "TAS time". At 23:00:05 a cloud-agent brief (after the TSV highlight request) begins "Also in the EN dictionary, rename the T…" and is cut off. No complete proposal such as "No-wind time" is in the recoverable text, and Max did not reply about the English TSV wording. Commit `83151d1` only changed CSS, not the dictionary.
-- **Xmax pale green vs pale blue.** After `4c0e25a`, Xmax uses the pale band colour `#dbe5f1`. The assistant report at 23:14:50 begins "Pour Xmax, la feuille n'a pas de vert pâle,…" and is cut off. Max did not write again about the Xmax colour.
+- **TSV English label.** The English label in the repo is "TAS time". At 23:00:05 a cloud-agent brief (after the TSV highlight request) begins "Also in the EN dictionary, rename the T…" and is cut off. No complete proposal such as "No-wind time" is in the recoverable text, and the Admin did not reply about the English TSV wording. Commit `83151d1` only changed CSS, not the dictionary.
+- **Xmax pale green vs pale blue.** After `4c0e25a`, Xmax uses the pale band colour `#dbe5f1`. The assistant report at 23:14:50 begins "Pour Xmax, la feuille n'a pas de vert pâle,…" and is cut off. The Admin did not write again about the Xmax colour.
 
 ### Provenance
 
 - **Source:** the full chat history of this conversation. Typed quotes are verbatim from the 73-message extract in `max_raw.txt`, with their Europe/Paris timestamps. Results and commit hashes come from the assistant replies and from `git fetch` + `git log origin/develop` on `/workspace/vfr_nav_log`.
-- **Skipped typed messages** (pure acknowledgements with no request, decision or question of their own): 1 message — 2026-12-01 20:10, "done" (Max confirming that the GitHub CLI authorization step was finished; sign-in then succeeded).
+- **Skipped typed messages** (pure acknowledgements with no request, decision or question of their own): 1 message — 2026-12-01 20:10, "done" (the Admin confirming that the GitHub CLI authorization step was finished; sign-in then succeeded).
 - **Position 271** (2026-12-01 23:02, the help-paragraph removal) is truncated in the extract, ending at "Échap : qu…". It is marked `[quote truncated]` and kept as-is.
 - Where a message depended on a screenshot, the bracketed description is taken from the assistant's reply, not from the image file.
 - Some assistant replies used for Results were truncated in the extract. In those cases a commit hash is given only when the git history at that time matches the change; that is noted in the Result line when the hash was not in the reply text itself.
+
+## Requests after v1.0.0.0
+
+73. 2026-12-02 12:50 — "give the nav log sheet's external border rounded corners, with a radius similar to the left sidebar column's. It must render correctly on screen and in print (two-up print included), with no clipped table content, no gaps or double lines at the corners, and inner grid lines meeting the rounded frame cleanly. Change nothing else in the printed layout."
+   → Result: The outer frame is one rounded stroke of radius 6 design units, about 8px on screen at the usual scale, the same as the sidebar. Branch `cursor/rounded-border-0127`; not on `develop` yet.
+
+74. 2026-12-02 12:59 — "Make it a single row: the TAS label, the input, and the unit as a dropdown right after the input (km/h / kt, keeping current behaviour and the stored value). Remove the separate Unité TAS row. Then align all the sidebar input boxes: inputs share the same left edge and width, labels in one column, units or dropdowns in one trailing column, across Avion (TAS, fuel flow, contingency...)."
+   → Result: TAS, fuel flow, and contingency share one three-column row in the sidebar. The unit dropdown stays on the TAS row and still converts the stored speed. Branch `cursor/sidebar-inputs-0127`; not on `develop` yet.
+
+75. 2026-12-02 13:01 — "the default state of an empty nav log (first load and Nouveau vol) should have the maximum number of route rows that fit on one printed page, so one sheet of the two-up print is filled with no overflow onto a second page."
+   → Result: Corrected to a fixed 6 blank legs. That sheet still fits on one printed page. Saved flights are left as stored. Branch `cursor/default-rows-0127`; not on `develop` yet.
+
+76. 2026-12-02 13:19 — "allow gallons per hour (G/h) for fuel flow, with L/h staying the default. In the sidebar, the Conso unit becomes a dropdown (L/h / G/h), styled and aligned exactly like the TAS unit dropdown. Use US gallons (1 US gal = 3.78541 L). Switching the unit converts the stored fuel flow, as TAS does. Fuel quantities on the sheet follow the chosen unit, shown as G when G/h is selected."
+   → Result: Fuel flow defaults to L/h, including older files with no unit. G/h converts the stored flow. Every Fuel-block quantity prints in gallons with one decimal (7.0 G, 4.7 G). The L/h choice stays in the dropdown so the unit can be switched back. Branch `cursor/fuel-gph-0127`; not on `develop` yet.
+
+77. 2026-12-02 14:08 — "v0.1.0 release prep from a pre-release audit of develop (878909c). Merge origin/main into the branch. Set the version to 0.1.0 in package.json, package-lock.json, README.md and CHANGELOG.md. Add the sidebar changes, the 6-row default and the G/h fuel unit to the changelog. Fix the changelog sentence that says the trailing zero on litres is dropped."
+   → Result: `origin/main` is merged in. Develop's docs and deploy flow are kept: `develop` publishes to `/develop/`, `main` to the site root. The version is 0.1.0. Insert-a-row-below is not on `develop` at 878909c, so it is not in the changelog. Branch `cursor/release-prep-0127`; not on `develop` yet.
+
+77. 2026-12-02 13:54 — "when you add a row (leg), it should be inserted just below the row it was added from (the row whose add control was used, or the focused or current row), not appended at the end. Look at how adding works today (per-row control, a keyboard shortcut, a global button) and make every row-adding path insert below the relevant row, with focus moving to the new row. Totals, leg numbering, tab order and the waypoint/leg chaining must stay correct. If there's a global add with no current row, append at the end."
+   → Result: The per-row + already inserted below that leg. The button under the sheet now inserts below the focused leg, and still appends when no leg is current. Focus moves to the new row. There is no add-row keyboard shortcut. Branch `cursor/insert-row-below-0127`; not on `develop` yet.
+
+78. 2026-12-02 14:14 — "the inserted row lands in the wrong place relative to the waypoint names in the Report column. In the example, the leg's + was clicked and the new blank row should go between the waypoints \"ok\" and \"net\". Each leg's report/waypoint sits at a row boundary. Inserting below a leg must add a blank waypoint between that leg's end waypoint and the next leg's end waypoint, so neither existing name moves or gets split off."
+   → Result: A leg's report is its end waypoint. The band's + now inserts the blank arrival between the waypoint above that band and the one below it, so "ok" stays on its leg, an empty waypoint follows, and "net" keeps its own leg. The button under the sheet follows the same rule. Branch `cursor/insert-row-below-0127`; not on `develop` yet.
+
+79. 2026-12-02 15:06 — "The delete is correct, the insert should be one line lower. Example: just below fqsd."
+   → Result: The Report name sits on the boundary under the leg's band. The + now inserts the blank row directly under that name, so the clicked leg keeps it and the empty row comes next. Delete is unchanged. The button under the sheet follows the same rule when a leg is focused. Branch `cursor/insert-below-fix-0127`; not on `develop` yet.
+
+80. 2026-12-02 15:19 — "Show the version discreetly in the sidebar footer and on the printed nav log. Document the release flow: bump the version in package.json and the lockfile, update the CHANGELOG, open a PR from develop to main (Admin merges), tag vX.Y.Z on main, then publish a GitHub Release with the changelog section as notes. Add the row-insert feature and its fixes to the 0.1.0 changelog."
+   → Result: The version is read from `package.json`. It sits under the language switch, and in print as a small light mark in the page corner. The 0.1.0 changelog includes the row insert (#22, #23, #24) and keeps the 7.0 fuel figure. The release steps are in `AGENTS.md` and `LOOP.md`. Branch `cursor/release-prep-0127`; not on `develop` yet.

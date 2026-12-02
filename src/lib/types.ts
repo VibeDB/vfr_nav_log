@@ -43,8 +43,14 @@ export interface Flight {
    * to knots first (1 kt = 1.852 km/h). Default `kt`.
    */
   speedUnit: SpeedUnit;
-  /** Fuel flow, L/h. */
+  /** Fuel flow, in `fuelUnit`. Default L/h. */
   fuelFlow: string;
+  /**
+   * Unit for fuel flow and the printed fuel quantities.
+   * `lh` = litres / hour, `gph` = US gallons / hour (1 US gal = 3.78541 L).
+   * Missing on old files means `lh`.
+   */
+  fuelUnit: FuelUnit;
   /**
    * Contingency as a percentage of trip time (0–100). Stored as typed
    * ("10", "12,5"). Missing values in old files migrate to "10".
@@ -58,6 +64,9 @@ export interface Flight {
 }
 
 export type SpeedUnit = 'kt' | 'kmh';
+
+/** Fuel flow and the Fuel-block quantities. Default `lh`. */
+export type FuelUnit = 'lh' | 'gph';
 
 /** Soft cap: enough for a long VFR route, still printable on one page. */
 export const MAX_LEGS = 20;

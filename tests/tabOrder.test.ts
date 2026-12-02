@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { adjacentStop, editTabOrder, presentStops } from '../src/lib/tabOrder';
+import {
+  adjacentStop,
+  editTabOrder,
+  insertIndexFromStop,
+  legIndexFromStop,
+  presentStops,
+} from '../src/lib/tabOrder';
 
 const legs = (n: number) =>
   Array.from({ length: n }, (_, i) =>
@@ -14,6 +20,7 @@ describe('edit tab order', () => {
       'top:tas',
       'top:unit',
       'top:flow',
+      'top:flowUnit',
       'top:contingency',
       ...legs(2),
       'leg:0:tsv',
@@ -68,6 +75,24 @@ describe('edit tab order', () => {
     expect(order.indexOf('bloc:in') + 1).toBe(order.indexOf('wind:dir'));
     expect(order.indexOf('wind:speed')).toBeLessThan(order.indexOf('fuel:alt'));
     expect(order.at(-1)).toBe('comments');
+  });
+
+  it('inserts under the Report name of the focused leg', () => {
+    expect(insertIndexFromStop('leg:1:dist')).toBe(1);
+    expect(insertIndexFromStop('wp:1:report')).toBe(1);
+    expect(insertIndexFromStop('wp:start:obs')).toBeNull();
+    expect(insertIndexFromStop('top:tas')).toBeNull();
+    expect(insertIndexFromStop(undefined)).toBeNull();
+  });
+
+  it('reads the current leg from a leg or arrival stop, not from the chrome', () => {
+    expect(legIndexFromStop('leg:2:dist')).toBe(2);
+    expect(legIndexFromStop('wp:0:report')).toBe(0);
+    expect(legIndexFromStop('wp:start:report')).toBeNull();
+    expect(legIndexFromStop('top:tas')).toBeNull();
+    expect(legIndexFromStop('fuel:alt')).toBeNull();
+    expect(legIndexFromStop('comments')).toBeNull();
+    expect(legIndexFromStop(undefined)).toBeNull();
   });
 
   it('steps backward and stops at the ends', () => {

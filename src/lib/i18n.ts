@@ -21,6 +21,10 @@ export type Lang = 'fr' | 'en';
 
 export const fr = {
   title: 'Log de nav VFR',
+  sidebarLabel: 'Commandes',
+  sectionAircraft: 'Avion',
+  sectionRoute: 'Route',
+  sectionNavlog: 'Navlog',
   print: 'Imprimer',
   newFlight: 'Nouveau vol',
   exportJson: 'Exporter',
@@ -29,6 +33,7 @@ export const fr = {
   tasUnit: 'Unité TAS',
   tasUnitLabel: 'Unité de la TAS',
   flow: 'Conso',
+  flowUnitLabel: 'Unité de la consommation',
   cont: 'Cont.',
   contLabel: 'Contingence (%)',
   confirmReplace: 'Remplacer le vol en cours ?',
@@ -116,6 +121,10 @@ export type Messages = Shape<typeof fr>;
 
 export const en: Messages = {
   title: 'VFR nav log',
+  sidebarLabel: 'Controls',
+  sectionAircraft: 'Aircraft',
+  sectionRoute: 'Route',
+  sectionNavlog: 'Navlog',
   print: 'Print',
   newFlight: 'New flight',
   exportJson: 'Export',
@@ -124,6 +133,7 @@ export const en: Messages = {
   tasUnit: 'TAS unit',
   tasUnitLabel: 'TAS unit',
   flow: 'Flow',
+  flowUnitLabel: 'Fuel flow unit',
   cont: 'Cont.',
   contLabel: 'Contingency (%)',
   confirmReplace: 'Replace the current flight?',

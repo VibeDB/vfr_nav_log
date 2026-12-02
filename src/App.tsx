@@ -1,5 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { moveFocus } from './lib/tabOrder';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { insertIndexFromElement, legStop, moveFocus } from './lib/tabOrder';
 import { LanguageProvider, LanguageSwitch } from './components/I18n';
 import { Sheet, type SheetActions } from './components/Sheet';
 import { paginateLegs, twoUpSheets, type TwoUpSide } from './lib/layout';
@@ -13,23 +20,23 @@ import {
   type Lang,
 } from './lib/i18n';
 import {
-  appendLeg,
+  addLegBelow,
   blankForm,
-  insertLegAfter,
   newFlight,
   patchLeg,
   patchStart,
   removeLegAt,
 } from './lib/flight';
 import { overMax, sanitizeNumber } from './lib/input';
-import type { SpeedUnit } from './lib/types';
-import { setSpeedUnit, speedUnitLabel } from './lib/units';
+import type { FuelUnit, SpeedUnit } from './lib/types';
+import { setFuelUnit, setSpeedUnit } from './lib/units';
 import {
   loadFlight,
   parseFileContent,
   saveFlight,
   toFileContent,
 } from './lib/storage';
+import { APP_VERSION } from './lib/version';
 import type { Flight } from './lib/types';
 
 const isPristine = (f: Flight) =>
@@ -77,6 +84,11 @@ export default function App() {
   const m = dictionaries[lang];
   const [status, setStatus] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const currentLeg = useRef<number | null>(null);
+  const pendingFocus = useRef<number | null>(null);
+  const tasId = useId();
+  const flowId = useId();
+  const contId = useId();
   const result = useMemo(() => computeFlight(flight), [flight]);
 
   useEffect(() => saveFlight(flight), [flight]);
@@ -85,6 +97,29 @@ export default function App() {
     document.documentElement.lang = lang;
     document.title = m.title;
   }, [lang, m.title]);
+
+  useEffect(() => {
+    const onFocus = (e: FocusEvent) => {
+      const t = e.target;
+      if (!(t instanceof HTMLElement) || !t.closest('.app')) return;
+      // The button under the sheet takes focus on click. Keep the row it came from.
+      if (t.closest('.add-band')) return;
+      currentLeg.current = insertIndexFromElement(t);
+    };
+    document.addEventListener('focusin', onFocus);
+    return () => document.removeEventListener('focusin', onFocus);
+  }, []);
+
+  useEffect(() => {
+    const index = pendingFocus.current;
+    if (index == null) return;
+    pendingFocus.current = null;
+    document
+      .querySelector<HTMLElement>(
+        `.screen-sheet [data-tab="${legStop(index, 'zVol')}"]`,
+      )
+      ?.focus();
+  }, [flight.legs.length]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -100,16 +135,24 @@ export default function App() {
     return () => document.removeEventListener('keydown', onKey, true);
   }, []);
 
+  const placeLeg = useCallback((after: number | null) => {
+    setFlight((f) => {
+      const next = addLegBelow(f, after);
+      pendingFocus.current = next.index;
+      return next.flight;
+    });
+  }, []);
+
   const actions = useMemo<SheetActions>(
     () => ({
       patchStart: (p) => setFlight((f) => patchStart(f, p)),
       patchLeg: (i, p) => setFlight((f) => patchLeg(f, i, p)),
       patchFlight: (p) => setFlight((f) => ({ ...f, ...p })),
-      insertAfter: (i) => setFlight((f) => insertLegAfter(f, i)),
+      insertAfter: (i) => placeLeg(i),
       remove: (i) => setFlight((f) => removeLegAt(f, i)),
-      append: () => setFlight((f) => appendLeg(f)),
+      append: () => placeLeg(currentLeg.current),
     }),
-    [],
+    [placeLeg],
   );
 
   const confirmReplace = () =>
@@ -122,6 +165,7 @@ export default function App() {
       tas: flight.tas,
       speedUnit: flight.speedUnit,
       fuelFlow: flight.fuelFlow,
+      fuelUnit: flight.fuelUnit,
       contingencyPct: flight.contingencyPct,
       altMin: flight.altMin,
       reserveMin: flight.reserveMin,
@@ -158,18 +202,99 @@ export default function App() {
   return (
     <LanguageProvider lang={lang}>
       <div className="app">
-        <header className="topbar screen-only">
-          <div className="bar-row">
+        <p className="print-version">v{APP_VERSION}</p>
+        <div className="workspace">
+          <div className="sheet-head screen-only">
             <h1>{m.title}</h1>
-            <div className="actions">
-              <button
-                type="button"
-                className="primary"
-                tabIndex={-1}
-                onClick={() => window.print()}
-              >
-                {m.print}
-              </button>
+            <p className="status" role="status">
+              {status}
+            </p>
+            {result.warnings.length > 0 && (
+              <ul className="warnings">
+                {result.warnings.map((w, i) => (
+                  <li key={i}>{formatWarning(m, w)}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <aside className="sidebar screen-only" aria-label={m.sidebarLabel}>
+            <section>
+              <h2>{m.sectionAircraft}</h2>
+              <div className="side-fields">
+                <label htmlFor={tasId}>{m.tas}</label>
+                <input
+                  id={tasId}
+                  type="text"
+                  inputMode="decimal"
+                  data-tab="top:tas"
+                  value={flight.tas}
+                  onChange={(e) =>
+                    setFlight({
+                      ...flight,
+                      tas: sanitizeNumber(e.target.value),
+                    })
+                  }
+                />
+                <select
+                  aria-label={m.tasUnitLabel}
+                  data-tab="top:unit"
+                  value={flight.speedUnit}
+                  onChange={(e) =>
+                    setFlight(setSpeedUnit(flight, e.target.value as SpeedUnit))
+                  }
+                >
+                  <option value="kmh">km/h</option>
+                  <option value="kt">kt</option>
+                </select>
+                <label htmlFor={flowId}>{m.flow}</label>
+                <input
+                  id={flowId}
+                  type="text"
+                  inputMode="decimal"
+                  data-tab="top:flow"
+                  value={flight.fuelFlow}
+                  onChange={(e) =>
+                    setFlight({
+                      ...flight,
+                      fuelFlow: sanitizeNumber(e.target.value),
+                    })
+                  }
+                />
+                <select
+                  aria-label={m.flowUnitLabel}
+                  data-tab="top:flowUnit"
+                  value={flight.fuelUnit}
+                  onChange={(e) =>
+                    setFlight(setFuelUnit(flight, e.target.value as FuelUnit))
+                  }
+                >
+                  <option value="lh">L/h</option>
+                  <option value="gph">G/h</option>
+                </select>
+                <label htmlFor={contId}>{m.cont}</label>
+                <input
+                  id={contId}
+                  type="text"
+                  inputMode="decimal"
+                  aria-label={m.contLabel}
+                  data-tab="top:contingency"
+                  value={flight.contingencyPct}
+                  className={
+                    overMax(flight.contingencyPct, 100) ? 'invalid' : undefined
+                  }
+                  onChange={(e) =>
+                    setFlight({
+                      ...flight,
+                      contingencyPct: sanitizeNumber(e.target.value),
+                    })
+                  }
+                />
+                <span className="side-unit">%</span>
+              </div>
+            </section>
+
+            <section>
+              <h2>{m.sectionRoute}</h2>
               <button type="button" tabIndex={-1} onClick={onNew}>
                 {m.newFlight}
               </button>
@@ -183,7 +308,6 @@ export default function App() {
               <button type="button" tabIndex={-1} onClick={onExport}>
                 {m.exportJson}
               </button>
-              <LanguageSwitch lang={lang} onChange={setLang} />
               <input
                 ref={fileRef}
                 type="file"
@@ -191,115 +315,57 @@ export default function App() {
                 hidden
                 onChange={(e) => onImport(e.target.files?.[0])}
               />
-            </div>
-          </div>
+            </section>
 
-          <div className="bar-row settings">
-            <label>
-              {m.tas}
-              <input
-                type="text"
-                inputMode="decimal"
-                data-tab="top:tas"
-                value={flight.tas}
-                onChange={(e) =>
-                  setFlight({ ...flight, tas: sanitizeNumber(e.target.value) })
-                }
-              />
-              {speedUnitLabel(flight.speedUnit)}
-            </label>
-            <label>
-              {m.tasUnit}
-              <select
-                aria-label={m.tasUnitLabel}
-                data-tab="top:unit"
-                value={flight.speedUnit}
-                onChange={(e) =>
-                  setFlight(setSpeedUnit(flight, e.target.value as SpeedUnit))
-                }
+            <section>
+              <h2>{m.sectionNavlog}</h2>
+              <button
+                type="button"
+                className="primary"
+                tabIndex={-1}
+                onClick={() => window.print()}
               >
-                <option value="kt">kt</option>
-                <option value="kmh">km/h</option>
-              </select>
-            </label>
-            <label>
-              {m.flow}
-              <input
-                type="text"
-                inputMode="decimal"
-                data-tab="top:flow"
-                value={flight.fuelFlow}
-                onChange={(e) =>
-                  setFlight({
-                    ...flight,
-                    fuelFlow: sanitizeNumber(e.target.value),
-                  })
-                }
-              />
-              L/h
-            </label>
-            <label>
-              {m.cont}
-              <input
-                type="text"
-                inputMode="decimal"
-                aria-label={m.contLabel}
-                data-tab="top:contingency"
-                value={flight.contingencyPct}
-                className={
-                  overMax(flight.contingencyPct, 100) ? 'invalid' : undefined
-                }
-                onChange={(e) =>
-                  setFlight({
-                    ...flight,
-                    contingencyPct: sanitizeNumber(e.target.value),
-                  })
-                }
-              />
-              %
-            </label>
-          </div>
+                {m.print}
+              </button>
+            </section>
 
-          <p className="status" role="status">
-            {status}
-          </p>
-          {result.warnings.length > 0 && (
-            <ul className="warnings">
-              {result.warnings.map((w, i) => (
-                <li key={i}>{formatWarning(m, w)}</li>
-              ))}
-            </ul>
-          )}
-        </header>
+            <div className="sidebar-foot">
+              <LanguageSwitch lang={lang} onChange={setLang} />
+              <p className="app-version">v{APP_VERSION}</p>
+            </div>
+          </aside>
 
-        <div className="print-root">
-          <div className="screen-sheet">
-            <Sheet flight={flight} result={result} actions={actions} />
-          </div>
-          <div className="print-pages">
-            {twoUpSheets(paginateLegs(flight.legs.length)).map(
-              (sheet, i, sheets) => (
-                <div
-                  className={`print-page${i === sheets.length - 1 ? ' last' : ''}`}
-                  key={i}
-                >
-                  <PrintHalf
-                    side={sheet.left}
-                    flight={flight}
-                    result={result}
-                  />
-                  <PrintHalf
-                    side={sheet.right}
-                    flight={flight}
-                    result={result}
-                  />
-                </div>
-              ),
-            )}
+          <div className="stage">
+            <div className="print-root">
+              <div className="screen-sheet">
+                <Sheet flight={flight} result={result} actions={actions} />
+              </div>
+              <div className="print-pages">
+                {twoUpSheets(paginateLegs(flight.legs.length)).map(
+                  (sheet, i, sheets) => (
+                    <div
+                      className={`print-page${i === sheets.length - 1 ? ' last' : ''}`}
+                      key={i}
+                    >
+                      <PrintHalf
+                        side={sheet.left}
+                        flight={flight}
+                        result={result}
+                      />
+                      <PrintHalf
+                        side={sheet.right}
+                        flight={flight}
+                        result={result}
+                      />
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
+
+            <footer className="disclaimer screen-only">{m.disclaimer}</footer>
           </div>
         </div>
-
-        <footer className="disclaimer screen-only">{m.disclaimer}</footer>
       </div>
     </LanguageProvider>
   );
