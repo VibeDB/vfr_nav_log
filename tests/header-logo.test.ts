@@ -17,8 +17,8 @@ describe('header logo', () => {
     expect(head).toContain('class="app-logo"');
     expect(head).toMatch(/src="(?:\.\/|\/)icons\/icon-128\.png"/);
     expect(head).toContain('alt=""');
-    expect(head).toContain('width="32"');
-    expect(head).toContain('height="32"');
+    expect(head).toContain('width="64"');
+    expect(head).toContain('height="64"');
     expect(html.slice(printStart)).not.toContain('app-logo');
     expect(html.slice(printStart)).not.toContain('icon-128.png');
   });

@@ -54,8 +54,8 @@ h1 {
   gap: 8px;
 }
 .app-logo {
-  width: 32px;
-  height: 32px;
+  width: 64px;
+  height: 64px;
   flex: none;
   display: block;
 }

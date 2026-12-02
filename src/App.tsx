@@ -295,8 +295,8 @@ export default function App() {
                 className="app-logo"
                 src={`${import.meta.env.BASE_URL}icons/icon-128.png`}
                 alt=""
-                width={32}
-                height={32}
+                width={64}
+                height={64}
               />
               {m.title}
             </h1>
