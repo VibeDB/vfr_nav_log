@@ -44,9 +44,9 @@ export function legIndexFromStop(
 }
 
 /**
- * Index at which a focused stop inserts a blank leg.
- * A leg field inserts in that band. An arrival waypoint inserts just after
- * that end waypoint (the next band). The departure inserts under itself.
+ * Leg whose end waypoint a focused stop should insert under.
+ * The Report name is drawn on the boundary under that leg's band, so a leg
+ * field and its arrival name are the same row. The departure is not a leg.
  */
 export function insertIndexFromStop(
   key: string | null | undefined,
@@ -55,8 +55,7 @@ export function insertIndexFromStop(
   const leg = /^leg:(\d+):/.exec(key);
   if (leg) return Number(leg[1]);
   const wp = /^wp:(\d+):/.exec(key);
-  if (wp) return Number(wp[1]) + 1;
-  if (key.startsWith('wp:start:')) return 0;
+  if (wp) return Number(wp[1]);
   return null;
 }
 

@@ -256,3 +256,6 @@ The following two points appear in earlier working notes, but **could not be con
 
 78. 2026-12-02 14:14 — "the inserted row lands in the wrong place relative to the waypoint names in the Report column. In the example, the leg's + was clicked and the new blank row should go between the waypoints \"ok\" and \"net\". Each leg's report/waypoint sits at a row boundary. Inserting below a leg must add a blank waypoint between that leg's end waypoint and the next leg's end waypoint, so neither existing name moves or gets split off."
    → Result: A leg's report is its end waypoint. The band's + now inserts the blank arrival between the waypoint above that band and the one below it, so "ok" stays on its leg, an empty waypoint follows, and "net" keeps its own leg. The button under the sheet follows the same rule. Branch `cursor/insert-row-below-0127`; not on `develop` yet.
+
+79. 2026-12-02 15:06 — "The delete is correct, the insert should be one line lower. Example: just below fqsd."
+   → Result: The Report name sits on the boundary under the leg's band. The + now inserts the blank row directly under that name, so the clicked leg keeps it and the empty row comes next. Delete is unchanged. The button under the sheet follows the same rule when a leg is focused. Branch `cursor/insert-below-fix-0127`; not on `develop` yet.

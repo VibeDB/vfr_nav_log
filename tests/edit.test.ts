@@ -101,28 +101,41 @@ describe('edit operations', () => {
     expect(computeFlight(g).totalDist).toBe(47);
   });
 
-  it('inserts a blank waypoint between the clicked end and the next one', () => {
-    const leg = (report: string, dist: string) => ({
+  it('inserts the blank row directly under the clicked leg’s Report name', () => {
+    const leg = (report: string, dist: string, zVol: string, rm: string) => ({
       ...exampleFlight().legs[0],
       report,
       obs: '',
       dist,
+      zVol,
+      rm,
       isAirfield: false,
     });
     const f = {
       ...exampleFlight(),
       start: { ...exampleFlight().start, report: 'A', obs: '' },
-      legs: [leg('ok', '10'), leg('net', '20'), leg('B', '30')],
+      legs: [
+        leg('fqsd', '12', 'fqsdf', '12'),
+        leg('next', '20', '2000', '30'),
+        leg('B', '30', '1500', '40'),
+      ],
     };
     const before = computeFlight(f);
-    // The band under "ok" (index 1) is the leg that ends at "net".
-    const mid = addLegBelow(f, 1);
+    // Band 0 shows fqsdf / 12 Nm / 12°. "fqsd" is the name on the boundary under it.
+    const mid = addLegBelow(f, 0);
     expect(mid.index).toBe(1);
     expect([
       mid.flight.start.report,
       ...mid.flight.legs.map((l) => l.report),
-    ]).toEqual(['A', 'ok', '', 'net', 'B']);
-    expect(mid.flight.legs.map((l) => l.dist)).toEqual(['10', '', '20', '30']);
+    ]).toEqual(['A', 'fqsd', '', 'next', 'B']);
+    expect(mid.flight.legs[0]).toMatchObject({
+      report: 'fqsd',
+      dist: '12',
+      zVol: 'fqsdf',
+      rm: '12',
+    });
+    expect(mid.flight.legs[1]).toMatchObject({ report: '', dist: '' });
+    expect(mid.flight.legs[2]).toMatchObject({ report: 'next', dist: '20' });
     const after = computeFlight(mid.flight);
     expect(after.totalDist).toBe(before.totalDist);
     expect(after.totalTe).toBe(before.totalTe);
@@ -154,12 +167,12 @@ describe('edit operations', () => {
     ]);
     expect(computeFlight(end.flight).totalDist).toBe(before.totalDist);
     expect(computeFlight(end.flight).fuel).toEqual(before.fuel);
-    const underDeparture = addLegBelow(f, 0);
-    expect(underDeparture.flight.legs[0].report).toBe('');
-    expect(underDeparture.flight.legs[1].report.split('\n')[0]).toBe(
-      'Etangs HOL',
-    );
-    expect(underDeparture.flight.legs[1].dist).toBe(f.legs[0].dist);
+    const underFirst = addLegBelow(f, 0);
+    expect(underFirst.index).toBe(1);
+    expect(underFirst.flight.legs[0].report.split('\n')[0]).toBe('Etangs HOL');
+    expect(underFirst.flight.legs[0].dist).toBe(f.legs[0].dist);
+    expect(underFirst.flight.legs[1].report).toBe('');
+    expect(underFirst.flight.legs[2].report.split('\n')[0]).toBe('PT SW');
     const afterLastName = addLegBelow(f, f.legs.length);
     expect(afterLastName.index).toBe(f.legs.length);
     expect(afterLastName.flight.legs.at(-2)?.report.split('\n')[0]).toBe(
