@@ -100,7 +100,7 @@ Undo history is not stored. It lives in memory, with the caps under Keyboard, an
 
 Screen only. Left column, 188px, white, 1px `#d0d7de` border, radius 8px. Section titles are the dictionary words, drawn uppercase (CSS), 0.68rem, weight 650, letter-spacing 0.04em, colour `#6a737d`.
 
-The page background is `#f3f5f8`. The title sits above the sheet, centred on the sheet width plus the two 38px gutters. The status line and the warning list sit under the title. The disclaimer sits under the sheet, the sheet's width, centred, and is not printed.
+The page background is `#f3f5f8`. The title sits above the sheet, centred on the sheet width plus the two 38px gutters. The app logo is the first item in that title: `public/icons/icon-128.png` (the kneeboard mark, the same artwork as the favicon), 32×32px, vertically centred with the title text, 8px before it. The logo is screen only, inside `.sheet-head`, and is not printed. The status line and the warning list sit under the title. The disclaimer sits under the sheet, the sheet's width, centred, and is not printed.
 
 | Section | Controls, top to bottom                                                                                                                                                                                                                         |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -404,7 +404,7 @@ Every printed page repeats the column header and the footer. The footer fuel fig
 
 ### Two-up print and the version mark
 
-`@page` is A4 landscape, margin 5mm. `print-color-adjust: exact`. The sidebar, title, warnings, disclaimer, gutters, AD flags, and row buttons are not printed. Each physical sheet is a flex row, centred, gap 10mm, and the next sheet starts a new page.
+`@page` is A4 landscape, margin 5mm. `print-color-adjust: exact`. The sidebar, title, header logo, warnings, disclaimer, gutters, AD flags, and row buttons are not printed. Each physical sheet is a flex row, centred, gap 10mm, and the next sheet starts a new page.
 
 Pages are paired: 1 beside 2, 3 beside 4. A one-page log, or an odd last page, has a blank form on the right with the same number of bands as the left page (the carry band counts). The blank form is an empty flight: no TAS, no flow, no altitudes, no contingency. It still draws the frame, the labels, the hatch, `kt`, the Total label, the green minute cells, and the orange Next label. It does not draw the aircraft defaults.
 
