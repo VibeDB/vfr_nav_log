@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
-import type { FlightResult } from '../lib/calc';
+import { type FlightResult, parseNum } from '../lib/calc';
 import { fmtMin } from '../lib/format';
+import { formatMsg } from '../lib/i18n';
 import { useMessages } from '../lib/i18n-context';
 import {
   computeTrack,
-  legDistanceNm,
+  labelOffset,
   routeSpanNm,
   showLegTime,
   type TrackPoint,
@@ -43,7 +44,7 @@ function Box({ points }: { points: TrackPoint[] }) {
     minX: minX - pad,
     maxX: maxX + pad,
     minY: minY - pad,
-    maxY: maxY + pad * 1.15,
+    maxY: maxY + pad * 1.7,
     span,
   };
 }
@@ -59,16 +60,20 @@ export function RoutePlot({
 }) {
   const m = useMessages();
   const legs = flight.legs.map((leg, i) => ({
-    track: result.legs[i]?.rm ?? null,
-    gs: result.legs[i]?.gs ?? null,
+    rm: parseNum(leg.rm),
+    dist: parseNum(leg.dist),
     minutes: result.legs[i]?.te ?? null,
     name: firstLine(leg.report) || m.legName.replace('{n}', String(i + 1)),
   }));
-  const points = computeTrack(
+  const track = computeTrack(
     legs,
     firstLine(flight.start.report) || m.departure,
   );
-  const box = Box({ points });
+  const points = track.points;
+  const gap = track.gapRows.length > 0;
+  const box = Box({
+    points: points.length > 0 ? points : [{ x: 0, y: 0, name: '' }],
+  });
   const width = box.maxX - box.minX;
   const height = box.maxY - box.minY;
   const font = box.span * 0.045;
@@ -94,8 +99,8 @@ export function RoutePlot({
     window.print();
   };
 
-  const northX = box.maxX - font * 1.4;
-  const northY = box.maxY - font * 1.5;
+  const northX = box.maxX - font * 2.2;
+  const northY = box.maxY - font * 2.4;
   const barX = box.minX + font;
   const barY = box.minY + font * 1.3;
 
@@ -110,7 +115,12 @@ export function RoutePlot({
         <div className="route-plot-bar">
           <h2 id="route-plot-title">{m.routePlot}</h2>
           <div className="route-plot-actions">
-            <button type="button" className="primary" onClick={printPlot}>
+            <button
+              type="button"
+              className="primary"
+              onClick={printPlot}
+              disabled={gap}
+            >
               {m.print}
             </button>
             <button type="button" onClick={onClose}>
@@ -118,111 +128,124 @@ export function RoutePlot({
             </button>
           </div>
         </div>
-        <svg
-          viewBox={`${box.minX} ${Y(box.maxY)} ${width} ${height}`}
-          role="img"
-          aria-label={m.routePlot}
-        >
-          <line
-            x1={barX}
-            y1={Y(barY)}
-            x2={barX + scaleNm}
-            y2={Y(barY)}
-            stroke="#0f172a"
-            strokeWidth={box.span * 0.008}
-            strokeLinecap="square"
-          />
-          <text
-            x={barX + scaleNm / 2}
-            y={Y(barY) + font * 1.15}
-            textAnchor="middle"
-            fontSize={font * 0.85}
-            fill="#334155"
+        {gap ? (
+          <p className="route-plot-error" role="alert">
+            {formatMsg(track.gapRows.length > 1 ? m.plotGaps : m.plotGap, {
+              rows: track.gapRows.join(', '),
+            })}
+          </p>
+        ) : (
+          <svg
+            viewBox={`${box.minX} ${Y(box.maxY)} ${width} ${height}`}
+            role="img"
+            aria-label={m.routePlot}
           >
-            {`${scaleNm} Nm`}
-          </text>
-          <polygon
-            points={`${northX},${Y(northY) - font * 1.7} ${northX - font * 0.42},${Y(northY)} ${northX + font * 0.42},${Y(northY)}`}
-            fill="#0f172a"
-          />
-          <text
-            x={northX}
-            y={Y(northY) + font * 1.15}
-            textAnchor="middle"
-            fontSize={font}
-            fontWeight="700"
-            fill="#0f172a"
-          >
-            N
-          </text>
-          {points.slice(1).map((p, i) => {
-            const a = points[i];
-            const dist = legDistanceNm(legs[i].gs, legs[i].minutes);
-            if (!(dist > 0) || legs[i].track == null) return null;
-            return (
-              <line
-                key={`leg-${i}`}
-                x1={a.x}
-                y1={Y(a.y)}
-                x2={p.x}
-                y2={Y(p.y)}
-                stroke="#1d4ed8"
-                strokeWidth={box.span * 0.007}
-                strokeLinejoin="round"
-              />
-            );
-          })}
-          {points.slice(1).map((p, i) => {
-            const a = points[i];
-            const dist = Math.hypot(p.x - a.x, p.y - a.y);
-            if (!(dist > 0) || legs[i].track == null) return null;
-            const off = font * 0.95;
-            const mx = (a.x + p.x) / 2 + ((a.y - p.y) / dist) * off;
-            const my = (a.y + p.y) / 2 + ((p.x - a.x) / dist) * off;
-            const track = legs[i].track as number;
-            return (
-              <g key={`lbl-${i}`}>
-                <text
-                  x={mx}
-                  y={Y(my)}
-                  textAnchor="middle"
-                  fontSize={font * 0.8}
-                  fill="#1e3a8a"
-                >
-                  {hdgLabel(track)}
-                </text>
-                {showTime(dist) && (
+            <line
+              x1={barX}
+              y1={Y(barY)}
+              x2={barX + scaleNm}
+              y2={Y(barY)}
+              stroke="#0f172a"
+              strokeWidth={box.span * 0.008}
+              strokeLinecap="square"
+            />
+            <text
+              x={barX + scaleNm / 2}
+              y={Y(barY) + font * 1.15}
+              textAnchor="middle"
+              fontSize={font * 0.85}
+              fill="#334155"
+            >
+              {`${scaleNm} Nm`}
+            </text>
+            <polygon
+              points={`${northX},${Y(northY) - font * 1.7} ${northX - font * 0.42},${Y(northY)} ${northX + font * 0.42},${Y(northY)}`}
+              fill="#0f172a"
+            />
+            <text
+              x={northX}
+              y={Y(northY) + font * 1.15}
+              textAnchor="middle"
+              fontSize={font}
+              fontWeight="700"
+              fill="#0f172a"
+            >
+              N
+            </text>
+            {points.slice(1).map((p, i) => {
+              const a = points[i];
+              return (
+                <line
+                  key={`leg-${i}`}
+                  x1={a.x}
+                  y1={Y(a.y)}
+                  x2={p.x}
+                  y2={Y(p.y)}
+                  stroke="#1d4ed8"
+                  strokeWidth={box.span * 0.007}
+                  strokeLinejoin="round"
+                />
+              );
+            })}
+            {points.slice(1).map((p, i) => {
+              const a = points[i];
+              const dist = Math.hypot(p.x - a.x, p.y - a.y);
+              if (!(dist > 0)) return null;
+              const drawn = legs.filter(
+                (leg) => leg.dist != null && leg.dist > 0 && leg.rm != null,
+              );
+              const leg = drawn[i];
+              if (!leg || leg.rm == null) return null;
+              const cx = points.reduce((s, q) => s + q.x, 0) / points.length;
+              const cy = points.reduce((s, q) => s + q.y, 0) / points.length;
+              const off = labelOffset(a.x, a.y, p.x, p.y, cx, cy);
+              const pad = font * 1.7;
+              const mx = (a.x + p.x) / 2 + off.x * pad;
+              const my = (a.y + p.y) / 2 + off.y * pad;
+              return (
+                <g key={`lbl-${i}`}>
                   <text
                     x={mx}
-                    y={Y(my) + font * 0.95}
+                    y={Y(my)}
                     textAnchor="middle"
-                    fontSize={font * 0.75}
-                    fill="#475569"
+                    fontSize={font * 0.8}
+                    fill="#1e3a8a"
                   >
-                    {fmtMin(legs[i].minutes)}
+                    {hdgLabel(leg.rm)}
+                  </text>
+                  {showTime(dist) && leg.minutes != null && (
+                    <text
+                      x={mx}
+                      y={Y(my) + font * 0.95}
+                      textAnchor="middle"
+                      fontSize={font * 0.75}
+                      fill="#475569"
+                    >
+                      {fmtMin(leg.minutes)}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            {points.map((p, i) => (
+              <g key={`wp-${i}`}>
+                <circle cx={p.x} cy={Y(p.y)} r={font * 0.28} fill="#0f172a" />
+                {p.name && (
+                  <text
+                    x={p.x}
+                    y={Y(p.y) - font * 0.7}
+                    textAnchor="middle"
+                    fontSize={font}
+                    fontWeight="650"
+                    fill="#0f172a"
+                  >
+                    {p.name}
                   </text>
                 )}
               </g>
-            );
-          })}
-          {points.map((p, i) => (
-            <g key={`wp-${i}`}>
-              <circle cx={p.x} cy={Y(p.y)} r={font * 0.28} fill="#0f172a" />
-              {p.name && (
-                <text
-                  x={p.x}
-                  y={Y(p.y) - font * 0.7}
-                  textAnchor="middle"
-                  fontSize={font}
-                  fontWeight="650"
-                  fill="#0f172a"
-                >
-                  {p.name}
-                </text>
-              )}
-            </g>
-          ))}
-        </svg>
+            ))}
+          </svg>
+        )}
       </div>
     </div>
   );

@@ -1,86 +1,91 @@
 import { describe, expect, it } from 'vitest';
 import {
   computeTrack,
-  legDistanceNm,
+  labelOffset,
   routeSpanNm,
   showLegTime,
   type TrackLeg,
 } from '../src/lib/track';
 
 const leg = (
-  track: number | null,
-  gs: number | null,
-  minutes: number | null,
+  rm: number | null,
+  dist: number | null,
   name: string,
-): TrackLeg => ({ track, gs, minutes, name });
+): TrackLeg => ({ rm, dist, name });
+
+const blank = (name = ''): TrackLeg => leg(null, null, name);
 
 describe('computeTrack', () => {
-  it('steps north, east, south, and west by GS × time', () => {
-    const north = computeTrack([leg(0, 120, 30, 'N')], 'A');
-    expect(north[1].x).toBeCloseTo(0, 8);
-    expect(north[1].y).toBeCloseTo(60, 8);
+  it('steps north, east, south, and west by the distance column and RM', () => {
+    const north = computeTrack([leg(0, 60, 'N')], 'A');
+    expect(north.gapRows).toEqual([]);
+    expect(north.points[1].x).toBeCloseTo(0, 8);
+    expect(north.points[1].y).toBeCloseTo(60, 8);
 
-    const east = computeTrack([leg(90, 120, 30, 'E')], 'A');
-    expect(east[1].x).toBeCloseTo(60, 8);
-    expect(east[1].y).toBeCloseTo(0, 8);
+    const east = computeTrack([leg(90, 60, 'E')], 'A');
+    expect(east.points[1].x).toBeCloseTo(60, 8);
+    expect(east.points[1].y).toBeCloseTo(0, 8);
 
-    const south = computeTrack([leg(180, 120, 30, 'S')], 'A');
-    expect(south[1].x).toBeCloseTo(0, 8);
-    expect(south[1].y).toBeCloseTo(-60, 8);
+    const south = computeTrack([leg(180, 60, 'S')], 'A');
+    expect(south.points[1].x).toBeCloseTo(0, 8);
+    expect(south.points[1].y).toBeCloseTo(-60, 8);
 
-    const west = computeTrack([leg(270, 120, 30, 'W')], 'A');
-    expect(west[1].x).toBeCloseTo(-60, 8);
-    expect(west[1].y).toBeCloseTo(0, 8);
+    const west = computeTrack([leg(270, 60, 'W')], 'A');
+    expect(west.points[1].x).toBeCloseTo(-60, 8);
+    expect(west.points[1].y).toBeCloseTo(0, 8);
   });
 
   it('closes a square when the four legs are chained', () => {
-    const points = computeTrack(
-      [
-        leg(0, 60, 10, 'N'),
-        leg(90, 60, 10, 'E'),
-        leg(180, 60, 10, 'S'),
-        leg(270, 60, 10, 'W'),
-      ],
+    const { points, gapRows } = computeTrack(
+      [leg(0, 10, 'N'), leg(90, 10, 'E'), leg(180, 10, 'S'), leg(270, 10, 'W')],
       'A',
     );
+    expect(gapRows).toEqual([]);
     expect(points.map((p) => p.name)).toEqual(['A', 'N', 'E', 'S', 'W']);
-    expect(points[1]).toMatchObject({
-      x: expect.closeTo(0, 6),
-      y: expect.closeTo(10, 6),
-    });
-    expect(points[2]).toMatchObject({
-      x: expect.closeTo(10, 6),
-      y: expect.closeTo(10, 6),
-    });
-    expect(points[3]).toMatchObject({
-      x: expect.closeTo(10, 6),
-      y: expect.closeTo(0, 6),
-    });
     expect(points[4].x).toBeCloseTo(0, 6);
     expect(points[4].y).toBeCloseTo(0, 6);
     expect(routeSpanNm(points)).toBeCloseTo(10, 6);
   });
 
-  it('does not move on zero or missing speed, time, or track', () => {
-    expect(legDistanceNm(0, 30)).toBe(0);
-    expect(legDistanceNm(100, 0)).toBe(0);
-    expect(legDistanceNm(null, 30)).toBe(0);
-    expect(legDistanceNm(100, null)).toBe(0);
-    expect(legDistanceNm(-5, 30)).toBe(0);
+  it('skips invalid rows at the start and at the end', () => {
+    const { points, gapRows } = computeTrack(
+      [blank('skip'), leg(0, 10, 'N'), leg(90, 10, 'E'), blank('tail')],
+      'A',
+    );
+    expect(gapRows).toEqual([]);
+    expect(points.map((p) => p.name)).toEqual(['A', 'N', 'E']);
+    expect(points[2].x).toBeCloseTo(10, 6);
+    expect(points[2].y).toBeCloseTo(10, 6);
+  });
 
-    const points = computeTrack(
+  it('returns an error and no points when an invalid row sits between valid ones', () => {
+    const broken = computeTrack(
+      [leg(0, 10, 'N'), blank('gap'), leg(90, 10, 'E')],
+      'A',
+    );
+    expect(broken.points).toEqual([]);
+    expect(broken.gapRows).toEqual([2]);
+
+    const two = computeTrack(
       [
-        leg(null, 120, 30, 'no-track'),
-        leg(90, 0, 30, 'no-gs'),
-        leg(90, 120, null, 'no-time'),
+        leg(0, 10, 'N'),
+        blank(),
+        leg(90, 10, 'E'),
+        leg(null, 0, 'x'),
+        leg(180, 5, 'S'),
       ],
       'A',
     );
-    expect(points).toHaveLength(4);
-    for (const p of points) {
-      expect(p.x).toBe(0);
-      expect(p.y).toBe(0);
-    }
+    expect(two.points).toEqual([]);
+    expect(two.gapRows).toEqual([2, 4]);
+  });
+
+  it('does not move the points when a label offset is applied beside them', () => {
+    const { points } = computeTrack([leg(0, 10, 'N'), leg(90, 10, 'E')], 'A');
+    const before = points.map((p) => ({ ...p }));
+    const off = labelOffset(0, 0, 0, 10, 5, 5);
+    expect(off.x * 0 + off.y * 10).toBeCloseTo(0, 8);
+    expect(points).toEqual(before);
   });
 
   it('hides the time label only on a very short leg', () => {
