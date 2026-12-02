@@ -1,0 +1,85 @@
+name: Feature
+description: One shippable change. One issue = one pull request, carved from a feature brief.
+title: "[Feature] "
+labels: ["feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a single unit of work on `VibeDB/vfr_nav_log`.
+        Branch off `develop`. If the change is larger than an S or M, split it before opening the issue.
+        Loop: Brief → Plan → Build → Check → Ship → Learn. See `LOOP.md`.
+
+  - type: input
+    id: brief
+    attributes:
+      label: Brief
+      description: Link to the feature brief this issue was split from.
+      placeholder: https://github.com/VibeDB/vfr_nav_log/blob/develop/docs/briefs/...
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What to build and why, in a few sentences. Keep it scoped to this PR.
+      placeholder: Add a pure wind-triangle calculator and unit tests. UI wiring is a separate issue.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkable "done when" items inherited from the brief, narrowed to this issue.
+      value: |
+        - [ ] Done when …
+        - [ ] Done when …
+    validations:
+      required: true
+
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Owner bot
+      description: Bot that opens the PR (or produces the mockup, if this issue is design-only).
+      options:
+        - VFR Nav Log App
+        - Design Studio
+        - Tech Advisor
+        - AI chief of staff
+        - Code Auditor
+    validations:
+      required: true
+
+  - type: dropdown
+    id: design_needed
+    attributes:
+      label: Design needed
+      description: If yes, Design Studio completes mockups before VFR Nav Log App starts the build.
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: S fits one short PR. M is still one PR but larger. Bigger than M must be split.
+      options:
+        - S
+        - M
+    validations:
+      required: true
+
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: What this issue will not do. Point to follow-up issues where useful.
+      placeholder: Magnetic heading, fuel planning, METAR wind ingest (separate issues).
+    validations:
+      required: true

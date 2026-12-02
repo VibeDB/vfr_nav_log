@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Feature brief
+    url: https://github.com/VibeDB/vfr_nav_log/blob/develop/brief-template.md
+    about: Start a new feature with a one-page brief, then split it into issues (one issue = one PR).
+  - name: Agentic loop
+    url: https://github.com/VibeDB/vfr_nav_log/blob/develop/LOOP.md
+    about: How Brief, Plan, Build, Check, Ship, and Learn work, and who owns each step.
