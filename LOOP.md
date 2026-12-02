@@ -43,6 +43,8 @@ A release:
 3. Tag `vX.Y.Z` on `main`.
 4. Publish a GitHub Release using that changelog section as the notes.
 
+Syncing `main` back into `develop` must be merged with "Create a merge commit", never a squash.
+
 A merge to `main` publishes `dist` to the root of the `gh-pages` branch and does not delete `develop/`. GitHub Pages is served from that branch.
 
 **Handoff:** change is on `main`, and the live site updates from `gh-pages`.
