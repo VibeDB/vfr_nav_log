@@ -101,19 +101,28 @@ describe('edit operations', () => {
     expect(computeFlight(g).totalDist).toBe(47);
   });
 
-  it('addLegBelow inserts under the current row and leaves totals unchanged', () => {
-    const f = exampleFlight();
+  it('inserts a blank waypoint between the clicked end and the next one', () => {
+    const leg = (report: string, dist: string) => ({
+      ...exampleFlight().legs[0],
+      report,
+      obs: '',
+      dist,
+      isAirfield: false,
+    });
+    const f = {
+      ...exampleFlight(),
+      start: { ...exampleFlight().start, report: 'A', obs: '' },
+      legs: [leg('ok', '10'), leg('net', '20'), leg('B', '30')],
+    };
     const before = computeFlight(f);
+    // The band under "ok" (index 1) is the leg that ends at "net".
     const mid = addLegBelow(f, 1);
-    expect(mid.index).toBe(2);
-    expect(mid.flight.start).toEqual(f.start);
-    expect(mid.flight.legs.map((l) => l.report)).toEqual([
-      f.legs[0].report,
-      f.legs[1].report,
-      '',
-      f.legs[2].report,
-      f.legs[3].report,
-    ]);
+    expect(mid.index).toBe(1);
+    expect([
+      mid.flight.start.report,
+      ...mid.flight.legs.map((l) => l.report),
+    ]).toEqual(['A', 'ok', '', 'net', 'B']);
+    expect(mid.flight.legs.map((l) => l.dist)).toEqual(['10', '', '20', '30']);
     const after = computeFlight(mid.flight);
     expect(after.totalDist).toBe(before.totalDist);
     expect(after.totalTe).toBe(before.totalTe);
@@ -121,19 +130,17 @@ describe('edit operations', () => {
     expect(totalStillAirMin(after.legs)).toBe(totalStillAirMin(before.legs));
     expect(after.legs.map((l) => l.nmRemaining)).toEqual([
       before.legs[0].nmRemaining,
-      before.legs[1].nmRemaining,
       null,
+      before.legs[1].nmRemaining,
       before.legs[2].nmRemaining,
-      before.legs[3].nmRemaining,
     ]);
     const order = editTabOrder(mid.flight.legs.length);
-    expect(order.indexOf('leg:1:rm') + 1).toBe(order.indexOf('leg:2:zVol'));
-    expect(order.indexOf('leg:2:rm') + 1).toBe(order.indexOf('leg:3:zVol'));
+    expect(order.indexOf('leg:0:rm') + 1).toBe(order.indexOf('leg:1:zVol'));
+    expect(order.indexOf('wp:0:report') + 1).toBe(order.indexOf('wp:1:report'));
     expect(order.indexOf('wp:1:report') + 1).toBe(order.indexOf('wp:2:report'));
-    expect(order.indexOf('wp:2:obs') + 1).toBe(order.indexOf('wp:3:obs'));
   });
 
-  it('addLegBelow appends when there is no current row, including below the last row', () => {
+  it('addLegBelow appends only when there is no current row', () => {
     const f = exampleFlight();
     const before = computeFlight(f);
     const end = addLegBelow(f, null);
@@ -147,10 +154,17 @@ describe('edit operations', () => {
     ]);
     expect(computeFlight(end.flight).totalDist).toBe(before.totalDist);
     expect(computeFlight(end.flight).fuel).toEqual(before.fuel);
-    const belowLast = addLegBelow(f, f.legs.length - 1);
-    expect(belowLast.index).toBe(f.legs.length);
-    expect(belowLast.flight.legs.at(-1)?.dist).toBe('');
-    expect(belowLast.flight.legs.at(-2)?.report.split('\n')[0]).toBe('LFPT');
+    const underDeparture = addLegBelow(f, 0);
+    expect(underDeparture.flight.legs[0].report).toBe('');
+    expect(underDeparture.flight.legs[1].report.split('\n')[0]).toBe(
+      'Etangs HOL',
+    );
+    expect(underDeparture.flight.legs[1].dist).toBe(f.legs[0].dist);
+    const afterLastName = addLegBelow(f, f.legs.length);
+    expect(afterLastName.index).toBe(f.legs.length);
+    expect(afterLastName.flight.legs.at(-2)?.report.split('\n')[0]).toBe(
+      'LFPT',
+    );
 
     let full = f;
     while (full.legs.length < MAX_LEGS) full = appendLeg(full);

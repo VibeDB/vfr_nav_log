@@ -86,7 +86,11 @@ export function EditCell(p: EditCellProps) {
   if (kind === 'multi') {
     const lines = p.value.split('\n');
     return (
-      <div className={`${className} edit-stack`} style={style}>
+      <div
+        className={`${className} edit-stack`}
+        style={style}
+        data-tab={p.tabKey}
+      >
         <div className="edit-mirror" aria-hidden>
           {lines.map((line, i) => (
             <span

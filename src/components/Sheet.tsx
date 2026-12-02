@@ -1155,8 +1155,16 @@ export function Sheet({
                 type="button"
                 tabIndex={-1}
                 data-tab-after={legStop(start + k, 'rm')}
-                title={formatMsg(m.insertAfter, { n: start + k + 1 })}
-                aria-label={formatMsg(m.insertAfter, { n: start + k + 1 })}
+                title={
+                  start + k === 0
+                    ? m.insertAfterDeparture
+                    : formatMsg(m.insertAfter, { n: start + k })
+                }
+                aria-label={
+                  start + k === 0
+                    ? m.insertAfterDeparture
+                    : formatMsg(m.insertAfter, { n: start + k })
+                }
                 disabled={nLegs >= MAX_LEGS}
                 onClick={() => act.insertAfter(start + k)}
               >
