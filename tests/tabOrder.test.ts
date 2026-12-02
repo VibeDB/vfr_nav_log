@@ -14,6 +14,7 @@ describe('edit tab order', () => {
       'top:tas',
       'top:unit',
       'top:flow',
+      'top:flowUnit',
       'top:contingency',
       ...legs(2),
       'leg:0:tsv',

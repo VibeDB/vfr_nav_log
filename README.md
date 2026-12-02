@@ -49,7 +49,8 @@ and sets `<html lang>`. Entered text is never translated. In English the column 
 Dist., Nm left, MT, TAS time, ETE, ETA, and ATA. The title stays **Log de nav VFR** above the sheet.
 
 **Sidebar** (screen only, left of the sheet): **Avion** holds TAS (default 144 kt) with the unit
-beside it (km/h or kt), fuel flow (default 53 L/h), and contingency % (default 10, range 0–100).
+beside it (km/h or kt), fuel flow (default 53 L/h, or US G/h) beside it, and contingency %
+(default 10, range 0–100).
 **Route** holds
 **Nouveau vol**, **Importer**, and **Exporter**. **Navlog** holds **Imprimer**. The FR/EN flags sit
 at the bottom. **Nouveau vol** clears the legs and keeps the aircraft and fuel settings. **Importer**
@@ -78,9 +79,10 @@ flagged red.
 still-air time, and the total estimated time. Bloc, Vw, and Xmax stay in the bar below that row.
 The last Report and Observations block keeps its full height beside the Total row.
 
-**Fuel.** Trip, Cont., Alt, Reserv, Extra, Next, and Sum, each in minutes and in litres.
-Defaults: Alt 20', Reserv 30', Extra 15'. Contingency is a percentage of trip time. The lower
-boxes are Point tournant, Fuel, and Commentaires.
+**Fuel.** Trip, Cont., Alt, Reserv, Extra, Next, and Sum, each in minutes and in the
+selected flow unit (litres, or US gallons when G/h is selected). Defaults: Alt 20', Reserv 30',
+Extra 15'. Contingency is a percentage of trip time. The lower boxes are Point tournant, Fuel,
+and Commentaires.
 
 **TAS and wind.** TAS is entered in kt or km/h (1 kt = 1.852 km/h). The unit dropdown converts the
 value already entered. Wind speed is always in knots. A saved flight that stored Vw in km/h is
@@ -108,11 +110,12 @@ TSV  = round( Dist · 60 / TAS , 0.1 )                  (still-air time, min)
 TE   = round( Dist / GS · 60 , 0.1 )                   (wind-corrected time, min)
 Xmax = 60 · Vw / TAS                                   (max drift, degrees)
 Nm rest. = total distance − distance of the legs before this one   (remaining at the START of the leg)
-Fuel = (ΣTE · (1 + Cont% / 100) + Alt + Réserve + Extra + Next) · L/h / 60
+Fuel = (ΣTE · (1 + Cont% / 100) + Alt + Réserve + Extra + Next) · flow / 60
 ```
 
-Times print as whole minutes. Each fuel litre figure prints to 1 decimal, with a trailing
-zero dropped. The fuel sum is computed from the unrounded minutes, then shown the same way.
+`flow` is L/h or US G/h, and the result is in that same unit. Times print as whole minutes.
+Each fuel figure prints to 1 decimal, including a trailing zero. The fuel sum is computed from
+the unrounded minutes, then shown the same way.
 Wind direction uses the same reference as RM. The app does not apply magnetic variation.
 
 Nm restants follows one rule: remaining distance at the start of the leg. Totals use only the real

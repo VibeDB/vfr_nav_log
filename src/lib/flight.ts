@@ -1,4 +1,4 @@
-import { convertSpeed, parseSpeedUnit } from './units';
+import { convertSpeed, parseFuelUnit, parseSpeedUnit } from './units';
 import { MAX_LEGS, type Flight, type Leg, type Waypoint } from './types';
 
 export const emptyWaypoint = (): Waypoint => ({
@@ -21,6 +21,7 @@ export const DEFAULT_PROFILE = {
   fuelFlow: '53',
   contingencyPct: '10',
   speedUnit: 'kt' as const,
+  fuelUnit: 'lh' as const,
   altMin: '20',
   reserveMin: '30',
   extraMin: '15',
@@ -42,6 +43,7 @@ export function blankForm(bands: number): Flight {
     fuelFlow: '',
     contingencyPct: '',
     speedUnit: 'kt',
+    fuelUnit: 'lh',
     altMin: '',
     reserveMin: '',
     extraMin: '',
@@ -129,6 +131,7 @@ export function normalizeFlight(input: unknown): Flight {
     comments: str(raw.comments),
     tas: str(raw.tas, DEFAULT_PROFILE.tas),
     fuelFlow: str(raw.fuelFlow, DEFAULT_PROFILE.fuelFlow),
+    fuelUnit: parseFuelUnit(raw.fuelUnit),
     contingencyPct: str(raw.contingencyPct, DEFAULT_PROFILE.contingencyPct),
     speedUnit,
     altMin: str(raw.altMin, DEFAULT_PROFILE.altMin),

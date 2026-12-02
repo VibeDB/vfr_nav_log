@@ -23,7 +23,7 @@ import { useMessages } from '../lib/i18n-context';
 import {
   fmtAlt,
   fmtDeg,
-  fmtFuelLitres,
+  fmtFuelAmount,
   fmtMin,
   fmtNm,
   fmtNum,
@@ -1119,8 +1119,9 @@ export function Sheet({
                   h={ROW_H}
                   cls="box-row val"
                 >
-                  {fmtFuelLitres(
+                  {fmtFuelAmount(
                     fuelLineLitres(minutes, parseNum(flight.fuelFlow)),
+                    flight.fuelUnit,
                   )}
                 </Cell>
               </Fragment>

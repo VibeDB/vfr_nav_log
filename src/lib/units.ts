@@ -1,4 +1,4 @@
-import type { Flight, SpeedUnit } from './types';
+import type { Flight, FuelUnit, SpeedUnit } from './types';
 
 /** ICAO / standard: 1 nautical mile per hour. */
 export const KMH_PER_KT = 1.852;
@@ -43,6 +43,42 @@ export function convertSpeed(
   const n = parseNum(value);
   if (n === null) return value;
   return formatSpeed(fromKnots(toKnots(n, from), to));
+}
+
+/** US gallon, used for G/h and printed fuel quantities. */
+export const LITRES_PER_US_GALLON = 3.78541;
+
+export const parseFuelUnit = (v: unknown): FuelUnit =>
+  v === 'gph' ? 'gph' : 'lh';
+
+export function toLitresPerHour(value: number, unit: FuelUnit): number {
+  return unit === 'gph' ? value * LITRES_PER_US_GALLON : value;
+}
+
+export function fromLitresPerHour(lh: number, unit: FuelUnit): number {
+  return unit === 'gph' ? lh / LITRES_PER_US_GALLON : lh;
+}
+
+/** Convert a typed fuel flow. Empty or invalid text is left as typed. */
+export function convertFuelFlow(
+  value: string,
+  from: FuelUnit,
+  to: FuelUnit,
+): string {
+  if (from === to) return value;
+  const n = parseNum(value);
+  if (n === null) return value;
+  return formatSpeed(fromLitresPerHour(toLitresPerHour(n, from), to));
+}
+
+/** Switch the fuel unit and convert the stored flow. */
+export function setFuelUnit(f: Flight, to: FuelUnit): Flight {
+  if (f.fuelUnit === to) return f;
+  return {
+    ...f,
+    fuelUnit: to,
+    fuelFlow: convertFuelFlow(f.fuelFlow, f.fuelUnit, to),
+  };
 }
 
 /** Switch the TAS unit and convert the TAS value. Wind speed stays in knots. */

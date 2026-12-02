@@ -1,7 +1,7 @@
 /**
  * Keyboard order for the edit view.
  *
- * The aircraft fields come first (TAS, its unit, fuel flow, contingency).
+ * The aircraft fields come first (TAS, its unit, fuel flow, its unit, contingency).
  * Sidebar buttons, the language flags, AD, and the row
  * + / × / add-leg controls are mouse-only. Then each leg's Z vol, Z sécu, Dist
  * and RM, every TSV, every Report, every Observations cell, the two Bloc
@@ -14,6 +14,7 @@ export const TOP_STOPS = [
   'top:tas',
   'top:unit',
   'top:flow',
+  'top:flowUnit',
   'top:contingency',
 ] as const;
 
