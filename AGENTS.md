@@ -43,7 +43,7 @@ Before a task is done: `make test`, `make lint`, `npm run typecheck`, and `npm r
 
 - Feature branch off `develop`. One GitHub issue per pull request. One pull request per issue. Open the pull request only after the Admin validates the work in In progress.
 - Fill in the pull request template. CI (`ci`) is green before Code Auditor reviews. The Admin merges.
-- A release is `develop` merged to `main`. A push to `main` publishes `dist` to the `gh-pages` root and does not delete `develop/`.
+- A release ships from `develop` to `main`. Bump the version in `package.json` and `package-lock.json`, and update `CHANGELOG.md`. Open a pull request from `develop` into `main`. The Admin merges it. Tag `vX.Y.Z` on `main`, then publish a GitHub Release whose notes are that changelog section. A push to `main` publishes `dist` to the `gh-pages` root and does not delete `develop/`.
 - A push to `develop` publishes the same build to `gh-pages/develop/` at https://vibedb.github.io/vfr_nav_log/develop/.
 - Do not commit `node_modules`, `dist`, or secrets.
 

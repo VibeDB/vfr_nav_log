@@ -36,7 +36,8 @@ This release is **v0.1.0**.
 - The sheet itself is the editor.
 - TAS and its unit dropdown share one sidebar row. Fuel flow, its L/h or G/h unit, and contingency line up with it, and the unit type is smaller than the values.
 - An empty flight starts with 6 legs.
-- Add a leg under a row, remove a leg, or append one.
+- Add a leg directly under the clicked leg's Report name, so that name stays with the leg and the blank row comes next. The button under the sheet follows the same rule for the focused leg, and appends when no leg is current. (#22, #23, #24)
+- Remove a leg, down to one.
 - Tab and Enter walk the top strip, then each leg's Z vol, Z sécu, Dist., and RM, then every TSV, Report, and Observations cell, then Bloc, wind, fuel, and Commentaires.
 - An AD checkbox on each Report cell, used with the mouse, marks an airfield.
 
@@ -66,6 +67,7 @@ This release is **v0.1.0**.
 - ESLint, Prettier, and Vitest.
 - Admin's inputs are logged in `docs/INPUTS.md`.
 - GitHub Pages deploy from `main`: [https://vibedb.github.io/vfr_nav_log/](https://vibedb.github.io/vfr_nav_log/).
+- The version is read from `package.json` and shown in the sidebar footer, and in print as a small light mark in the page corner.
 
 ### Notes
 

@@ -134,6 +134,17 @@ h1 {
   padding-top: 8px;
   border-top: 1px solid var(--line);
 }
+.app-version {
+  margin: 8px 0 0;
+  font-size: 0.68rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--muted);
+  text-align: center;
+}
+.print-version {
+  display: none;
+}
 .sidebar .lang-switch {
   display: flex;
   width: 100%;
@@ -636,6 +647,17 @@ input.c.edit {
   }
   .screen-only {
     display: none !important;
+  }
+  .print-version {
+    display: block;
+    position: fixed;
+    right: 2mm;
+    bottom: 1.5mm;
+    margin: 0;
+    font-size: 7pt;
+    font-weight: 400;
+    line-height: 1;
+    color: #c4c4c4;
   }
   .app {
     display: block;

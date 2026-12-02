@@ -262,3 +262,6 @@ The following two points appear in earlier working notes, but **could not be con
 
 79. 2026-12-02 15:06 — "The delete is correct, the insert should be one line lower. Example: just below fqsd."
    → Result: The Report name sits on the boundary under the leg's band. The + now inserts the blank row directly under that name, so the clicked leg keeps it and the empty row comes next. Delete is unchanged. The button under the sheet follows the same rule when a leg is focused. Branch `cursor/insert-below-fix-0127`; not on `develop` yet.
+
+80. 2026-12-02 15:19 — "Show the version discreetly in the sidebar footer and on the printed nav log. Document the release flow: bump the version in package.json and the lockfile, update the CHANGELOG, open a PR from develop to main (Admin merges), tag vX.Y.Z on main, then publish a GitHub Release with the changelog section as notes. Add the row-insert feature and its fixes to the 0.1.0 changelog."
+   → Result: The version is read from `package.json`. It sits under the language switch, and in print as a small light mark in the page corner. The 0.1.0 changelog includes the row insert (#22, #23, #24) and keeps the 7.0 fuel figure. The release steps are in `AGENTS.md` and `LOOP.md`. Branch `cursor/release-prep-0127`; not on `develop` yet.

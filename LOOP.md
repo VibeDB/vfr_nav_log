@@ -34,7 +34,16 @@ After the Admin validates, the card goes to In review and the pull request into 
 
 ### 5. Ship — Admin
 
-The Admin reviews the green pull request, then merges. The merged pull request moves to Done. Working branches merge to `develop`, which publishes a standing preview at https://vibedb.github.io/vfr_nav_log/develop/ (`gh-pages/develop/`). A merge to `main` publishes `dist` to the root of the `gh-pages` branch and does not delete `develop/`. GitHub Pages is served from that branch.
+The Admin reviews the green pull request, then merges. The merged pull request moves to Done. Working branches merge to `develop`, which publishes a standing preview at https://vibedb.github.io/vfr_nav_log/develop/ (`gh-pages/develop/`).
+
+A release:
+
+1. Bump the version in `package.json` and `package-lock.json`, and update `CHANGELOG.md`.
+2. Open a pull request from `develop` into `main`. The Admin merges it.
+3. Tag `vX.Y.Z` on `main`.
+4. Publish a GitHub Release using that changelog section as the notes.
+
+A merge to `main` publishes `dist` to the root of the `gh-pages` branch and does not delete `develop/`. GitHub Pages is served from that branch.
 
 **Handoff:** change is on `main`, and the live site updates from `gh-pages`.
 
