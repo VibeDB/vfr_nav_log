@@ -29,7 +29,7 @@ body {
 }
 .workspace {
   display: grid;
-  grid-template-columns: 168px auto;
+  grid-template-columns: 188px auto;
   column-gap: 12px;
   justify-content: center;
   align-items: start;
@@ -52,7 +52,7 @@ h1 {
 .sidebar {
   grid-column: 1;
   grid-row: 2;
-  width: 168px;
+  width: 188px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -81,10 +81,22 @@ h1 {
   gap: 4px;
   font-size: 0.75rem;
 }
-.sidebar .side-value {
-  display: inline-flex;
+.sidebar .side-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) 3.4rem;
+  column-gap: 6px;
+  row-gap: 6px;
   align-items: center;
-  gap: 4px;
+}
+.sidebar .side-fields label {
+  display: block;
+}
+.sidebar .side-fields input[type='text'] {
+  width: 100%;
+  min-width: 0;
+}
+.sidebar .side-unit {
+  font-variant-numeric: tabular-nums;
 }
 .sidebar input[type='text'] {
   width: 4.2em;
@@ -99,7 +111,8 @@ h1 {
   outline: 2px solid #d92d20;
 }
 .sidebar select {
-  max-width: 5.4em;
+  width: 100%;
+  max-width: none;
   font: inherit;
   padding: 3px 2px;
   border: 1px solid var(--line);

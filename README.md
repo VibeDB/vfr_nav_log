@@ -48,8 +48,9 @@ A flag switch at the bottom of the sidebar selects English. The choice is stored
 and sets `<html lang>`. Entered text is never translated. In English the column titles are Alt, MSA,
 Dist., Nm left, MT, TAS time, ETE, ETA, and ATA. The title stays **Log de nav VFR** above the sheet.
 
-**Sidebar** (screen only, left of the sheet): **Avion** holds TAS (default 144 kt), the TAS unit,
-fuel flow (default 53 L/h), and contingency % (default 10, range 0–100). **Route** holds
+**Sidebar** (screen only, left of the sheet): **Avion** holds TAS (default 144 kt) with the unit
+beside it (km/h or kt), fuel flow (default 53 L/h), and contingency % (default 10, range 0–100).
+**Route** holds
 **Nouveau vol**, **Importer**, and **Exporter**. **Navlog** holds **Imprimer**. The FR/EN flags sit
 at the bottom. **Nouveau vol** clears the legs and keeps the aircraft and fuel settings. **Importer**
 and **Exporter** read and write the flight as JSON. Import and export messages, and calculation
