@@ -32,4 +32,5 @@ jobs:
           branch: gh-pages
           clean-exclude: |
             pr-preview/
+            develop/
           force: false
