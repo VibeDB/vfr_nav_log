@@ -92,7 +92,7 @@ Every typed value is a string, so an empty cell and `"118,8"` survive. Parsing h
 
 The flight is written on every change. A storage failure is ignored and the page keeps working. Version 2 stores `windSpeed` in knots. A wrapper with `version` &lt; 2, or a bare flight, that has `speedUnit: "kmh"` converts `windSpeed` from km/h to knots once; the next save is version 2, so it is not converted again. An unknown `speedUnit` becomes `kt`. An unknown or missing `fuelUnit` becomes `lh`. A saved flight is restored as stored; it is not rewritten to 6 legs.
 
-Undo history is not stored. It holds the last 15 flight snapshots, in memory, and is empty after a reload. Language is not part of the flight.
+Undo history is not stored. It lives in memory, with the caps under Keyboard, and is empty after a reload. Language is not part of the flight.
 
 ## Sidebar
 
@@ -107,7 +107,7 @@ The page background is `#f3f5f8`. The title sits above the sheet, centred on the
 | Navlog  | **Imprimer** (filled `#1f5fae`)                                                                                                                                                                                                                 |
 | Footer  | FR / EN flag switch, then `v` + the `package.json` version, centred, `#6a737d`, 0.68rem                                                                                                                                                         |
 
-There is no undo button, no two-up checkbox, no sample-flight button, and no Déroutement control.
+There is no undo or redo button, no two-up checkbox, no sample-flight button, and no Déroutement control.
 
 **Nouveau vol** always asks `confirmNew`. It then replaces the flight with a new 6-leg flight but keeps `tas`, `speedUnit`, `fuelFlow`, `fuelUnit`, `contingencyPct`, `altMin`, `reserveMin`, `extraMin`, and `nextMin`.
 
@@ -163,18 +163,20 @@ Nm left = (sum of active distances) − (active distances of earlier legs)
 
 `WCA` &gt; 0 means steer right. `GS` and `WCA` are not printed. The lower half of the RM cell prints the heading.
 
-Stop the leg, and push the warning, in this order. `TSV` is filled as soon as TAS and distance are usable, and it stays when a later check fails.
+Warnings are listed under the title, in French or English, colour `#b42318`, and are not printed. `{n}` is the leg number starting at 1. Text the pilot typed is never translated. Push them in this order. For one leg, the first matching row among `dist`, `rm`, `rmRange`, `crosswind`, and `gs` stops that leg. `TSV` is filled as soon as TAS and distance are usable, and it stays when a later check fails.
 
-| Condition                                                     | Warning     | Heading, GS, TE                                       |
-| ------------------------------------------------------------- | ----------- | ----------------------------------------------------- |
-| TAS missing, not a number, or ≤ 0                             | `tas`       | none; `Xmax` null; no `TSV`                           |
-| Wind speed &lt; 0                                             | `windSpeed` | wind treated as calm                                  |
-| Wind speed &gt; 0 and direction empty                         | `windDir`   | wind ignored                                          |
-| Distance text and RM text both non-empty, distance not &gt; 0 | `dist`      | leg inactive                                          |
-| Active, RM empty                                              | `rm`        | blank. `TSV` kept                                     |
-| Active, RM &gt; 360                                           | `rmRange`   | blank. `TSV` kept. The typed RM still shows, outlined |
-| abs(cross) ≥ TAS                                              | `crosswind` | blank. `TSV` kept                                     |
-| `GS ≤ 0`                                                      | `gs`        | blank. `TSV` kept. The computed `WCA` is discarded    |
+| Code          | When                                                          | Effect                                                                    |
+| ------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `tas`         | TAS missing, not a number, or ≤ 0                             | none; `Xmax` null; no `TSV`                                               |
+| `windSpeed`   | Wind speed &lt; 0                                             | wind treated as calm                                                      |
+| `windDir`     | Wind speed &gt; 0 and direction empty                         | wind ignored                                                              |
+| `dist`        | Distance text and RM text both non-empty, distance not &gt; 0 | leg inactive                                                              |
+| `rm`          | Active, RM empty                                              | blank heading, GS, and TE. `TSV` kept                                     |
+| `rmRange`     | Active, RM &gt; 360                                           | blank heading, GS, and TE. `TSV` kept. The typed RM still shows, outlined |
+| `crosswind`   | abs(cross) ≥ TAS                                              | blank heading, GS, and TE. `TSV` kept                                     |
+| `gs`          | `GS ≤ 0`                                                      | blank heading, GS, and TE. `TSV` kept. The computed `WCA` is discarded    |
+| `contingency` | Contingency text present and not in 0–100                     | counts as 0%. An empty field is 0% and does not warn                      |
+| `flow`        | Flow missing, not a number, or ≤ 0                            | every quantity blank; the minute text can still show                      |
 
 ### Totals
 
@@ -199,8 +201,6 @@ Stop the leg, and push the warning, in this order. `TSV` is filled as soon as TA
 | Fuel quantity            | `roundHalfAway` to 1 decimal, `toFixed(1)`, then ` L` or ` G`. Hidden when not &gt; 0              | `7` prints `7.0 L` or `7.0 G` |
 | Altitude                 | append ` ft` only for a plain number                                                               | `1500 ft`                     |
 
-The big time cells show whole minutes. Fuel and the trip total use the 0.1-minute sums, not those whole minutes.
-
 ### Fuel
 
 Minutes below are unrounded. `flow` is the stored flow in the selected unit. Each quantity is `minutes × flow / 60` from those minutes, not from the rounded minute text, and not a conversion of a litre figure. The sum quantity is `totalMin × flow / 60`, not the sum of the rounded lines.
@@ -213,7 +213,7 @@ totalMin  = tripMin + contMin + altMin + reserveMin + extraMin + nextMin
 quantity  = minutes × flow / 60
 ```
 
-`Trip` and `Cont.` are blank when there is no active distance. `Alt`, `Reserv`, `Extra`, `Next`, and `Sum` still show. An empty contingency is 0% and does **not** warn. A non-empty value outside 0–100 warns and counts as 0%. A flow that is empty, not a number, or ≤ 0 warns, and every quantity is blank; the minute text can still show.
+`Trip` and `Cont.` are blank when there is no active distance. `Alt`, `Reserv`, `Extra`, `Next`, and `Sum` still show. Contingency and flow warnings are in the table above.
 
 On a new flight (no distance, flow 53 L/h) the fuel block shows Alt `20'` / `17.7 L`, Reserv `30'` / `26.5 L`, Extra `15'` / `13.3 L`, and Sum `65'` / `57.4 L`. Trip, Cont., and Next are blank. The three rounded lines add to 57.5 L; Sum is 57.4 L because it rounds `65 × 53 / 60`.
 
@@ -249,23 +249,6 @@ Same route, wind 270/20. `TSV` is unchanged. `WCA` 3, −8, −7, −2. Heading 
 | RM 0, wind 090/20, 50 Nm   | WCA +8, heading 8, GS 143, TE 21  |
 | RM 0, wind 270/20, 50 Nm   | WCA −8, heading 352               |
 
-### Warnings
-
-Shown under the title, in French or English, colour `#b42318`. Not printed. `{n}` is the leg number starting at 1. Text the pilot typed is never translated.
-
-| Code          | When                                                   |
-| ------------- | ------------------------------------------------------ |
-| `tas`         | TAS missing or ≤ 0                                     |
-| `windSpeed`   | Wind speed &lt; 0                                      |
-| `windDir`     | Speed &gt; 0, direction empty                          |
-| `dist`        | Both distance and RM text present, distance not &gt; 0 |
-| `rm`          | Active leg, RM empty                                   |
-| `rmRange`     | Active leg, RM &gt; 360                                |
-| `crosswind`   | abs(cross) ≥ TAS                                       |
-| `gs`          | GS ≤ 0                                                 |
-| `contingency` | Contingency text present and not in 0–100              |
-| `flow`        | Flow missing or ≤ 0                                    |
-
 ### Line colour
 
 A line is a frequency when it matches `\b\d{3}\.\d{1,3}\b` (`120.755`, `118.8`, `111.6`). A comma is not a frequency (`120,755`). The first report line of an airfield is red even when it contains a frequency. Later lines of that cell are tested normally.
@@ -283,9 +266,9 @@ HE and HR have headings and no inputs. They are blank on screen and on paper.
 
 ## Rows
 
-A flight has 1 to 20 legs. Each band is 94 units tall and is never scaled. The on-screen sheet grows. Print splits onto more pages.
+Each band is 94 units tall and is never scaled or compressed. The on-screen sheet grows. Print splits onto more pages. A flight has 1 to 20 legs.
 
-A new flight and the flight after **Nouveau vol** have 6 empty legs. A printed page fits 7 bands; 6 is the chosen default, not the geometric maximum.
+A printed page fits 7 bands. The 6-leg new flight (and **Nouveau vol**) is that chosen default, not the geometric maximum.
 
 The `×` sits above the `+` in the left gutter of each band (screen only). Both are round 24px buttons, out of the tab order.
 
@@ -308,7 +291,7 @@ The sheet face is Times New Roman, Liberation Serif, Times, serif, black. Footer
 
 ### Frame and columns
 
-One black stroke, width 1, inset 0.5, corner radius 5.5. Fills and inner rules are clipped to a radius of 5 inset by 1, so they meet the rounded frame. The HTML sheet also has radius 6 units and `overflow: hidden` (about 8px at the 1.3px screen scale, the same as the sidebar's 8px). Screen shadow `0 1px 6px rgba(0,0,0,.25)`; no shadow in print.
+One black stroke, width 1, inset 0.5, corner radius 5.5. Fills and inner rules are clipped to a radius of 5 inset by 1. The HTML sheet also has radius 6 units and `overflow: hidden` (about 8px at the 1.3px screen scale, the same as the sidebar's 8px). Screen shadow `0 1px 6px rgba(0,0,0,.25)`; no shadow in print.
 
 Right edge of each column, and its width:
 
@@ -403,7 +386,7 @@ Commentaires is one multi-line field inset by 4 units.
 slots = floor((1023 − 62 − 208 − 40) / 94) = 7
 ```
 
-`208` is the footer block (55 + 12 + 20 + 121). Bands are never compressed. The screen sheet is one column of every leg and always shows the Total row.
+`208` is the footer block (55 + 12 + 20 + 121). The screen sheet is one column of every leg and always shows the Total row.
 
 | Legs | Printed pages `(start, count, carry)`                     |
 | ---- | --------------------------------------------------------- |
@@ -429,7 +412,7 @@ The version is `v` plus `package.json` (`v0.1.0` today). On screen it is under t
 
 French is the default. `<html lang>` and `document.title` follow the switch. The choice is `vfr_nav_log:lang`. The flags are inline SVGs (French tricolour, Union Jack), `aria-pressed` on the active one, and they are not in the tab order. The pressed button is `#1f5fae` with white text.
 
-Both dictionaries have the same keys. `{name}`, `{n}`, `{label}`, and `{max}` are replaced; an unknown `{token}` is left as written. Sidebar section titles are uppercased by CSS. Fuel words `Trip:`, `Cont.:`, `Alt:`, `Reserv:`, `Extra:`, `Next:`, and `Sum=` are the same in both languages.
+Both dictionaries have the same keys. `{name}`, `{n}`, `{label}`, and `{max}` are replaced; an unknown `{token}` is left as written. Sidebar section titles are uppercased by CSS (see Sidebar). Where the French and English cells below are identical, that string is not translated.
 
 | Key               | French                                                                                                                                                                                 | English                                                                                                                               |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -545,8 +528,6 @@ Enter on a single-line editor moves the same way (Shift+Enter backward) and then
 
 Focus paints the cell `#fff4b3` at 75% opacity with a 2px `#1f5fae` outline. A number cell selects its text on focus. A multi-line cell puts the caret at the end. An empty multi-line cell shows its hint on hover.
 
-Undo and redo have no buttons.
-
 | Shortcut        | Effect                                                              |
 | --------------- | ------------------------------------------------------------------- |
 | Ctrl+Z or Cmd+Z | Undo one flight step, when focus is not in a text field or textarea |
@@ -597,6 +578,4 @@ node .cursor/skills/verify-vfr-nav-log/verify.mjs cleanup
 
 ## Known gaps
 
-None. The requests that disagreed with each other are already settled in the behaviour above: wind is knots only; Xmax is `#dbe5f1`; print is always two-up; there is no sample-flight button and no Déroutement column; fuel keeps a trailing zero; a new flight has 6 legs; undo has no buttons and redo is Ctrl+Y or Cmd+Y.
-
-Checked against the source and the running app: a fresh six-leg flight, the LFPN → LFPT sample (times, fuel `17.4 L` … `76.6 L`, `Xmax` `0 °`), an eight-leg print (pages 7 + carry, the carried fix drawn twice, whole-flight total only on the last page), and the two-up blank form.
+None. Where two requests disagreed, the rule in this file is the later one: wind is knots only; Xmax is `#dbe5f1`; print is always two-up; there is no sample-flight button and no Déroutement column; fuel keeps a trailing zero; a new flight has 6 legs; undo has no buttons and redo is Ctrl+Y or Cmd+Y.
