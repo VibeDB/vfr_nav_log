@@ -5,3 +5,6 @@ dist
 .DS_Store
 
 .idea
+
+# Verification runs. The skill keeps proof here and cleanup must not delete it.
+artifacts/verify/

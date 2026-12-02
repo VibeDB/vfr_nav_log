@@ -1,0 +1,75 @@
+name: Bug
+description: Something that is broken or incorrect in the running app or on a branch.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One bug = one pull request, branched off `develop`.
+        Loop: Brief → Plan → Build → Check → Ship → Learn. See `LOOP.md`.
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact steps, starting from a known screen or state.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What should happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: What happens instead. Include values, errors, or screenshots.
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Where you saw it. Include whatever applies.
+      value: |
+        - App version / commit / PR:
+        - Browser or device:
+        - Preview URL (if any):
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkable "done when" items for the fix.
+      value: |
+        - [ ] Done when the steps above produce the expected result
+        - [ ] Done when a regression test covers this case
+    validations:
+      required: true
+
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Owner bot
+      description: Bot that opens the fix PR.
+      options:
+        - VFR Nav Log App
+        - Design Studio
+        - Tech Advisor
+        - AI chief of staff
+        - Code Auditor
+    validations:
+      required: true
