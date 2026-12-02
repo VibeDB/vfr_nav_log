@@ -3,7 +3,9 @@
   --muted: #6a737d;
   --line: #d0d7de;
   --accent: #1f5fae;
-  /* Trip, Cont., and Sum minute cells, and default frequency text. */
+  /* Excel font rgb FF00B050 in docs/Log.xlsx. Not the fuel fill. */
+  --freq: #00b050;
+  /* Trip, Cont., and Sum minute cells. Excel fill FF92D050. */
   --fuel: #92d050;
   --airfield: #ff0000;
   --ad-ui: #d92d20;
@@ -446,7 +448,7 @@ button.primary {
   color: var(--airfield);
 }
 .wp-name.freq {
-  color: var(--fuel);
+  color: var(--freq);
 }
 .wp-sub {
   font-weight: bold;
@@ -455,7 +457,7 @@ button.primary {
   line-height: 1.05;
 }
 .wp-sub.freq {
-  color: var(--fuel);
+  color: var(--freq);
 }
 .wp-name.controlled,
 .wp-sub.freq.controlled {
@@ -487,7 +489,7 @@ button.primary {
   min-height: 1.05em;
 }
 .obs-line.freq {
-  color: var(--fuel);
+  color: var(--freq);
   font-weight: bold;
 }
 
@@ -621,7 +623,7 @@ input.c.edit {
   color: transparent;
 }
 .sheet .edit-stack .mk-freq {
-  color: var(--fuel);
+  color: var(--freq);
 }
 .sheet .edit-stack .mk-text.controlled,
 .sheet .edit-stack .mk-freq.controlled {

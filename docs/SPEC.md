@@ -255,14 +255,14 @@ Same route, wind 270/20. `TSV` is unchanged. `WCA` 3, −8, −7, −2. Heading 
 
 ### Line colour
 
-A line is a frequency when it matches `\b\d{3}\.\d{1,3}\b` (`120.755`, `118.8`, `111.6`). A comma is not a frequency (`120,755`). The first report line of an airfield is red even when it contains a frequency. Later lines of that cell are tested normally. A controlled report paints its first line and its frequency lines `#1f5fae`, with no underline, on screen and in print. If that waypoint is also an airfield, the first line stays `#ff0000` (AD wins) and the later frequencies stay `#1f5fae`. Observations stay on the fuel green `#92d050` (`--fuel`), the same fill as the Trip, Cont., and Sum minute cells. The inks print. The toolbar does not.
+A line is a frequency when it matches `\b\d{3}\.\d{1,3}\b` (`120.755`, `118.8`, `111.6`). A comma is not a frequency (`120,755`). The first report line of an airfield is red even when it contains a frequency. Later lines of that cell are tested normally. A controlled report paints its first line and its frequency lines `#1f5fae`, with no underline, on screen and in print. If that waypoint is also an airfield, the first line stays `#ff0000` (AD wins) and the later frequencies stay `#1f5fae`. Observations stay on the frequency green `#00b050` (`--freq`). That is the Excel font colour `FF00B050` in `docs/Log.xlsx` (Times New Roman, bold, on the frequency text such as `120.755` in H3). It is not the fuel-minute fill. The inks print. The toolbar does not.
 
 | Text                          | Colour                              | Weight                                                                    |
 | ----------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
 | Report, first line, airfield  | `#ff0000`                           | bold, 19.9. AD wins over CTR                                              |
-| Report, first line, otherwise | `#000`, or `#92d050` if a frequency | bold, 19.9. Controlled: `#1f5fae`, no underline                           |
-| Report, later lines           | `#000`, or `#92d050` if a frequency | bold, 14.3. Controlled frequency: `#1f5fae`, no underline                 |
-| Observations                  | `#000`, or `#92d050` if a frequency | normal, except frequency lines bold. 14.3, same face as a report sub-line |
+| Report, first line, otherwise | `#000`, or `#00b050` if a frequency | bold, 19.9. Controlled: `#1f5fae`, no underline                           |
+| Report, later lines           | `#000`, or `#00b050` if a frequency | bold, 14.3. Controlled frequency: `#1f5fae`, no underline                 |
+| Observations                  | `#000`, or `#00b050` if a frequency | normal, except frequency lines bold. 14.3, same face as a report sub-line |
 
 ## Report toolbar
 
@@ -403,7 +403,7 @@ Gap 12, then three boxes. Title bar 20 tall, `#b8cce4`. Body 121 tall, white.
 
 Point tournant is six static lines, not checkboxes: Top, Cap / Recalage gyro, Axe / Altitude, Météo / Moteur, Estimée / Essence, Radio / Radio nav. (English in the dictionary.) Row height 17. Rules `#9a9a9a` width 0.7 between the rows of Point tournant and of Fuel. Fuel has black vertical rules at x = 206 and x = 246.
 
-Fuel columns: label (x 159, width 46), minutes (x 206, width 40), quantity (x 246, width 50). Seven rows: Trip, Cont., Alt, Reserv, Extra, Next, Sum. Minute cells of Trip, Cont., and Sum are `#92d050` (`--fuel`). Default frequency text uses that same variable. The **Next:** label cell is `#ff7b00`; its minute cell is not. Alt, Reserv, Extra, and Next minutes are editable. Trip, Cont., Sum, and every quantity are computed.
+Fuel columns: label (x 159, width 46), minutes (x 206, width 40), quantity (x 246, width 50). Seven rows: Trip, Cont., Alt, Reserv, Extra, Next, Sum. Minute cells of Trip, Cont., and Sum are `#92d050` (`--fuel`), the Excel fill `FF92D050` on J48, J49, and J52. Frequency text does not use that fill. The **Next:** label cell is `#ff7b00`; its minute cell is not. Alt, Reserv, Extra, and Next minutes are editable. Trip, Cont., Sum, and every quantity are computed.
 
 Commentaires is one multi-line field inset by 4 units.
 
@@ -429,7 +429,7 @@ Every printed page repeats the column header and the footer. The footer fuel fig
 
 ### Two-up print and the version mark
 
-`@page` is A4 landscape, margin 5mm. `print-color-adjust: exact`. The sidebar, title, header logo, warnings, disclaimer, gutters, the report toolbar, and row buttons are not printed. Airfield red, frequency green `#92d050` (`--fuel`), and controlled-airspace blue `#1f5fae` do print. Controlled frequencies are not underlined. Each physical sheet is a flex row, centred, gap 10mm, and the next sheet starts a new page.
+`@page` is A4 landscape, margin 5mm. `print-color-adjust: exact`. The sidebar, title, header logo, warnings, disclaimer, gutters, the report toolbar, and row buttons are not printed. Airfield red, frequency green `#00b050` (`--freq`), and controlled-airspace blue `#1f5fae` do print. The fuel minute fill stays `#92d050`. Controlled frequencies are not underlined. Each physical sheet is a flex row, centred, gap 10mm, and the next sheet starts a new page.
 
 Pages are paired: 1 beside 2, 3 beside 4. A one-page log, or an odd last page, has a blank form on the right with the same number of bands as the left page (the carry band counts). The blank form is an empty flight: no TAS, no flow, no altitudes, no contingency. It still draws the frame, the labels, the hatch, `kt`, the Total label, the green minute cells, and the orange Next label. It does not draw the aircraft defaults.
 
