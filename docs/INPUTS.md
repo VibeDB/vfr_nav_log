@@ -244,3 +244,6 @@ The following two points appear in earlier working notes, but **could not be con
 
 74. 2026-12-02 12:59 — "Make it a single row: the TAS label, the input, and the unit as a dropdown right after the input (km/h / kt, keeping current behaviour and the stored value). Remove the separate Unité TAS row. Then align all the sidebar input boxes: inputs share the same left edge and width, labels in one column, units or dropdowns in one trailing column, across Avion (TAS, fuel flow, contingency...)."
    → Result: TAS, fuel flow, and contingency share one three-column row in the sidebar. The unit dropdown stays on the TAS row and still converts the stored speed. Branch `cursor/sidebar-inputs-0127`; not on `develop` yet.
+
+75. 2026-12-02 13:01 — "the default state of an empty nav log (first load and Nouveau vol) should have the maximum number of route rows that fit on one printed page, so one sheet of the two-up print is filled with no overflow onto a second page."
+   → Result: Corrected to a fixed 6 blank legs. That sheet still fits on one printed page. Saved flights are left as stored. Branch `cursor/default-rows-0127`; not on `develop` yet.

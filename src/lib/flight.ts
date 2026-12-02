@@ -51,7 +51,7 @@ export function blankForm(bands: number): Flight {
 
 export const newFlight = (): Flight => ({
   start: emptyWaypoint(),
-  legs: [emptyLeg(), emptyLeg(), emptyLeg()],
+  legs: Array.from({ length: 6 }, emptyLeg),
   windDir: '',
   windSpeed: '',
   blockOut: '',
