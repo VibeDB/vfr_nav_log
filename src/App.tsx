@@ -22,8 +22,8 @@ import {
   removeLegAt,
 } from './lib/flight';
 import { overMax, sanitizeNumber } from './lib/input';
-import type { SpeedUnit } from './lib/types';
-import { setSpeedUnit } from './lib/units';
+import type { FuelUnit, SpeedUnit } from './lib/types';
+import { setFuelUnit, setSpeedUnit } from './lib/units';
 import {
   loadFlight,
   parseFileContent,
@@ -125,6 +125,7 @@ export default function App() {
       tas: flight.tas,
       speedUnit: flight.speedUnit,
       fuelFlow: flight.fuelFlow,
+      fuelUnit: flight.fuelUnit,
       contingencyPct: flight.contingencyPct,
       altMin: flight.altMin,
       reserveMin: flight.reserveMin,
@@ -218,7 +219,17 @@ export default function App() {
                     })
                   }
                 />
-                <span className="side-unit">L/h</span>
+                <select
+                  aria-label={m.flowUnitLabel}
+                  data-tab="top:flowUnit"
+                  value={flight.fuelUnit}
+                  onChange={(e) =>
+                    setFlight(setFuelUnit(flight, e.target.value as FuelUnit))
+                  }
+                >
+                  <option value="lh">L/h</option>
+                  <option value="gph">G/h</option>
+                </select>
                 <label htmlFor={contId}>{m.cont}</label>
                 <input
                   id={contId}

@@ -247,3 +247,6 @@ The following two points appear in earlier working notes, but **could not be con
 
 75. 2026-12-02 13:01 — "the default state of an empty nav log (first load and Nouveau vol) should have the maximum number of route rows that fit on one printed page, so one sheet of the two-up print is filled with no overflow onto a second page."
    → Result: Corrected to a fixed 6 blank legs. That sheet still fits on one printed page. Saved flights are left as stored. Branch `cursor/default-rows-0127`; not on `develop` yet.
+
+76. 2026-12-02 13:19 — "allow gallons per hour (G/h) for fuel flow, with L/h staying the default. In the sidebar, the Conso unit becomes a dropdown (L/h / G/h), styled and aligned exactly like the TAS unit dropdown. Use US gallons (1 US gal = 3.78541 L). Switching the unit converts the stored fuel flow, as TAS does. Fuel quantities on the sheet follow the chosen unit, shown as G when G/h is selected."
+   → Result: Fuel flow defaults to L/h, including older files with no unit. G/h converts the stored flow and the Fuel block prints G. Branch `cursor/fuel-gph-0127`; not on `develop` yet.
