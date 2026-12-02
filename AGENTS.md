@@ -44,6 +44,7 @@ Before a task is done: `make test`, `make lint`, `npm run typecheck`, and `npm r
 - Feature branch off `develop`. One GitHub issue per pull request. One pull request per issue. Open the pull request only after the Admin validates the work in In progress.
 - Fill in the pull request template. CI (`ci`) is green before Code Auditor reviews. The Admin merges.
 - A release ships from `develop` to `main`. Bump the version in `package.json` and `package-lock.json`, and update `CHANGELOG.md`. Open a pull request from `develop` into `main`. The Admin merges it. Tag `vX.Y.Z` on `main`, then publish a GitHub Release whose notes are that changelog section. A push to `main` publishes `dist` to the `gh-pages` root and does not delete `develop/`.
+- Syncs and releases between `develop` and `main`, in either direction, must use "Create a merge commit", never a squash. A feature pull request into `develop` can be squashed.
 - A push to `develop` publishes the same build to `gh-pages/develop/` at https://vibedb.github.io/vfr_nav_log/develop/.
 - Do not commit `node_modules`, `dist`, or secrets.
 
@@ -51,6 +52,8 @@ Before a task is done: `make test`, `make lint`, `npm run typecheck`, and `npm r
 
 NavLog RoadMap is https://github.com/orgs/VibeDB/projects/2. Statuses are Backlog, Ready, In progress, In review, and Done. Issues and pull requests are auto-added. A closed issue or a merged pull request moves to Done. The orchestrating bot (VFR Nav Log App) moves the other cards with a project token. Cloud agents have no project access and do not move cards.
 
-Pick up a card from Ready, then set In progress when the feature branch off `develop` is pushed. While it is In progress, the branch stays pushed, screenshots and verification are reported to the Admin, and no pull request is opened. Fixes stay on that branch. After the Admin validates, set In review, open the pull request into `develop`, get CI green, and run the Code Auditor review. The Admin merges, which moves the card to Done.
+An issue created by the coordinator bot (AI chief of staff), or that it asks a dev bot to create, lands in Backlog and stays there. No work starts until the Admin moves it to Ready. A request the Admin makes directly to a dev bot can start immediately: open the issue, branch off `develop`, and set the card to In progress, because those subjects are smaller.
+
+Pick up a Ready card, then set In progress when the feature branch off `develop` is pushed. While it is In progress, the branch stays pushed, screenshots and verification are reported to the Admin, and no pull request is opened. Fixes stay on that branch. After the Admin validates, set In review, open the pull request into `develop`, get CI green, and run the Code Auditor review. The Admin merges, which moves the card to Done.
 
 ## Lessons

@@ -77,32 +77,6 @@ function CommitText({
   );
 }
 
-function HistoryIcon({ redo }: { redo?: boolean }) {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-      <path
-        d={redo ? 'M9 3 L12 6 L9 9' : 'M5 3 L2 6 L5 9'}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d={
-          redo
-            ? 'M11.5 6 H5.8 A3.2 3.2 0 1 0 5.8 10.2'
-            : 'M2.5 6 H8.2 A3.2 3.2 0 1 1 8.2 10.2'
-        }
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 function exportName(f: Flight): string {
   const first = (t: string) =>
     t
@@ -148,8 +122,6 @@ export default function App() {
     history: emptyHistory(),
   }));
   const flight = editor.flight;
-  const canUndo = editor.history.past.length > 0;
-  const canRedo = editor.history.future.length > 0;
   const [lang, setLang] = useState<Lang>(loadLang);
   const m = dictionaries[lang];
   const [status, setStatus] = useState('');
@@ -414,30 +386,6 @@ export default function App() {
 
             <section>
               <h2>{m.sectionNavlog}</h2>
-              <div className="history-btns">
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  title={m.undo}
-                  aria-label={m.undo}
-                  disabled={!canUndo}
-                  onClick={onUndo}
-                >
-                  <HistoryIcon />
-                  {m.undo}
-                </button>
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  title={m.redo}
-                  aria-label={m.redo}
-                  disabled={!canRedo}
-                  onClick={onRedo}
-                >
-                  <HistoryIcon redo />
-                  {m.redo}
-                </button>
-              </div>
               <button
                 type="button"
                 className="primary"

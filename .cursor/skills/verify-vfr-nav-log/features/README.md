@@ -30,4 +30,4 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Add and remove legs](./legs-add-remove.md) — insert, append, and delete legs, including a flight long enough to paginate.
 - [Print two-up](./print.md) — the printed sheet pairs pages, with a blank form on an empty right half.
 - [Language and warnings](./language-warnings.md) — switch to English, and surface the three input warnings.
-- [Undo and redo](./undo-redo.md) — undo and redo the last 15 edits from the Navlog section.
+- [Undo and redo](./undo-redo.md) — undo and redo the last 15 edits from the keyboard.

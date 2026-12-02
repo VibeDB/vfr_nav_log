@@ -57,7 +57,7 @@ export function sameFlight(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-/** Ctrl/Cmd+Z undoes. Ctrl/Cmd+Shift+Z and Ctrl+Y redo. */
+/** Ctrl/Cmd+Z undoes. Ctrl/Cmd+Shift+Z redoes. */
 export function historyShortcut(e: {
   key: string;
   ctrlKey: boolean;
@@ -69,7 +69,6 @@ export function historyShortcut(e: {
   const key = e.key.toLowerCase();
   if (!(e.ctrlKey || e.metaKey)) return null;
   if (key === 'z') return e.shiftKey ? 'redo' : 'undo';
-  if (key === 'y' && e.ctrlKey && !e.metaKey && !e.shiftKey) return 'redo';
   return null;
 }
 

@@ -152,15 +152,6 @@ describe('edit history', () => {
         shiftKey: false,
         altKey: false,
       }),
-    ).toBe('redo');
-    expect(
-      historyShortcut({
-        key: 'y',
-        ctrlKey: false,
-        metaKey: true,
-        shiftKey: false,
-        altKey: false,
-      }),
     ).toBeNull();
     expect(editingTextField({ tagName: 'textarea', type: '' })).toBe(true);
     expect(editingTextField({ tagName: 'input', type: 'text' })).toBe(true);
@@ -170,10 +161,11 @@ describe('edit history', () => {
     expect(editingTextField({ tagName: 'button', type: 'button' })).toBe(false);
   });
 
-  it('renders Annuler and Rétablir in the screen sidebar, disabled at the start', () => {
+  it('has no undo or redo button in the sidebar', () => {
     const html = renderToStaticMarkup(createElement(App));
     expect(html).toContain('class="sidebar screen-only"');
-    expect(html).toContain('aria-label="Annuler" disabled=""');
-    expect(html).toContain('aria-label="Rétablir" disabled=""');
+    expect(html).not.toContain('Annuler');
+    expect(html).not.toContain('Rétablir');
+    expect(html).not.toContain('history-btns');
   });
 });
