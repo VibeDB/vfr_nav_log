@@ -32,21 +32,23 @@ Figures: [screen](spec/screen.png) (sidebar and the LFPN → LFPT sample), [prin
 
 Calculations and flight edits live in `src/lib`. The sheet markup only draws. UI copy is only in `src/lib/i18n.ts`. Do not put a help paragraph in the UI.
 
-| Path                       | Role                                      |
-| -------------------------- | ----------------------------------------- |
-| `src/lib/calc.ts`          | Wind triangle, times, fuel, warnings      |
-| `src/lib/format.ts`        | Display rounding                          |
-| `src/lib/units.ts`         | kt ↔ km/h, L/h ↔ G/h                      |
-| `src/lib/flight.ts`        | Defaults, import normalisation, leg edits |
-| `src/lib/storage.ts`       | `localStorage` and the JSON file          |
-| `src/lib/layout.ts`        | Band height, pages, two-up                |
-| `src/lib/lines.ts`         | Frequency and airfield colours            |
-| `src/lib/tabOrder.ts`      | Tab order                                 |
-| `src/lib/history.ts`       | Undo stack                                |
-| `src/lib/i18n.ts`          | French and English                        |
-| `src/components/Sheet.tsx` | The sheet                                 |
-| `src/App.tsx`              | Sidebar, print pages, history             |
-| `public/`                  | Favicon, icons, manifest                  |
+| Path                           | Role                                      |
+| ------------------------------ | ----------------------------------------- |
+| `src/lib/calc.ts`              | Wind triangle, times, fuel, warnings      |
+| `src/lib/format.ts`            | Display rounding                          |
+| `src/lib/units.ts`             | kt ↔ km/h, L/h ↔ G/h                      |
+| `src/lib/flight.ts`            | Defaults, import normalisation, leg edits |
+| `src/lib/storage.ts`           | `localStorage` and the JSON file          |
+| `src/lib/layout.ts`            | Band height, pages, two-up                |
+| `src/lib/lines.ts`             | Frequency and airfield colours            |
+| `src/lib/tabOrder.ts`          | Tab order                                 |
+| `src/lib/history.ts`           | Undo stack                                |
+| `src/lib/track.ts`             | Route sketch from RM and distance         |
+| `src/lib/i18n.ts`              | French and English                        |
+| `src/components/Sheet.tsx`     | The sheet                                 |
+| `src/components/RoutePlot.tsx` | Route-plot dialog                         |
+| `src/App.tsx`                  | Sidebar, print pages, history, route plot |
+| `public/`                      | Favicon, icons, manifest                  |
 
 Icons (kneeboard mark): `public/favicon.ico`, `public/favicon-32.png`, `public/apple-touch-icon.png`, `public/icons/icon-{16,32,48,64,128,192,256,512}.png`, `public/icons/icon-maskable-512.png`. `public/site.webmanifest`: name "Log de nav VFR", short name "Nav log", `display: standalone`, `start_url: "."`, `theme_color` and the HTML `theme-color` are `#0b2a5b`, background `#ffffff`. No service worker.
 
@@ -104,14 +106,14 @@ The page background is `#f3f5f8`. The title sits above the sheet, centred on the
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Avion   | Three rows. Column 1 labels, column 2 values (same width, right-aligned), column 3 the unit. TAS + dropdown `km/h` then `kt`. Conso + dropdown `L/h` then `G/h`. Cont. + the text `%`. The dropdown and `%` are 0.7rem, smaller than the values |
 | Route   | **Nouveau vol**, **Importer**, **Exporter**                                                                                                                                                                                                     |
-| Navlog  | **Imprimer** (filled `#1f5fae`)                                                                                                                                                                                                                 |
+| Navlog  | **Tracé de route**, then **Imprimer** (filled `#1f5fae`)                                                                                                                                                                                        |
 | Footer  | FR / EN flag switch, then `v` + the `package.json` version, centred, `#6a737d`, 0.68rem                                                                                                                                                         |
 
 There is no undo or redo button, no two-up checkbox, no sample-flight button, and no Déroutement control.
 
 **Nouveau vol** always asks `confirmNew`. It then replaces the flight with a new 6-leg flight but keeps `tas`, `speedUnit`, `fuelFlow`, `fuelUnit`, `contingencyPct`, `altMin`, `reserveMin`, `extraMin`, and `nextMin`.
 
-**Imprimer** calls `window.print()`.
+**Imprimer** calls `window.print()` and prints the nav log. That print hides the route-plot dialog. The dialog's own **Imprimer** is under Route plot.
 
 A contingency above 100 gets a `#d92d20` outline. The field can still be stored. See warnings below.
 
@@ -406,13 +408,67 @@ Every printed page repeats the column header and the footer. The footer fuel fig
 
 Pages are paired: 1 beside 2, 3 beside 4. A one-page log, or an odd last page, has a blank form on the right with the same number of bands as the left page (the carry band counts). The blank form is an empty flight: no TAS, no flow, no altitudes, no contingency. It still draws the frame, the labels, the hatch, `kt`, the Total label, the green minute cells, and the orange Next label. It does not draw the aircraft defaults.
 
-The version is `v` plus `package.json` (`v0.1.0` today). On screen it is under the flags. In print it is `position: fixed`, right 2mm, bottom 1.5mm, 7pt, regular, `#c4c4c4`, one mark per physical page, outside the sheet.
+The version is `v` plus `package.json` (`v0.1.0` today). On screen it is under the flags. In print it is `position: fixed`, right 2mm, bottom 1.5mm, 7pt, regular, `#c4c4c4`, one mark per physical page, outside the sheet. A route-plot print hides this mark.
+
+## Route plot
+
+A dead-reckoning sketch, not a map. Leg position comes from the distance column and RM only. Ground speed is not used to place a leg. There is no zoom, pan, or map background.
+
+**Tracé de route** sits in Navlog, directly above **Imprimer**, with `tabIndex = -1`. It opens a modal (`role="dialog"`, `aria-modal="true"`). The overlay is `position: fixed; inset: 0`, z-index 30, padding 24px, background `rgba(15, 23, 42, 0.45)`. The card is white, width `min(860px, 100%)`, max-height `calc(100vh - 48px)`, 1px `#d0d7de` border, radius 8px, padding `12px 14px 14px`, gap 8px. The title is `routePlot`, 1rem.
+
+**Fermer** / **Close** closes it. A `keydown` listener on `document` closes it on Escape and does not look at the event target. A click on the dimmed overlay does not close it.
+
+**Imprimer** inside the dialog is not rendered when the route has a gap. Otherwise it adds the class `print-plot` on `body`, calls `window.print()`, and removes that class on `afterprint`. With `print-plot`, the workspace and the version mark are hidden, the dialog is `position: static` with no padding and no buttons, and the SVG is full width, white, with no border. Without `print-plot`, `.route-plot` is `display: none` and the nav log prints. `@page` stays A4 landscape, 5mm.
+
+### Which legs are drawn
+
+A leg is drawable when its distance parses as **> 0** and its RM parses as a finite number. `0°` is north and `90°` is east. Before the trigonometry, RM is reduced with `((rm % 360) + 360) % 360`, so an RM of `400` is drawn as `40°` even though the sheet leaves TE blank above 360.
+
+```
+x (east, Nm)  += dist × sin(rm)
+y (north, Nm) += dist × cos(rm)
+```
+
+The departure is `(0, 0)`. Each drawable leg starts where the previous drawable leg ended. Legs that are not drawable at the start or at the end are skipped. If none are drawable, the sketch is that single departure point and there is no error, so **Imprimer** stays. If a non-drawable leg sits strictly between the first and the last drawable leg, no line is drawn and those row numbers (from 1) are the error. One row uses `plotGap`; two or more use `plotGaps`. The numbers are joined with `", "`. The text is `#b42318`, 0.92rem, `role="alert"`. Leg 2 alone reads `Branche 2 : distance ou RM manquante entre deux branches valides.`
+
+`routeSpanNm` is the longer side of the point box, in Nm. One point has span 0.
+
+The SVG viewBox uses those Nm on both axes (uniform scale). SVG y is north negated, so north is up. Let `span = max(routeSpanNm, 1)` and `pad = span × 0.18`. The view extends `pad` west, east, and south of the points, and `pad × 1.7` north of the northernmost point. `font = span × 0.045`.
+
+### Marks
+
+| Mark     | Drawing                                                                                                                                                                                                                                                                                             |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Leg      | `#1d4ed8`, stroke width `span × 0.007`, `stroke-linejoin: round`                                                                                                                                                                                                                                    |
+| Waypoint | Disc radius `font × 0.28`, fill `#0f172a`. The name is the first report line, trimmed. An empty arrival uses `Branche n` / `Leg n`. The departure uses the first line of `start.report`, or Départ / Departure. The name sits `font × 0.7` above the disc, size `font`, weight 650, fill `#0f172a`  |
+| Heading  | That leg's RM, not the wind-corrected heading. `Math.round` of the value already in `[0, 360)`, then `% 360` so a rounded `360` becomes `0`, zero-padded to 3 digits, then `°`. `20` prints `020°`. Size `font × 0.8`, fill `#1e3a8a`                                                               |
+| Time     | `fmtMin` of that leg's TE (the sheet's whole-minute rule). Omitted when TE is null. Also omitted when the leg is shorter than the threshold below. Size `font × 0.75`, fill `#475569`, placed `font × 0.95` under the heading                                                                       |
+| Offset   | The midpoint, moved by `font × 1.7` along a unit perpendicular. The first candidate is `(-dy, dx) / length`, the left of the leg from its start to its end. It is flipped when that direction points toward the centroid of the points. A dot product of 0 is not flipped. The points are not moved |
+| North    | Near the north-east corner. Base centre `(maxX − font × 2.2, maxY − font × 2.4)`. The tip is `font × 1.7` further north; the base half-width is `font × 0.42`. Fill `#0f172a`. The letter `N` is size `font`, weight 700, fill `#0f172a`                                                            |
+| Scale    | Bar and label below                                                                                                                                                                                                                                                                                 |
+
+The time threshold is `max(routeSpanNm × 0.08, 0.5)` Nm. A length that is not `> 0` is hidden. A length strictly below that threshold is hidden. The span in the threshold is the unpadded `routeSpanNm`, not `span`.
+
+Scale length, in Nm, drawn in the same coordinates so it matches the route unless the clamp applies:
+
+```
+target   = max(span × 0.28, 1)
+steps    = 1, 2, 5, 10, 20, 50, 100, 200
+nice     = largest step that is ≤ target
+scaleNm  = min(nice, viewWidth × 0.45)
+```
+
+`viewWidth` is the padded east-west width. The bar starts at `(minX + font, minY + font × 1.3)` and runs east for `scaleNm`. Stroke `#0f172a`, width `span × 0.008`, square caps. The label is `{scaleNm} Nm` centred under the bar, size `font × 0.85`, fill `#334155`. A long north-south route can make `viewWidth × 0.45` smaller than `nice`, and then the label is that shorter number, not a step from the list.
+
+On screen the SVG background is `#f8fafc`, with a 1px `#d0d7de` border and radius 6px.
+
+Checks. 60 Nm at RM 0, 90, 180, and 270 ends 60 Nm north, east, south, and west. Four chained 10 Nm legs at those same tracks return to the start, and `routeSpanNm` is 10. The LFPN → LFPT sample (no wind) has span about 26.6 Nm, so the time threshold is about 2.13 Nm and every leg shows its time. Headings are `250°`, `345°`, `020°`, `076°`. Times are `5'`, `7'`, `4'`, `5'`. The scale bar reads `5 Nm`. Markers are LFPN, Etangs HOL, PT SW, PT W, LFPT.
 
 ## Language
 
 French is the default. `<html lang>` and `document.title` follow the switch. The choice is `vfr_nav_log:lang`. The flags are inline SVGs (French tricolour, Union Jack), `aria-pressed` on the active one, and they are not in the tab order. The pressed button is `#1f5fae` with white text.
 
-Both dictionaries have the same keys. `{name}`, `{n}`, `{label}`, and `{max}` are replaced; an unknown `{token}` is left as written. Sidebar section titles are uppercased by CSS (see Sidebar). Where the French and English cells below are identical, that string is not translated.
+Both dictionaries have the same keys. `{name}`, `{n}`, `{label}`, `{max}`, and `{rows}` are replaced; an unknown `{token}` is left as written. Sidebar section titles are uppercased by CSS (see Sidebar). Where the French and English cells below are identical, that string is not translated.
 
 | Key               | French                                                                                                                                                                                 | English                                                                                                                               |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -422,6 +478,10 @@ Both dictionaries have the same keys. `{name}`, `{n}`, `{label}`, and `{max}` ar
 | `sectionRoute`    | Route                                                                                                                                                                                  | Route                                                                                                                                 |
 | `sectionNavlog`   | Navlog                                                                                                                                                                                 | Navlog                                                                                                                                |
 | `print`           | Imprimer                                                                                                                                                                               | Print                                                                                                                                 |
+| `routePlot`       | Tracé de route                                                                                                                                                                         | Route plot                                                                                                                            |
+| `close`           | Fermer                                                                                                                                                                                 | Close                                                                                                                                 |
+| `plotGap`         | Branche {rows} : distance ou RM manquante entre deux branches valides.                                                                                                                 | Leg {rows}: distance or RM missing between two valid legs.                                                                            |
+| `plotGaps`        | Branches {rows} : distance ou RM manquante entre deux branches valides.                                                                                                                | Legs {rows}: distance or RM missing between two valid legs.                                                                           |
 | `newFlight`       | Nouveau vol                                                                                                                                                                            | New flight                                                                                                                            |
 | `exportJson`      | Exporter                                                                                                                                                                               | Export                                                                                                                                |
 | `importJson`      | Importer                                                                                                                                                                               | Import                                                                                                                                |
@@ -524,7 +584,7 @@ Tab and Shift+Tab walk this order. Stops that are not on screen (an inactive TSV
 7. Fuel Alt, Reserv, Extra, Next.
 8. Commentaires.
 
-Enter on a single-line editor moves the same way (Shift+Enter backward) and then blurs into the next stop. Enter on a multi-line cell inserts a line. Ctrl+Enter or Cmd+Enter leaves it. Escape blurs the editor. A focused TSV cell does not handle Enter; Tab leaves it.
+Enter on a single-line editor moves the same way (Shift+Enter backward) and then blurs into the next stop. Enter on a multi-line cell inserts a line. Ctrl+Enter or Cmd+Enter leaves it. Escape blurs the editor. Escape while the route plot is open also closes that dialog. A focused TSV cell does not handle Enter; Tab leaves it.
 
 Focus paints the cell `#fff4b3` at 75% opacity with a 2px `#1f5fae` outline. A number cell selects its text on focus. A multi-line cell puts the caret at the end. An empty multi-line cell shows its hint on hover.
 
@@ -574,7 +634,7 @@ node .cursor/skills/verify-vfr-nav-log/verify.mjs drive import-export
 node .cursor/skills/verify-vfr-nav-log/verify.mjs cleanup
 ```
 
-`launch` serves a fresh dev server. A new page is French, titled `Log de nav VFR`, with six blank legs and no `LFPN`. `drive import-export` imports the sample through **Importer**, reloads, exports, and screenshots screen and print.
+`launch` serves a fresh dev server. A new page is French, titled `Log de nav VFR`, with six blank legs and no `LFPN`. `drive import-export` imports the sample through **Importer**, reloads, exports, and screenshots screen and print. There is no scripted `drive route-plot`. The route-plot checks are `tests/track.test.ts` and `.cursor/skills/verify-vfr-nav-log/features/route-plot.md`.
 
 ## Known gaps
 
