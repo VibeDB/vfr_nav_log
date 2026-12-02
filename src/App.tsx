@@ -159,6 +159,19 @@ export default function App() {
     <LanguageProvider lang={lang}>
       <div className="app">
         <div className="workspace">
+          <div className="sheet-head screen-only">
+            <h1>{m.title}</h1>
+            <p className="status" role="status">
+              {status}
+            </p>
+            {result.warnings.length > 0 && (
+              <ul className="warnings">
+                {result.warnings.map((w, i) => (
+                  <li key={i}>{formatWarning(m, w)}</li>
+                ))}
+              </ul>
+            )}
+          </div>
           <aside className="sidebar screen-only" aria-label={m.sidebarLabel}>
             <section>
               <h2>{m.sectionAircraft}</h2>
@@ -280,18 +293,6 @@ export default function App() {
           </aside>
 
           <div className="stage">
-            <h1 className="screen-only">{m.title}</h1>
-            <p className="status screen-only" role="status">
-              {status}
-            </p>
-            {result.warnings.length > 0 && (
-              <ul className="warnings screen-only">
-                {result.warnings.map((w, i) => (
-                  <li key={i}>{formatWarning(m, w)}</li>
-                ))}
-              </ul>
-            )}
-
             <div className="print-root">
               <div className="screen-sheet">
                 <Sheet flight={flight} result={result} actions={actions} />

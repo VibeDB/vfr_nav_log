@@ -60,7 +60,7 @@ This release is **v1.0.0.0**.
 
 - `make install`, `make test`, and `make lint`.
 - ESLint, Prettier, and Vitest.
-- Max's inputs are logged in `docs/INPUTS.md`.
+- Admin's inputs are logged in `docs/INPUTS.md`.
 - GitHub Pages deploy from `main`: [https://vibedb.github.io/vfr_nav_log/](https://vibedb.github.io/vfr_nav_log/).
 
 ### Notes

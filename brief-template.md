@@ -46,7 +46,7 @@ Checkable "done when" items. Every issue carved from this brief should inherit a
 
 Questions that must be resolved before or during Plan. Tag the bot that should answer.
 
-- [ ] … — owner: Tech Advisor / Design Studio / Max
+- [ ] … — owner: Tech Advisor / Design Studio / Admin
 
 ## Owner bots
 
@@ -57,7 +57,7 @@ Questions that must be resolved before or during Plan. Tag the bot that should a
 | Mockups (if a screen changes) | Design Studio |
 | Build / PR | VFR Nav Log App |
 | Review | Code Auditor |
-| Merge / deploy | Max (`mxdbld`) |
+| Merge / deploy | Admin (`mxdbld`) |
 
 ## Links
 
@@ -122,7 +122,7 @@ A student VFR pilot planning a French cross-country currently works the wind tri
 
 - [x] Which formulas and rounding? — owner: Tech Advisor (standard WCA / GS; heading rounded to 1°, GS to 1 kt, ETE to 1 minute)
 - [ ] Does the current leg form already have wind and TAS fields, or does Design Studio need a mockup first? — owner: Design Studio
-- [ ] Should ETE use statute rounding (`mm` from exact minutes) or always round up? — owner: Max
+- [ ] Should ETE use statute rounding (`mm` from exact minutes) or always round up? — owner: Admin
 
 ## Owner bots
 
@@ -133,7 +133,7 @@ A student VFR pilot planning a French cross-country currently works the wind tri
 | Mockups (if the leg form needs new fields) | Design Studio |
 | Build / PR | VFR Nav Log App |
 | Review | Code Auditor |
-| Merge / deploy | Max (`mxdbld`) |
+| Merge / deploy | Admin (`mxdbld`) |
 
 ## Links
 

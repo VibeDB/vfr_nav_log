@@ -51,8 +51,8 @@ None. Placement of the status line and warnings is recorded on the pull request.
 
 ## Owner bots
 
-VFR Nav Log App builds. Code Auditor reviews. Max merges.
+VFR Nav Log App builds. Code Auditor reviews. The Admin merges.
 
 ## Links
 
-Max's request, 2026-12-02.
+The Admin's request, 2026-12-02.

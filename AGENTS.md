@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Contributor and agent notes for the VFR nav log. Read this before editing. History is in [CHANGELOG.md](CHANGELOG.md). Max's requests are logged in [docs/INPUTS.md](docs/INPUTS.md): add a new section there for each version, and do not rewrite older sections.
+Contributor and agent notes for the VFR nav log. Read this before editing. History is in [CHANGELOG.md](CHANGELOG.md). Admin's requests are logged in [docs/INPUTS.md](docs/INPUTS.md): add a new section there for each version, and do not rewrite older sections.
 
 A client-only app. Vite, React, and TypeScript. No backend and no accounts. The flight is stored in `localStorage` (`vfr_nav_log:flight:v1`). The thing a pilot uses is the on-screen SVG sheet, printed two-up on A4 landscape. It is a planning aid, not a certified navigation tool.
 
@@ -42,7 +42,7 @@ Before a task is done: `make test`, `make lint`, `npm run typecheck`, and `npm r
 ## Branches and pull requests
 
 - Feature branch off `develop`. One GitHub issue per pull request. One pull request per issue.
-- Fill in the pull request template. CI (`ci`) is green before review. Max merges.
+- Fill in the pull request template. CI (`ci`) is green before review. The Admin merges.
 - A release is `develop` merged to `main`. A push to `main` publishes `dist` to the `gh-pages` root and does not delete `develop/`.
 - A push to `develop` publishes the same build to `gh-pages/develop/` at https://vibedb.github.io/vfr_nav_log/develop/.
 - Do not commit `node_modules`, `dist`, or secrets.
