@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { moveFocus } from './lib/tabOrder';
 import { LanguageProvider, LanguageSwitch } from './components/I18n';
 import { Sheet, type SheetActions } from './components/Sheet';
@@ -23,7 +23,7 @@ import {
 } from './lib/flight';
 import { overMax, sanitizeNumber } from './lib/input';
 import type { SpeedUnit } from './lib/types';
-import { setSpeedUnit, speedUnitLabel } from './lib/units';
+import { setSpeedUnit } from './lib/units';
 import {
   loadFlight,
   parseFileContent,
@@ -77,6 +77,9 @@ export default function App() {
   const m = dictionaries[lang];
   const [status, setStatus] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const tasId = useId();
+  const flowId = useId();
+  const contId = useId();
   const result = useMemo(() => computeFlight(flight), [flight]);
 
   useEffect(() => saveFlight(flight), [flight]);
@@ -175,26 +178,21 @@ export default function App() {
           <aside className="sidebar screen-only" aria-label={m.sidebarLabel}>
             <section>
               <h2>{m.sectionAircraft}</h2>
-              <label>
-                <span>{m.tas}</span>
-                <span className="side-value">
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    data-tab="top:tas"
-                    value={flight.tas}
-                    onChange={(e) =>
-                      setFlight({
-                        ...flight,
-                        tas: sanitizeNumber(e.target.value),
-                      })
-                    }
-                  />
-                  {speedUnitLabel(flight.speedUnit)}
-                </span>
-              </label>
-              <label>
-                <span>{m.tasUnit}</span>
+              <div className="side-fields">
+                <label htmlFor={tasId}>{m.tas}</label>
+                <input
+                  id={tasId}
+                  type="text"
+                  inputMode="decimal"
+                  data-tab="top:tas"
+                  value={flight.tas}
+                  onChange={(e) =>
+                    setFlight({
+                      ...flight,
+                      tas: sanitizeNumber(e.target.value),
+                    })
+                  }
+                />
                 <select
                   aria-label={m.tasUnitLabel}
                   data-tab="top:unit"
@@ -203,52 +201,44 @@ export default function App() {
                     setFlight(setSpeedUnit(flight, e.target.value as SpeedUnit))
                   }
                 >
-                  <option value="kt">kt</option>
                   <option value="kmh">km/h</option>
+                  <option value="kt">kt</option>
                 </select>
-              </label>
-              <label>
-                <span>{m.flow}</span>
-                <span className="side-value">
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    data-tab="top:flow"
-                    value={flight.fuelFlow}
-                    onChange={(e) =>
-                      setFlight({
-                        ...flight,
-                        fuelFlow: sanitizeNumber(e.target.value),
-                      })
-                    }
-                  />
-                  L/h
-                </span>
-              </label>
-              <label>
-                <span>{m.cont}</span>
-                <span className="side-value">
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    aria-label={m.contLabel}
-                    data-tab="top:contingency"
-                    value={flight.contingencyPct}
-                    className={
-                      overMax(flight.contingencyPct, 100)
-                        ? 'invalid'
-                        : undefined
-                    }
-                    onChange={(e) =>
-                      setFlight({
-                        ...flight,
-                        contingencyPct: sanitizeNumber(e.target.value),
-                      })
-                    }
-                  />
-                  %
-                </span>
-              </label>
+                <label htmlFor={flowId}>{m.flow}</label>
+                <input
+                  id={flowId}
+                  type="text"
+                  inputMode="decimal"
+                  data-tab="top:flow"
+                  value={flight.fuelFlow}
+                  onChange={(e) =>
+                    setFlight({
+                      ...flight,
+                      fuelFlow: sanitizeNumber(e.target.value),
+                    })
+                  }
+                />
+                <span className="side-unit">L/h</span>
+                <label htmlFor={contId}>{m.cont}</label>
+                <input
+                  id={contId}
+                  type="text"
+                  inputMode="decimal"
+                  aria-label={m.contLabel}
+                  data-tab="top:contingency"
+                  value={flight.contingencyPct}
+                  className={
+                    overMax(flight.contingencyPct, 100) ? 'invalid' : undefined
+                  }
+                  onChange={(e) =>
+                    setFlight({
+                      ...flight,
+                      contingencyPct: sanitizeNumber(e.target.value),
+                    })
+                  }
+                />
+                <span className="side-unit">%</span>
+              </div>
             </section>
 
             <section>
