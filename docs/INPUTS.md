@@ -241,3 +241,6 @@ The following two points appear in earlier working notes, but **could not be con
 
 73. 2026-12-02 12:50 — "give the nav log sheet's external border rounded corners, with a radius similar to the left sidebar column's. It must render correctly on screen and in print (two-up print included), with no clipped table content, no gaps or double lines at the corners, and inner grid lines meeting the rounded frame cleanly. Change nothing else in the printed layout."
    → Result: The outer frame is one rounded stroke of radius 6 design units, about 8px on screen at the usual scale, the same as the sidebar. Branch `cursor/rounded-border-0127`; not on `develop` yet.
+
+74. 2026-12-02 12:59 — "Make it a single row: the TAS label, the input, and the unit as a dropdown right after the input (km/h / kt, keeping current behaviour and the stored value). Remove the separate Unité TAS row. Then align all the sidebar input boxes: inputs share the same left edge and width, labels in one column, units or dropdowns in one trailing column, across Avion (TAS, fuel flow, contingency...)."
+   → Result: TAS, fuel flow, and contingency share one three-column row in the sidebar. The unit dropdown stays on the TAS row and still converts the stored speed. Branch `cursor/sidebar-inputs-0127`; not on `develop` yet.
