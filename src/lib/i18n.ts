@@ -26,6 +26,12 @@ export const fr = {
   sectionRoute: 'Route',
   sectionNavlog: 'Navlog',
   print: 'Imprimer',
+  routePlot: 'Tracé de route',
+  close: 'Fermer',
+  plotGap:
+    'Branche {rows} : distance ou RM manquante entre deux branches valides.',
+  plotGaps:
+    'Branches {rows} : distance ou RM manquante entre deux branches valides.',
   newFlight: 'Nouveau vol',
   exportJson: 'Exporter',
   importJson: 'Importer',
@@ -126,6 +132,10 @@ export const en: Messages = {
   sectionRoute: 'Route',
   sectionNavlog: 'Navlog',
   print: 'Print',
+  routePlot: 'Route plot',
+  close: 'Close',
+  plotGap: 'Leg {rows}: distance or RM missing between two valid legs.',
+  plotGaps: 'Legs {rows}: distance or RM missing between two valid legs.',
   newFlight: 'New flight',
   exportJson: 'Export',
   importJson: 'Import',

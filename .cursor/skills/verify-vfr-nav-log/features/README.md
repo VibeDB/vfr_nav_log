@@ -31,3 +31,4 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Print two-up](./print.md) — the printed sheet pairs pages, with a blank form on an empty right half.
 - [Language and warnings](./language-warnings.md) — switch to English, and surface the three input warnings.
 - [Undo and redo](./undo-redo.md) — undo and redo the last 15 edits from the keyboard.
+- [Route plot](./route-plot.md) — open a dead-reckoning sketch of the route from the Navlog section.
