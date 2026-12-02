@@ -459,8 +459,7 @@ button.primary {
 .wp-name.freq.controlled,
 .wp-sub.freq.controlled {
   color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
 }
 .sheet .c.comments {
   justify-content: flex-start;
@@ -625,8 +624,7 @@ input.c.edit {
 }
 .sheet .edit-stack .mk-freq.controlled {
   color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
 }
 .sheet .edit-stack .mk-airfield {
   color: var(--airfield);

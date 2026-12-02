@@ -176,8 +176,7 @@
       }
       .wp-sub.freq.controlled {
         color: var(--accent);
-        text-decoration: underline;
-        text-underline-offset: 2px;
+        text-decoration: none;
       }
       .sheet .c.edit {
         background: rgba(255, 244, 179, 0.75);
@@ -350,8 +349,8 @@
       <p class="lede">
         Select a <strong>Report</strong> cell and a compact bar appears 6px to
         its right. <strong>AD</strong> paints the first line red.
-        <strong>CTR</strong> turns that report’s frequencies from green to blue,
-        and underlines them.
+        <strong>CTR</strong> turns that report’s frequencies from green to blue.
+        There is no underline.
       </p>
 
       <div class="row">
@@ -598,7 +597,8 @@
           <h2>AD + CTR on</h2>
           <p class="cap">
             LFPN is selected. First line <b>#ff0000</b>. Frequencies
-            <b>#1f5fae</b> and underlined. Observations stay green in this pass.
+            <b>#1f5fae</b>, with no underline. Observations stay green in this
+            pass.
           </p>
           <div class="stage">
             <div class="sheet-wrap">
@@ -1054,9 +1054,8 @@
       <div class="card">
         <h2>Inks</h2>
         <p class="cap">
-          Print-safe hex, contrast on white (WCAG 2.x). A 1px underline on CTR
-          frequencies is the non-colour cue — green and blue are not reliably
-          distinct for tritanopia, and Report lines are already all bold.
+          Print-safe hex, contrast on white (WCAG 2.x). CTR frequencies are blue
+          only, with no underline.
         </p>
         <div class="swatches">
           <div class="swatch">
@@ -1094,8 +1093,8 @@
             }</code
           >
           plus the existing <code>.screen-only</code> rule. The red name, green
-          or blue frequencies, and the CTR underline stay in the static print
-          copy. <code>print-color-adjust: exact</code> is already set on
+          or blue frequencies stay in the static print copy.
+          <code>print-color-adjust: exact</code> is already set on
           <code>*</code> in the app.
         </p>
       </div>

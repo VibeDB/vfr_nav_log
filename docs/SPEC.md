@@ -255,13 +255,13 @@ Same route, wind 270/20. `TSV` is unchanged. `WCA` 3, −8, −7, −2. Heading 
 
 ### Line colour
 
-A line is a frequency when it matches `\b\d{3}\.\d{1,3}\b` (`120.755`, `118.8`, `111.6`). A comma is not a frequency (`120,755`). The first report line of an airfield is red even when it contains a frequency. Later lines of that cell are tested normally. A controlled report paints its frequency lines `#1f5fae` with a 1px underline (`text-underline-offset: 2px`). Observations stay on the frequency green. The underline and the inks print. The toolbar does not.
+A line is a frequency when it matches `\b\d{3}\.\d{1,3}\b` (`120.755`, `118.8`, `111.6`). A comma is not a frequency (`120,755`). The first report line of an airfield is red even when it contains a frequency. Later lines of that cell are tested normally. A controlled report paints its frequency lines `#1f5fae` and does not underline them, on screen or in print. Observations stay on the frequency green. The inks print. The toolbar does not.
 
 | Text                          | Colour                              | Weight                                                                    |
 | ----------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
 | Report, first line, airfield  | `#ff0000`                           | bold, 19.9 units                                                          |
-| Report, first line, otherwise | `#000`, or `#007a38` if a frequency | bold, 19.9. Controlled frequency: `#1f5fae`, underlined                   |
-| Report, later lines           | `#000`, or `#007a38` if a frequency | bold, 14.3. Controlled frequency: `#1f5fae`, underlined                   |
+| Report, first line, otherwise | `#000`, or `#007a38` if a frequency | bold, 19.9. Controlled frequency: `#1f5fae`, no underline                 |
+| Report, later lines           | `#000`, or `#007a38` if a frequency | bold, 14.3. Controlled frequency: `#1f5fae`, no underline                 |
 | Observations                  | `#000`, or `#007a38` if a frequency | normal, except frequency lines bold. 14.3, same face as a report sub-line |
 
 ## Report toolbar
@@ -429,7 +429,7 @@ Every printed page repeats the column header and the footer. The footer fuel fig
 
 ### Two-up print and the version mark
 
-`@page` is A4 landscape, margin 5mm. `print-color-adjust: exact`. The sidebar, title, header logo, warnings, disclaimer, gutters, the report toolbar, and row buttons are not printed. Airfield red, frequency green `#007a38`, controlled-airspace blue `#1f5fae`, and the frequency underline do print. Each physical sheet is a flex row, centred, gap 10mm, and the next sheet starts a new page.
+`@page` is A4 landscape, margin 5mm. `print-color-adjust: exact`. The sidebar, title, header logo, warnings, disclaimer, gutters, the report toolbar, and row buttons are not printed. Airfield red, frequency green `#007a38`, and controlled-airspace blue `#1f5fae` do print. Controlled frequencies are not underlined. Each physical sheet is a flex row, centred, gap 10mm, and the next sheet starts a new page.
 
 Pages are paired: 1 beside 2, 3 beside 4. A one-page log, or an odd last page, has a blank form on the right with the same number of bands as the left page (the carry band counts). The blank form is an empty flight: no TAS, no flow, no altitudes, no contingency. It still draws the frame, the labels, the hatch, `kt`, the Total label, the green minute cells, and the orange Next label. It does not draw the aircraft defaults.
 

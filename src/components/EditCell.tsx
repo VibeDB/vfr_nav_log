@@ -46,7 +46,7 @@ export interface EditCellProps {
   hint?: string;
   /** Colour of each line while a multi-line cell is being edited. */
   lineKind?: (line: string, index: number) => LineKind;
-  /** Underline frequency lines. Report only, when the waypoint is controlled. */
+  /** Colour frequency lines blue. Report only, when the waypoint is controlled. */
   markControlled?: boolean;
   invalid?: boolean;
   /** Place in the edit tab order. Omitted on the printed copy. */

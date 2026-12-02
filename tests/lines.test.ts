@@ -95,7 +95,7 @@ describe('reportLineClass', () => {
   const ctr = { isAirfield: false, isControlled: true };
   const both = { isAirfield: true, isControlled: true };
 
-  it('keeps an airfield name red and underlines only controlled frequencies', () => {
+  it('keeps an airfield name red and marks only controlled frequencies', () => {
     expect(reportLineClass('LFPN', 0, both)).toBe('wp-name airfield');
     expect(reportLineClass('120.755', 1, both)).toBe('wp-sub freq controlled');
     expect(reportLineClass('Chevreuse 119.305', 2, both)).toBe(

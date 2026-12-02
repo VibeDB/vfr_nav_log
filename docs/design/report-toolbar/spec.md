@@ -141,7 +141,7 @@ When CTR is checked, frequency lines **in that Report cell** use **`#1f5fae`** (
 - Print-safe. Already a `:root` token, so no third blue.
 - Scope: **Report cell only** in this pass. Observations (e.g. `ATIS 127.480`) stay `--freq` green unless you later decide the flag applies to the whole waypoint.
 
-Also add a **non-colour cue** (see below): `text-decoration: underline; text-underline-offset: 2px;` on controlled frequency lines, in `currentColor`. Keep the existing bold — Report lines are already all bold, so weight cannot carry this state.
+Do not underline those lines. The cue is the blue `#1f5fae` only, on screen and in print. Keep the existing bold.
 
 ### Colour-blindness
 
@@ -154,8 +154,8 @@ Also add a **non-colour cue** (see below): `text-decoration: underline; text-und
 
 - **Red vs blue** stays clear for protanopia and deuteranopia — AD + CTR both on is the most separable state.
 - **Red vs green** is weak for red-green deficiency (both go olive/brown). Mitigation already in the sheet: the first line is **larger** (19.9 vs 14.3 units), and frequencies are identifiable by the `nnn.n` pattern (`classifyLine` in `src/lib/lines.ts`). The checked AD button is a further non-colour cue.
-- **Green vs blue** collapses under tritanopia (both become teal). Hence the **underline on CTR frequencies**, plus the checked CTR button.
-- Do not encode the state with colour alone. Do not add a “CTR” prefix in the cell — it would spoil print layout and the Excel-faithful log.
+- **Green vs blue** collapses under tritanopia (both become teal). The checked CTR button is the non-colour cue. The frequency line itself stays blue only.
+- Do not underline a controlled frequency, and do not add a “CTR” prefix in the cell — a prefix would spoil print layout and the Excel-faithful log.
 
 ---
 
@@ -216,7 +216,7 @@ When the toolbar closes because the cell blurred, the AD/CTR flags that were set
 
 Also keep the existing `.screen-only { display: none !important; }` by putting `screen-only` on the toolbar.
 
-The red name, green (or blue) frequencies, and the CTR underline all live in the static print copy (`EditCell` already renders a static `display` tree for print). `print-color-adjust: exact` is already on `*` in `@media print`, so the inks will print on colour printers. The underline and the larger first line remain if a printer falls back to greyscale.
+The red name and the green or blue frequencies live in the static print copy (`EditCell` already renders a static `display` tree for print). `print-color-adjust: exact` is already on `*` in `@media print`, so the inks will print on colour printers. There is no underline. The larger first line remains if a printer falls back to greyscale.
 
 ---
 
@@ -251,8 +251,7 @@ The red name, green (or blue) frequencies, and the CTR underline all live in the
 .wp-sub.freq.controlled,
 .mk-freq.controlled {
   color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
 }
 
 .report-toolbar {
@@ -351,5 +350,5 @@ The red name, green (or blue) frequencies, and the CTR underline all live in the
 - **AD, not “Airport.”** Matches existing i18n and French VFR usage; “airport” would be wrong for many aerodromes in the log.
 - **Filled semantic checked states**, same idea as the language switch, so AD (red fill) and CTR (blue fill) stay distinct.
 - **Darken frequency green to `#007a38`** rather than reuse `#00b050` (2.87:1). Keep airfield **`#ff0000`** so the sheet has one red.
-- **Underline** on CTR frequencies, because green and blue are not reliably distinct for tritanopia, and Report lines are already all bold.
+- **No underline** on CTR frequencies. They are `#1f5fae` only, on screen and in print.
 - **Top-aligned 4px / offset 6px / z-index 10 / flip left**, and this bar **retires `.ad-flag`**.

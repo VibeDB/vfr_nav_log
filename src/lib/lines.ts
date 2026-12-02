@@ -18,7 +18,7 @@ export function classifyLine(
   return FREQ.test(line) ? 'freq' : 'text';
 }
 
-/** Classes for one displayed Report line. Controlled frequencies are underlined. */
+/** Classes for one displayed Report line. Controlled frequencies are blue, not underlined. */
 export function reportLineClass(
   line: string,
   index: number,
