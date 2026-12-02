@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { legIndexFromElement, legStop, moveFocus } from './lib/tabOrder';
+import { insertIndexFromElement, legStop, moveFocus } from './lib/tabOrder';
 import { LanguageProvider, LanguageSwitch } from './components/I18n';
 import { Sheet, type SheetActions } from './components/Sheet';
 import { paginateLegs, twoUpSheets, type TwoUpSide } from './lib/layout';
@@ -103,7 +103,7 @@ export default function App() {
       if (!(t instanceof HTMLElement) || !t.closest('.app')) return;
       // The button under the sheet takes focus on click. Keep the row it came from.
       if (t.closest('.add-band')) return;
-      currentLeg.current = legIndexFromElement(t);
+      currentLeg.current = insertIndexFromElement(t);
     };
     document.addEventListener('focusin', onFocus);
     return () => document.removeEventListener('focusin', onFocus);
