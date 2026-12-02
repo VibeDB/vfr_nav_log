@@ -21,6 +21,10 @@ export type Lang = 'fr' | 'en';
 
 export const fr = {
   title: 'Log de nav VFR',
+  sidebarLabel: 'Commandes',
+  sectionAircraft: 'Avion',
+  sectionRoute: 'Route',
+  sectionNavlog: 'Navlog',
   print: 'Imprimer',
   newFlight: 'Nouveau vol',
   exportJson: 'Exporter',
@@ -116,6 +120,10 @@ export type Messages = Shape<typeof fr>;
 
 export const en: Messages = {
   title: 'VFR nav log',
+  sidebarLabel: 'Controls',
+  sectionAircraft: 'Aircraft',
+  sectionRoute: 'Route',
+  sectionNavlog: 'Navlog',
   print: 'Print',
   newFlight: 'New flight',
   exportJson: 'Export',

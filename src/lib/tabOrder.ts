@@ -1,8 +1,8 @@
 /**
  * Keyboard order for the edit view.
  *
- * The top-strip text fields come first (TAS, its unit, fuel flow, contingency).
- * Toolbar buttons, the language flags, AD, and the row
+ * The aircraft fields come first (TAS, its unit, fuel flow, contingency).
+ * Sidebar buttons, the language flags, AD, and the row
  * + / × / add-leg controls are mouse-only. Then each leg's Z vol, Z sécu, Dist
  * and RM, every TSV, every Report, every Observations cell, the two Bloc
  * boxes, wind direction and speed, the fuel minute inputs, and Commentaires.
