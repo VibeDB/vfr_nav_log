@@ -6,6 +6,8 @@ export interface Waypoint {
   obs: string;
   /** When true, the first Report line is the airfield name (bold red). */
   isAirfield: boolean;
+  /** When true, frequency lines in this Report are controlled airspace. */
+  isControlled: boolean;
 }
 
 /** One leg. `report` / `obs` describe the ARRIVAL waypoint of the leg. */

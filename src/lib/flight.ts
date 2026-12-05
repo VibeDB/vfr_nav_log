@@ -5,6 +5,7 @@ export const emptyWaypoint = (): Waypoint => ({
   report: '',
   obs: '',
   isAirfield: false,
+  isControlled: false,
 });
 
 export const emptyLeg = (): Leg => ({
@@ -97,6 +98,7 @@ export function normalizeFlight(input: unknown): Flight {
           report: str(v.report),
           obs: str(v.obs),
           isAirfield: v.isAirfield === true,
+          isControlled: v.isControlled === true,
         }
       : emptyWaypoint();
 

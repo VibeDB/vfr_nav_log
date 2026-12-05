@@ -18,7 +18,7 @@ import {
   type ReactNode,
 } from 'react';
 import { sanitizeNumber } from '../lib/input';
-import type { LineKind } from '../lib/lines';
+import { controlledLine, type LineKind } from '../lib/lines';
 import { moveFocus } from '../lib/tabOrder';
 import { pos } from './pos';
 
@@ -46,6 +46,8 @@ export interface EditCellProps {
   hint?: string;
   /** Colour of each line while a multi-line cell is being edited. */
   lineKind?: (line: string, index: number) => LineKind;
+  /** Colour the first line and frequencies blue. Report only, when controlled. */
+  markControlled?: boolean;
   invalid?: boolean;
   /** Place in the edit tab order. Omitted on the printed copy. */
   tabKey?: string;
@@ -101,6 +103,7 @@ export function EditCell(p: EditCellProps) {
         label={p.label}
         value={p.value}
         lineKind={p.lineKind}
+        markControlled={p.markControlled}
         commit={commit}
         done={done}
       />
@@ -147,6 +150,7 @@ function MultiEdit({
   label,
   value,
   lineKind,
+  markControlled,
   commit,
   done,
 }: {
@@ -156,6 +160,7 @@ function MultiEdit({
   label: string;
   value: string;
   lineKind?: (line: string, index: number) => LineKind;
+  markControlled?: boolean;
   commit: (raw: string) => void;
   done: () => void;
 }) {
@@ -164,12 +169,18 @@ function MultiEdit({
   return (
     <div className={`${className} edit-stack`} style={style} data-tab={tabKey}>
       <div className="edit-mirror" aria-hidden>
-        {lines.map((line, i) => (
-          <span key={i} className={`mk mk-${lineKind?.(line, i) ?? 'text'}`}>
-            {line}
-            {i < lines.length - 1 ? '\n' : null}
-          </span>
-        ))}
+        {lines.map((line, i) => {
+          const kind = lineKind?.(line, i) ?? 'text';
+          const controlled = controlledLine(kind, i, markControlled === true)
+            ? ' controlled'
+            : '';
+          return (
+            <span key={i} className={`mk mk-${kind}${controlled}`}>
+              {line}
+              {i < lines.length - 1 ? '\n' : null}
+            </span>
+          );
+        })}
       </div>
       <textarea
         className="edit-field"

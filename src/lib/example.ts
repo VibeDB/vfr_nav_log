@@ -6,6 +6,7 @@ export const exampleFlight = (): Flight => ({
     report: 'LFPN\n120.755\nChevreuse 119.305',
     obs: 'ATIS 127.480',
     isAirfield: true,
+    isControlled: false,
   },
   legs: [
     {
@@ -16,6 +17,7 @@ export const exampleFlight = (): Flight => ({
       report: 'Etangs HOL',
       obs: '2000 aux étangs',
       isAirfield: false,
+      isControlled: false,
     },
     {
       zVol: '2000',
@@ -25,6 +27,7 @@ export const exampleFlight = (): Flight => ({
       report: 'PT SW\nLe Bourget 118.805',
       obs: '+baillonnette',
       isAirfield: false,
+      isControlled: false,
     },
     {
       zVol: '1500',
@@ -34,6 +37,7 @@ export const exampleFlight = (): Flight => ({
       report: 'PT W\nPON 111.6 R253',
       obs: '',
       isAirfield: false,
+      isControlled: false,
     },
     {
       zVol: '1300+ (1500)',
@@ -43,6 +47,7 @@ export const exampleFlight = (): Flight => ({
       report: 'LFPT\nATIS 124.130\nTWR 121.205',
       obs: "A l'autoroute\n- Partir au 043° 3'\nEntre les villes",
       isAirfield: true,
+      isControlled: false,
     },
   ],
   windDir: '',
@@ -73,6 +78,7 @@ export function demoLegs(count: number, from = 0): Leg[] {
       report: `Pt ${n}`,
       obs: '',
       isAirfield: false,
+      isControlled: false,
     };
   });
 }

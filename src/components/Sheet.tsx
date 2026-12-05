@@ -15,10 +15,18 @@
  * waypoint: a white block centred on the waypoint line, a grey bar at mid-leg,
  * and a "<" chevron at the band boundary.
  */
-import { Fragment, useId, type CSSProperties, type ReactNode } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import type { FlightResult } from '../lib/calc';
 import { fuelLineLitres, parseNum, totalStillAirMin } from '../lib/calc';
-import { formatMsg } from '../lib/i18n';
+import { formatMsg, type Messages } from '../lib/i18n';
 import { useMessages } from '../lib/i18n-context';
 import {
   fmtAlt,
@@ -29,7 +37,7 @@ import {
   fmtNum,
 } from '../lib/format';
 import { overMax } from '../lib/input';
-import { classifyLine, type LineKind } from '../lib/lines';
+import { classifyLine, reportLineClass } from '../lib/lines';
 import {
   COL_RIGHT,
   sheetLayout,
@@ -38,9 +46,15 @@ import {
   SHEET_W,
   type SheetPage,
 } from '../lib/layout';
-import { legStop, wpStop } from '../lib/tabOrder';
+import { legStop, wpStop, wpToolStop } from '../lib/tabOrder';
 import { MAX_LEGS, type Flight, type Leg, type Waypoint } from '../lib/types';
 import { EditCell } from './EditCell';
+import {
+  ReportToolbar,
+  ShieldIcon,
+  TowerIcon,
+  type ReportAction,
+} from './ReportToolbar';
 import { pos, u } from './pos';
 
 const W = SHEET_W;
@@ -70,8 +84,6 @@ const COL_HDR = '#b8cce4';
 const COL_LIGHT = '#dbe5f1';
 const COL_GREY = '#d9d9d9';
 const COL_PEACH = '#fbd4b4';
-/** Excel NavLog!J48 / J49: computed Trip and Cont. values. */
-const COL_GREEN = '#92d050';
 /** Next: label only. */
 const COL_NEXT = '#ff7b00';
 
@@ -102,21 +114,14 @@ function Cell(p: {
   );
 }
 
-function reportLineClass(kind: LineKind, first: boolean): string {
-  if (first) {
-    if (kind === 'airfield') return 'wp-name airfield';
-    if (kind === 'freq') return 'wp-name freq';
-    return 'wp-name';
-  }
-  return kind === 'freq' ? 'wp-sub freq' : 'wp-sub';
-}
-
 function ReportText({
   text,
   isAirfield,
+  isControlled,
 }: {
   text: string;
   isAirfield: boolean;
+  isControlled: boolean;
 }) {
   const lines = text
     .split('\n')
@@ -127,10 +132,7 @@ function ReportText({
       {lines.map((l, i) => (
         <div
           key={i}
-          className={reportLineClass(
-            classifyLine(l, { isAirfield, isFirstReportLine: i === 0 }),
-            i === 0,
-          )}
+          className={reportLineClass(l, i, { isAirfield, isControlled })}
         >
           {l}
         </div>
@@ -153,6 +155,46 @@ function ObsText({ text }: { text: string }) {
       ))}
     </>
   );
+}
+
+function waypointAt(flight: Flight, id: number | 'start'): Waypoint | null {
+  if (id === 'start') return flight.start;
+  return flight.legs[id] ?? null;
+}
+
+function reportActions(
+  m: Messages,
+  act: SheetActions,
+  wp: Waypoint,
+  id: number | 'start',
+  name: string,
+): ReportAction[] {
+  const patch = (p: Partial<Waypoint>) =>
+    id === 'start' ? act.patchStart(p) : act.patchLeg(id, p);
+  return [
+    {
+      kind: 'toggle',
+      id: 'ad',
+      label: m.ad,
+      title: m.adTitle,
+      ariaLabel: formatMsg(m.ariaAd, { name }),
+      pressed: wp.isAirfield,
+      tabKey: wpToolStop(id, 'ad'),
+      icon: <TowerIcon />,
+      onPress: () => patch({ isAirfield: !wp.isAirfield }),
+    },
+    {
+      kind: 'toggle',
+      id: 'ctr',
+      label: m.ctr,
+      title: m.ctrTitle,
+      ariaLabel: formatMsg(m.ariaCtr, { name }),
+      pressed: wp.isControlled,
+      tabKey: wpToolStop(id, 'ctr'),
+      icon: <ShieldIcon />,
+      onPress: () => patch({ isControlled: !wp.isControlled }),
+    },
+  ];
 }
 
 export interface SheetActions {
@@ -179,6 +221,58 @@ export function Sheet({
 }) {
   const ro = !actions;
   const m = useMessages();
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [openId, setOpenId] = useState<number | 'start' | null>(null);
+  useEffect(() => {
+    if (ro) return;
+    const frame = frameRef.current;
+    if (!frame) return;
+    const reportId = (el: Element | null) => {
+      const key = el?.closest<HTMLElement>('[data-tab]')?.dataset.tab ?? '';
+      const match = /^wp:(start|\d+):report$/.exec(key);
+      if (!match) return null;
+      return match[1] === 'start' ? 'start' : Number(match[1]);
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      const t = e.target;
+      if (!(t instanceof Element)) return;
+      const id = reportId(t);
+      if (id != null) {
+        setOpenId(id);
+        return;
+      }
+      if (t.closest('.report-toolbar')) return;
+      if (frame.contains(t)) setOpenId(null);
+    };
+    const onFocusOut = (e: FocusEvent) => {
+      if (e.relatedTarget instanceof Element) return;
+      window.setTimeout(() => {
+        const active = document.activeElement;
+        if (!(active instanceof Element)) {
+          setOpenId(null);
+          return;
+        }
+        if (active.closest('.report-toolbar')) return;
+        if (reportId(active) != null) return;
+        setOpenId(null);
+      }, 0);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const t = e.target;
+      if (!(t instanceof Element)) return;
+      if (t.closest('.report-toolbar')) return;
+      if (t.closest('[data-tab$=":report"]')) return;
+      setOpenId(null);
+    };
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [ro]);
   const turningPoint = [
     m.point1,
     m.point2,
@@ -230,7 +324,7 @@ export function Sheet({
   const headerRightH = HDR_RIGHT;
 
   return (
-    <div className="sheet-frame">
+    <div className="sheet-frame" ref={frameRef}>
       <div
         className="sheet"
         style={{
@@ -536,7 +630,7 @@ export function Sheet({
                       y={L.boxY + i * ROW_H}
                       width={FUEL_MIN_W}
                       height={ROW_H}
-                      fill={COL_GREEN}
+                      fill="var(--fuel)"
                     />
                   ))}
                   <rect
@@ -779,9 +873,14 @@ export function Sheet({
                         isFirstReportLine: i === 0,
                       })
                     }
+                    markControlled={wp.isControlled}
                     value={wp.report}
                     display={
-                      <ReportText text={wp.report} isAirfield={wp.isAirfield} />
+                      <ReportText
+                        text={wp.report}
+                        isAirfield={wp.isAirfield}
+                        isControlled={wp.isControlled}
+                      />
                     }
                     onChange={(v) =>
                       wpLeg < 0
@@ -789,35 +888,6 @@ export function Sheet({
                         : act.patchLeg(wpLeg, { report: v })
                     }
                   />
-                  {!ro && (
-                    <label
-                      className="ad-flag"
-                      style={{
-                        left: u(W + 4),
-                        top: u((top + top + h) / 2 - 11),
-                        height: u(22),
-                      }}
-                      title={m.adTitle}
-                    >
-                      <input
-                        type="checkbox"
-                        tabIndex={-1}
-                        data-tab-after={wpStop(wpId, 'report')}
-                        checked={wp.isAirfield}
-                        aria-label={formatMsg(m.ariaAd, { name: wpName })}
-                        onChange={(e) =>
-                          wpLeg < 0
-                            ? act.patchStart({
-                                isAirfield: e.target.checked,
-                              })
-                            : act.patchLeg(wpLeg, {
-                                isAirfield: e.target.checked,
-                              })
-                        }
-                      />
-                      <span>{m.ad}</span>
-                    </label>
-                  )}
                   <EditCell
                     readOnly={ro}
                     tabKey={wpStop(wpId, 'obs')}
@@ -1131,6 +1201,24 @@ export function Sheet({
       </div>
 
       {/* ───────── on-screen controls (never printed) ───────── */}
+      {!ro && openId != null && waypointAt(flight, openId) && (
+        <ReportToolbar
+          tabKey={wpStop(openId, 'report')}
+          label={m.reportActions}
+          moreLabel={m.moreActions}
+          moreTabKey={wpToolStop(openId, 'more')}
+          actions={reportActions(
+            m,
+            act,
+            waypointAt(flight, openId) as Waypoint,
+            openId,
+            openId === 'start'
+              ? m.departure
+              : formatMsg(m.legName, { n: openId + 1 }),
+          )}
+          onClose={() => setOpenId(null)}
+        />
+      )}
       {!ro && (
         <div className="band-controls screen-only" style={{ top: 0 }}>
           {bands.map((k) => (

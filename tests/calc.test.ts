@@ -21,7 +21,16 @@ function oneLeg(
 ): Flight {
   const f = newFlight();
   f.legs = [
-    { zVol: '', zSecu: '', rm, dist, report: '', obs: '', isAirfield: false },
+    {
+      zVol: '',
+      zSecu: '',
+      rm,
+      dist,
+      report: '',
+      obs: '',
+      isAirfield: false,
+      isControlled: false,
+    },
   ];
   f.windDir = windDir;
   f.windSpeed = windSpeed;
@@ -204,6 +213,7 @@ describe('edge cases', () => {
         report: '',
         obs: '',
         isAirfield: false,
+        isControlled: false,
       },
       {
         zVol: '',
@@ -213,6 +223,7 @@ describe('edge cases', () => {
         report: '',
         obs: '',
         isAirfield: false,
+        isControlled: false,
       },
     );
     const r = computeFlight(f);
