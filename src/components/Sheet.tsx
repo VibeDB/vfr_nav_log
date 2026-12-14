@@ -65,8 +65,11 @@ const W = SHEET_W;
 const OUTER_R = 6;
 const X = COL_RIGHT;
 const TIP = 207; // x of the chevron tip
-/** First-row hatch: same shape as before, shifted so its right edge is the TE/HE line. */
-const HATCH_TIP = X.te - 14 - (X.he - X.te);
+/**
+ * Tip of the first-row hatch triangle, x = 204. It stays put when HE changes
+ * width: the triangle's right edge is the TE/HE line at x = 236.
+ */
+const HATCH_TIP = 204;
 const HDR_RIGHT = 22; // right-hand header height (first block starts here)
 const ROW_H = 17;
 /** Turning point keeps its width. Fuel sits beside it. Commentaires takes the rest. */
