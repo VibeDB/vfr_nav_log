@@ -556,6 +556,11 @@ describe('column order', () => {
     expect(COL_RIGHT.dist).toBeLessThan(COL_RIGHT.rm);
     expect(COL_RIGHT.rm).toBe(157);
     expect(COL_RIGHT.tsv - COL_RIGHT.rm).toBe(39);
+    expect(COL_RIGHT.he - COL_RIGHT.te).toBe(COL_RIGHT.hr - COL_RIGHT.he);
+    expect(COL_RIGHT.he - COL_RIGHT.te).toBe(33);
+    expect(COL_RIGHT.rep - COL_RIGHT.hr).toBe(168);
+    expect(609 - COL_RIGHT.rep).toBe(139);
+    expect(COL_RIGHT.te).toBe(236);
   });
 });
 

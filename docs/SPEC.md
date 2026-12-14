@@ -329,10 +329,10 @@ Right edge of each column, and its width:
 | RM / heading    | 157 | 46    | Full header height 62. No heading label    |
 | TSV             | 196 | 39    | Full height 62                             |
 | TE              | 236 | 40    | Full height 62                             |
-| HE              | 254 | 18    | Top 22 only                                |
-| HR              | 287 | 33    | Top 22 only                                |
-| Report          | 463 | 176   | Top 22 only                                |
-| Observations    | 609 | 146   | Top 22 only                                |
+| HE              | 269 | 33    | Top 22 only. Same width as HR              |
+| HR              | 302 | 33    | Top 22 only                                |
+| Report          | 470 | 168   | Top 22 only. Was 176; gave 8 to HE         |
+| Observations    | 609 | 139   | Top 22 only. Was 146; gave 7 to HE         |
 
 Header fill `#b8cce4`. Header font sizes, in units: Z vol, Dist., TSV, TE 14.3 bold; Z sécu 12.7 bold; Nm left 11 regular; RM 12.7 bold; HE and HR 9 bold; Report and Observations 12 bold.
 
@@ -372,7 +372,7 @@ Hatch: a 5×5 pattern rotated 45°, white ground, black line of width 1.6.
 
 Every page, including a continuation page:
 
-- The first HE cell (x 236–254, y 22–102) is hatched.
+- The first HE cell (x 236–269, y 22–102) is hatched.
 - A hatched triangle sits in the TE column of that first row: `(236, 22)`, `(204, 62)`, `(236, 102)`, black stroke 1.5. Its right edge is the TE/HE line. The boundary rule stops at x = 204.
 - The TE vertical rule stops at y = 22, where the triangle starts.
 

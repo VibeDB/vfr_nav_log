@@ -21,9 +21,9 @@ export const COL_RIGHT = {
   rm: 157,
   tsv: 196,
   te: 236,
-  he: 254,
-  hr: 287,
-  rep: 463,
+  he: 269, // 33 wide, same as HR
+  hr: 302, // 33 wide
+  rep: 470, // Report 168; Observations 139. The 15 came from those two.
 } as const;
 export const PAGE_H = 1023;
 export const SHEET_W = 609;
