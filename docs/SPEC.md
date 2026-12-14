@@ -287,7 +287,7 @@ Tab from the report editor moves to AD, then CTR, then the overflow button when 
 
 Further actions are 28×28 icon-only buttons. A 1×16px `#d0d7de` divider, horizontal margin 2px, separates groups. AD and CTR stay in the first group. After five actions, the rest sit in a menu on a 28×28 `…` button (`aria-haspopup="menu"`, `moreActions`). The menu uses the same chrome and opens downward. This pass has only AD and CTR, so the menu is not shown. Design notes are in [docs/design/report-toolbar/spec.md](design/report-toolbar/spec.md).
 
-Report is centred and top-aligned. Observations are left-aligned and top-aligned. Both have 4 units of top padding. Displayed report lines are trimmed and empty lines are dropped. Observations keep empty lines. While a report cell is being edited, every line is drawn at 14.3 units.
+Report is centred and top-aligned. Observations are left-aligned and top-aligned. Both have 4 units of top padding. Displayed report lines are trimmed and empty lines are dropped. Observations keep empty lines. A selected Report or Observations cell keeps that same type: family, size, weight, line-height, letter-spacing, padding, alignment, wrapping, and colour. The report's first line stays 19.9 units, line-height 1; later report lines stay 14.3, line-height 1.05, with the 1-unit gap. Observations stay 14.3, line-height 1.05, and a frequency line stays bold. AD red and CTR blue are unchanged. The text does not move. The cell still takes the yellow background `rgba(255, 244, 179, 0.75)` and the 2px `#1f5fae` outline.
 
 HE and HR have headings and no inputs. They are blank on screen and on paper.
 

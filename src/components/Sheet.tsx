@@ -862,7 +862,6 @@ export function Sheet({
                     w={X.rep - X.hr - 4}
                     h={h}
                     cls="report"
-                    editCls="report-edit"
                     kind="multi"
                     hint={m.hintReport}
                     label={

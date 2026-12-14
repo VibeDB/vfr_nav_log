@@ -563,6 +563,18 @@ button.primary {
   outline-offset: -2px;
   z-index: 2;
 }
+.sheet .c.edit.report,
+.sheet .c.edit.obs {
+  display: flex;
+  padding-top: calc(var(--unit) * 4);
+  caret-color: #000;
+}
+.sheet .c.edit.report > div,
+.sheet .c.edit.obs > div {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
 .sheet .c.edit {
   display: block;
   margin: 0;
@@ -636,27 +648,6 @@ input.c.edit {
 .sheet .edit-stack .mk-text {
   color: #000;
 }
-.sheet .edit-stack.report-edit .edit-mirror,
-.sheet .edit-stack.report-edit .edit-field {
-  text-align: center;
-  font-weight: bold;
-  font-size: calc(var(--unit) * 14.3 * var(--band-scale));
-  padding: calc(var(--unit) * 4) calc(var(--unit) * 2) 0;
-  line-height: 1.1;
-}
-.sheet .edit-stack.obs .edit-mirror,
-.sheet .edit-stack.obs .edit-field {
-  text-align: left;
-  font-family: 'Times New Roman', 'Liberation Serif', Times, serif;
-  font-weight: normal;
-  font-size: calc(var(--unit) * 14.3 * var(--band-scale));
-  padding: calc(var(--unit) * 4) calc(var(--unit) * 2) 0;
-  line-height: 1.05;
-}
-.sheet .edit-stack.obs .mk-freq {
-  font-weight: bold;
-}
-
 /* Report cell toolbar (screen only). Inks live on the sheet and do print. */
 .report-toolbar {
   position: absolute;

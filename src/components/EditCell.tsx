@@ -12,13 +12,20 @@
  *  - Escape: leave the cell
  */
 import {
+  useLayoutEffect,
+  useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
 import { sanitizeNumber } from '../lib/input';
-import { controlledLine, type LineKind } from '../lib/lines';
+import {
+  classifyLine,
+  controlledLine,
+  reportLineClass,
+  type LineKind,
+} from '../lib/lines';
 import { moveFocus } from '../lib/tabOrder';
 import { pos } from './pos';
 
@@ -94,6 +101,23 @@ export function EditCell(p: EditCellProps) {
     if (v !== p.value) p.onChange(v);
   };
 
+  if (kind === 'multi' && (p.cls === 'report' || p.cls === 'obs')) {
+    return (
+      <WysiwygEdit
+        mode={p.cls}
+        className={className}
+        style={style}
+        tabKey={p.tabKey}
+        label={p.label}
+        value={p.value}
+        isAirfield={p.lineKind?.('X', 0) === 'airfield'}
+        isControlled={p.markControlled === true}
+        commit={commit}
+        done={done}
+      />
+    );
+  }
+
   if (kind === 'multi') {
     return (
       <MultiEdit
@@ -138,6 +162,191 @@ export function EditCell(p: EditCellProps) {
           e.preventDefault();
           stepFocus(e.shiftKey ? -1 : 1, e.currentTarget);
         } else if (e.key === 'Escape') e.currentTarget.blur();
+      }}
+    />
+  );
+}
+
+function startingLines(value: string, mode: 'report' | 'obs'): string[] {
+  if (mode === 'report') {
+    const lines = value
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    return lines.length > 0 ? lines : [''];
+  }
+  const lines = value.split('\n');
+  return lines.length > 0 ? lines : [''];
+}
+
+function lineClass(
+  text: string,
+  index: number,
+  mode: 'report' | 'obs',
+  isAirfield: boolean,
+  isControlled: boolean,
+): string {
+  if (mode === 'obs') {
+    return classifyLine(text) === 'freq' ? 'obs-line freq' : 'obs-line';
+  }
+  return reportLineClass(text, index, { isAirfield, isControlled });
+}
+
+function readLines(root: HTMLElement): string[] {
+  const divs = [...root.children].filter(
+    (el): el is HTMLElement =>
+      el instanceof HTMLElement && el.tagName === 'DIV',
+  );
+  if (divs.length === 0) {
+    const text = (root.innerText ?? '').replace(/\u00a0/g, ' ');
+    return text === '' ? [''] : text.split('\n');
+  }
+  return divs.map((el) => (el.textContent ?? '').replace(/\u00a0/g, ' '));
+}
+
+function writeLines(
+  root: HTMLElement,
+  lines: string[],
+  classFor: (text: string, index: number) => string,
+) {
+  root.replaceChildren(
+    ...lines.map((text, i) => {
+      const div = document.createElement('div');
+      div.className = classFor(text, i);
+      if (text === '') div.appendChild(document.createElement('br'));
+      else div.textContent = text;
+      return div;
+    }),
+  );
+}
+
+function structureOk(root: HTMLElement, lines: string[]): boolean {
+  const divs = [...root.children];
+  if (divs.length !== lines.length) return false;
+  return divs.every((el, i) => {
+    if (!(el instanceof HTMLElement) || el.tagName !== 'DIV') return false;
+    if ([...el.children].some((child) => child.tagName !== 'BR')) return false;
+    return (el.textContent ?? '').replace(/\u00a0/g, ' ') === lines[i];
+  });
+}
+
+function placeCaretAtEnd(root: HTMLElement) {
+  const sel = getSelection();
+  if (!sel) return;
+  const range = document.createRange();
+  range.selectNodeContents(root);
+  range.collapse(false);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+/** Report and Observations editor. Same markup and type as the cell at rest. */
+function WysiwygEdit({
+  mode,
+  className,
+  style,
+  tabKey,
+  label,
+  value,
+  isAirfield,
+  isControlled,
+  commit,
+  done,
+}: {
+  mode: 'report' | 'obs';
+  className: string;
+  style: CSSProperties;
+  tabKey?: string;
+  label: string;
+  value: string;
+  isAirfield: boolean;
+  isControlled: boolean;
+  commit: (raw: string) => void;
+  done: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const linesRef = useRef(startingLines(value, mode));
+  const opened = useRef(false);
+  const classFor = (text: string, index: number) =>
+    lineClass(text, index, mode, isAirfield, isControlled);
+
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const want = linesRef.current;
+    if (!structureOk(root, want)) {
+      const focused = document.activeElement === root;
+      writeLines(root, want, classFor);
+      if (!opened.current || focused) {
+        opened.current = true;
+        root.focus();
+        placeCaretAtEnd(root);
+      }
+    } else {
+      [...root.children].forEach((el, i) => {
+        if (el instanceof HTMLElement)
+          el.className = classFor(want[i] ?? '', i);
+      });
+    }
+  });
+
+  const stored = () => {
+    const lines = linesRef.current;
+    if (mode === 'report') {
+      return lines
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .join('\n');
+    }
+    return lines.length === 1 && lines[0] === '' ? '' : lines.join('\n');
+  };
+
+  return (
+    <div
+      ref={ref}
+      className={className}
+      style={style}
+      contentEditable
+      suppressContentEditableWarning
+      role="textbox"
+      aria-multiline="true"
+      aria-label={label}
+      data-cell=""
+      data-tab={tabKey}
+      spellCheck={false}
+      onInput={() => {
+        const root = ref.current;
+        if (!root) return;
+        let lines = readLines(root).flatMap((l) => l.split('\n'));
+        if (lines.length === 0) lines = [''];
+        linesRef.current = lines;
+        if (!structureOk(root, lines)) writeLines(root, lines, classFor);
+        else {
+          [...root.children].forEach((el, i) => {
+            if (el instanceof HTMLElement) {
+              el.className = classFor(lines[i] ?? '', i);
+            }
+          });
+        }
+      }}
+      onBlur={() => {
+        commit(stored());
+        done();
+      }}
+      onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+        if (
+          (e.ctrlKey || e.metaKey) &&
+          ['b', 'i', 'u'].includes(e.key.toLowerCase())
+        ) {
+          e.preventDefault();
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.currentTarget.blur();
+        } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          stepFocus(e.shiftKey ? -1 : 1, e.currentTarget);
+        }
       }}
     />
   );
